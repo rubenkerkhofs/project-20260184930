@@ -1,18 +1,5 @@
-*.xlsx
-*.parquet.gzip
-*.png
+analyses*
 *.pkl
-sovereign/
-old_versions/
-robustness_checks/
-Exploratory Analyses/
-notebooks/
-cleaning/
-data/
-*.parquet
-*.zip
-analyses/*
-visualizations/*
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

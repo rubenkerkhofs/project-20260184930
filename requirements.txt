@@ -14,6 +14,7 @@ charset-normalizer==3.3.2
 click==8.1.7
 click-plugins==1.1.1
 cligj==0.7.2
+climada==6.1.0
 comm==0.2.2
 contourpy==1.2.1
 copulas==0.11.0
@@ -28,6 +29,8 @@ executing==2.0.1
 fastjsonschema==2.19.1
 findlibs==0.0.5
 fonttools==4.51.0
+geopandas==1.1.2
+GDAL==3.4.1
 idna==3.7
 ipykernel==6.29.4
 ipython==8.24.0
@@ -48,6 +51,7 @@ nbclient==0.10.0
 nbformat==5.10.4
 nest-asyncio==1.6.0
 netCDF4==1.7.1
+networkx==3.6.1
 numpy==1.26.4
 openpyxl==3.1.2
 packaging==24.0
@@ -60,7 +64,6 @@ pexpect==4.9.0
 pillow==10.3.0
 platformdirs==4.2.1
 plotly==5.22.0
--e git+https://github.com/rubenkerkhofs/PRISK.git@2f5915a14eda81df1379636332a0836e945fd62d#egg=prisk
 prompt-toolkit==3.0.43
 psutil==5.9.8
 ptyprocess==0.7.0
