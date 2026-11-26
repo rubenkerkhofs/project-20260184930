@@ -4,9 +4,9 @@ The main goal of this class is to facilitate the creation
 of suppliers and clients of firms.
 """
 
-from prisk.asset.asset import Asset
-
 import networkx as nx
+
+from prisk.asset.asset import Asset
 
 
 class SupplyChainRelation:
@@ -15,10 +15,10 @@ class SupplyChainRelation:
 
     relations = []
 
-    def __init__(self, 
-                 client: Asset, 
-                 supplier: Asset, 
-                 product: str, 
+    def __init__(self,
+                 client: Asset,
+                 supplier: Asset,
+                 product: str,
                  recipe_input: float) -> None:
         self.client = client
         self.supplier = supplier

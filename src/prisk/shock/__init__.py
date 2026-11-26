@@ -1,1 +1,1 @@
-from .shock import Shock, ProductionShock, AbruptShock
+from .shock import ProductionShock, Shock

@@ -1,0 +1,15 @@
+{
+  "source": "CEA Fuel Management Division, Daily Coal Stock Report (npp.gov.in)",
+  "url_pattern": "https://npp.gov.in/public-reports/cea/daily/fuel/DD-MM-YYYY/dailyCoal1-YYYY-MM-DD.pdf",
+  "days_of_month": [
+    1,
+    15
+  ],
+  "first": "2024-07-01",
+  "last": "2026-10-15",
+  "reports": 55,
+  "rows": 9274,
+  "days_of_stock": "total stock / (daily requirement at 85% PLF x month PLF / 0.85)",
+  "built": "2026-11-09",
+  "sha256_reports": "eaf51d2f23130ed57a08f9a39d06c5e71a3a4843c4020fb3cbb82e0984e0dcc7"
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Replication package: The criticality of supply chains in modelling impact and adaptation mechanisms for extreme weather events",
+  "upload_type": "software",
+  "description": "Code, input data and Monte Carlo results of the PRISK agent-based model of India's coal and power supply chain under floods and tropical cyclones. See README.md for the replication steps.",
+  "creators": [
+    {"name": "Kerkhofs, Ruben", "affiliation": "KU Leuven; University of Oxford"},
+    {"name": "van Kruijsdijk, Gregory", "affiliation": "KU Leuven"},
+    {"name": "Jindal, Abhinav", "affiliation": "University of Oxford; NTPC Power Management Institute"},
+    {"name": "Bernhofen, Mark", "affiliation": "University of Oxford; London School of Economics"},
+    {"name": "De Spiegeleer, Jan", "affiliation": "KU Leuven"},
+    {"name": "Schoutens, Wim", "affiliation": "KU Leuven"},
+    {"name": "Shrimali, Gireesh", "affiliation": "University of Oxford"}
+  ],
+  "license": "MIT",
+  "keywords": ["physical climate risk", "supply chains", "agent-based model", "tropical cyclones", "floods", "India", "coal power"]
+}

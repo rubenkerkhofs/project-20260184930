@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Keep data files byte-identical to their source (checksums)
+data/** -text

@@ -16,10 +16,11 @@ class Demand:
     constrained: float
     current: float
     history: List = field(default_factory=list)
+    volatility_rate: float = 0.03  # standard deviation of daily demand, relative to `initial`
 
     def volatility(self) -> float:
         """The demand volatility"""
-        return self.initial * 0.03
+        return self.initial * self.volatility_rate
 
 
 class ForecastAlgorithm:
@@ -66,7 +67,7 @@ class ExponentialSmooting(ForecastAlgorithm):
         if len(self.history) > 0:
             # Use only the last 10 values from the history (or all if fewer than 10)
             last_values = self.history[-10:]
-            
+
             smoothed_value = last_values[0]  # Start with the first value in the sliced history
             for value in last_values[1:]:
                 smoothed_value = alpha * value + (1 - alpha) * smoothed_value

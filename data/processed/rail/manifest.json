@@ -1,0 +1,23 @@
+{
+  "source": "https://download.geofabrik.de/asia/india-latest.osm.pbf",
+  "md5": "0b68eeff52a8d4481734b98918b2425c",
+  "pbf_size": 1714071859,
+  "created": "2026-11-07T09:29:00+00:00",
+  "parameters": {
+    "max_km": 1000.0,
+    "local_km": 25.0,
+    "access_km": 25.0,
+    "step_km": 5.0,
+    "gap_km": 1.0
+  },
+  "graph": {
+    "nodes": 139903,
+    "edges": 161898,
+    "km": 131479.6917646112,
+    "fragments_joined": 490,
+    "main_network_km": 131188.5359525999
+  },
+  "pairs": 110623,
+  "linked": 903,
+  "rail_links": 673
+}

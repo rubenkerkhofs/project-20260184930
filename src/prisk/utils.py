@@ -1,19 +1,21 @@
-from collections import OrderedDict
+"""
+Flood hazard: damage and downtime curves, return-period bins, and the basin
+flood model with the cyclone coupling (see ``prisk.flood.tc_coupling``).
+"""
 
-import matplotlib.pyplot as plt
+from functools import lru_cache
+from typing import Optional
+
 import numpy as np
 import pandas as pd
-import geopandas as gpd
-import plotly.graph_objects as go
-import re
-from scipy.stats import norm, poisson
 
-from prisk.firm import Holding
-from prisk.asset import PowerPlant
-from prisk.flood import FloodExposure
+from prisk import paths
+
+RETURN_PERIODS = [5, 10, 25, 50, 100, 200, 500, 1000]
 
 
-def convert_to_continous_damage(damage_curves):
+def convert_to_continous_damage(damage_curves: pd.DataFrame) -> pd.DataFrame:
+    """Curves on a 1 cm depth grid (linear interpolation), indexed by depth."""
     continuous_curves = pd.DataFrame(
         {"index": range(0, int(max((damage_curves["depth"] + 0.01) * 100)))}
     )
@@ -26,331 +28,187 @@ def convert_to_continous_damage(damage_curves):
     continuous_curves.set_index("depth", inplace=True)
     return continuous_curves
 
-BASE_PATH = "https://kuleuven-prisk.s3.eu-central-1.amazonaws.com"
 
-damage_curves = pd.read_excel(
-    f"{BASE_PATH}/damage_curves.xlsx"
-)
-power = pd.read_excel(f"{BASE_PATH}/power.xlsx")
-indian_firms = pd.read_excel(
-    f"{BASE_PATH}/Indian_firms.xlsx"
-)
-indian_firm_mapping = mapping = {
-    row["name"]: row["clean"] for _, row in indian_firms[["name", "clean"]].iterrows()
-}
-power.drop(columns=[2], inplace=True)
-continuous_curves = convert_to_continous_damage(damage_curves)
-return_period_columns = [5, 10, 25, 50, 100, 200, 500, 1000]
-
-hybas_basins = f"{BASE_PATH}/hybas_as_lev06_v1c.shp"
-basins = gpd.read_file(hybas_basins)
-basin_geometries = basins.set_index('HYBAS_ID')['geometry'].to_dict()
-
-alpha_params = pd.read_excel(f'{BASE_PATH}/alpha_params_tc.xlsx')
+@lru_cache(maxsize=None)
+def flood_damage_curves() -> pd.DataFrame:
+    """Depth-damage (``damage``) and depth-downtime (``production``, days) curves."""
+    return convert_to_continous_damage(pd.read_excel(paths.DAMAGE_CURVES))
 
 
-def bootstrap_mean(data, column_name, samples=100):
-    bootstrapped = data.sample(n=samples, replace=True)
-    return bootstrapped[column_name].mean()
+@lru_cache(maxsize=None)
+def basin_geometries() -> dict:
+    """HydroBASINS level-6 geometries by basin id."""
+    import geopandas as gpd
+
+    return gpd.read_file(paths.HYDROBASINS).set_index("HYBAS_ID")["geometry"].to_dict()
 
 
-def plot_bootstrap(data, column_name):
-    bootstraps = [bootstrap_mean(data, column_name, samples=100) for i in range(10000)]
-    bootstraps = np.array(bootstraps)
-    plt.hist(bootstraps, bins=50, density=True)
-    plt.axvline(np.quantile(bootstraps, 0.01), color="red")
-    plt.axvline(np.quantile(bootstraps, 0.99), color="red")
-    plt.title("Bootstrapped mean of " + column_name)
-    print(
-        "Width of CI: ",
-        round(np.quantile(bootstraps, 0.95) - np.quantile(bootstraps, 0.05), 4),
-    )
-    print("Mean of CI:  ", round(np.mean(bootstraps), 4))
-    print("Std of CI:   ", round(np.std(bootstraps), 4))
-    print("Q1:          ", round(np.quantile(bootstraps, 0.05), 4))
-    print("Q99:         ", round(np.quantile(bootstraps, 0.95), 4))
-    print("Skewness:    ", round(pd.Series(bootstraps).skew(), 4))
-    print("Kurtosis:    ", round(pd.Series(bootstraps).kurtosis(), 4))
+def return_period_bin_rates(return_periods) -> dict:
+    """Annual rate of floods in each return-period bin.
 
-
-def plot_risk_factors(
-    base_value,
-    capital_damages,
-    business_disruption,
-    fair_premium,
-    insurance_adjustment,
-    npv,
-):
-    fig = go.Figure(
-        go.Waterfall(
-            name="PRISK - Waterfall",
-            orientation="v",
-            measure=[
-                "relative",
-                "relative",
-                "relative",
-                "relative",
-                "relative",
-                "total",
-            ],
-            x=[
-                "Base Value",
-                "Capital Damages",
-                "Business disruptions",
-                "Fair insurance premiums",
-                "Insurance adjustments",
-                "Adjusted Value",
-            ],
-            textposition="outside",
-            text=[
-                "{:,.2f}M".format(base_value / 1e6),
-                "{:,.2f}M".format(capital_damages / 1e6),
-                "{:,.2f}M".format(business_disruption / 1e6),
-                "{:,.2f}M".format(fair_premium / 1e6),
-                "{:,.2f}M".format(abs(insurance_adjustment) / 1e6),
-                "{:,.2f}M".format(npv / 1e6),
-            ],
-            y=[
-                base_value,
-                -capital_damages,
-                -business_disruption,
-                -fair_premium,
-                -insurance_adjustment,
-                npv,
-            ],
-            connector={"line": {"color": "rgb(63, 63, 63)"}},
-        )
-    )
-
-    fig.update_layout(
-        title="PRISK - Waterfall chart",
-        showlegend=False,
-        template="simple_white",
-        margin=dict(l=20, r=20, t=40, b=20),
-        xaxis_title="Asset value impacts",
-        yaxis_title="Value",
-        yaxis_tickprefix="$",
-        yaxis_tickformat=",",
-        yaxis_showgrid=True,
-    )
-    return fig
-
-
-def clean_owner_name(owner):
-    owner = re.sub(r"\[[^)]*\]", "", owner)
-    owner = owner.strip()
-    owner = owner.title()
-    if owner in indian_firm_mapping:
-        owner = indian_firm_mapping[owner]
-        return owner
-    return owner
-
-
-def extract_firms(
-    assets,
-    damage_curves=None,
-    leverage_ratios={},
-    discount_rate=0.05,
-    unit_price=60,
-    margin=0.2,
-    time_horizon=25,
-):
-    assets.sort_values("Owner", inplace=True)
-    if damage_curves is None:
-        damage_curves = continuous_curves
-    assets.loc[:, "asset"] = assets.apply(
-        lambda x: PowerPlant(
-            name=x["Plant / Project name"],
-            flood_damage_curve=damage_curves,
-            flood_exposure=[
-                FloodExposure(return_period, x[return_period])
-                for return_period in return_period_columns
-                if x[return_period] > 0
-            ],
-            flood_protection=x["flood_protection"],
-            production_path=np.repeat(x["Capacity (MW)"] * 24 * 365, time_horizon),
-            replacement_cost=x["Value"],
-            unit_price=unit_price,
-            discount_rate=discount_rate,
-            margin=margin,
-        ),
-        axis=1,
-    )
-    list_of_owners = []
-    for owners in assets["Owner"].unique():
-        if pd.isna(owners):
-            continue
-        owners = owners.split(";")
-        for o in owners:
-            o = clean_owner_name(o)
-            list_of_owners.append(o)
-    list_of_owners = list(OrderedDict.fromkeys(list_of_owners))
-    owner_map = {
-        owner: Holding(owner, leverage_ratio=leverage_ratios.get(owner))
-        for owner in list_of_owners
-    }
-    holdings = []
-    for i, owner in enumerate(assets["Owner"]):
-        if pd.isna(owner):
-            continue
-        for o in owner.split(";"):
-            share = re.findall(r"\[(.*?)\]", o)
-            if share:
-                share = float(share[0].replace("%", "")) / 100
-            else:
-                share = 1
-            holding = owner_map[clean_owner_name(o)]
-            holding.add_asset(assets.loc[i, "asset"], share)
-            holdings.append(holding)
-    return list(OrderedDict.fromkeys(holdings))
-
-
-def link_basins(data, basins, basin_outlet_file, visualize=True, save=False):
-    geo_data = gpd.GeoDataFrame(
-        data,
-        geometry=gpd.points_from_xy(data.Longitude, data.Latitude),
-        crs="EPSG:4326",
-    )
-    get_colors = lambda n: [
-        (50 / 256, 100 / 256, np.random.choice(range(150)) / 256) for _ in range(n)
-    ]
-    basins = gpd.read_file(basins)
-    basins.loc[:, "color"] = get_colors(len(basins))
-    country_basins = pd.read_csv(basin_outlet_file).HYBAS_ID.to_list()
-    basins = basins[basins.HYBAS_ID.isin(country_basins)]
-    data_merged = geo_data.sjoin(basins[["HYBAS_ID", "geometry"]], how="left")
-    data_merged.loc[:, "HYBAS_ID"] = data_merged.HYBAS_ID.apply(
-        lambda x: str(int(x)) if not pd.isnull(x) else pd.NA
-    )
-    if visualize:
-        basins.plot(color=basins.color, figsize=(20, 20))
-        plt.scatter(data.Longitude, data.Latitude, c="red", s=50)
-        if save:
-            plt.savefig("map.png", transparent=True)
-    return data_merged, basins
-
-
-def merton_probability_of_default(V, sigma_V, D, r=0, T=1):
+    A flood at least as severe as the T-year flood occurs at rate 1/T. Assets are
+    exposed to the flood depths of a discrete set of return periods T_1 < ... < T_n,
+    so floods are simulated per bin [T_i, T_{i+1}) at rate 1/T_i - 1/T_{i+1}
+    (and 1/T_n for the last bin), each with the depth of its lower bound T_i.
+    Simulating every T_i at rate 1/T_i instead would count each severe flood once
+    for every return period it exceeds.
     """
-    Calculate the probability of default using the Merton model.
+    return_periods = sorted(return_periods)
+    exceedance = [1 / rp for rp in return_periods] + [0.0]
+    return {rp: exceedance[i] - exceedance[i + 1] for i, rp in enumerate(return_periods)}
 
-    Parameters:
-    V (float): Current value of the company's assets.
-    sigma_V (float): Volatility of the company's assets.
-    D (float): Face value of the company's debt.
-    r (float): Risk-free interest rate.
-    T (float): Time to maturity of the debt.
 
-    Returns:
-    float: Probability of default.
+def _daily_climatology(discharge_data: pd.DataFrame) -> pd.DataFrame:
+    """Drop day 366 so that one simulated year has 365 days, as in the kernel."""
+    return discharge_data.iloc[:365]
+
+
+def _daily_climatology(discharge_data: pd.DataFrame) -> pd.DataFrame:
+    """Drop day 366 so that one simulated year has 365 days, as in the kernel."""
+    return discharge_data.iloc[:365]
+
+
+@lru_cache(maxsize=None)
+def load_tc_coupling(path=None) -> dict:
+    """Calibrated cyclone-flood coupling (see ``prisk.flood.tc_coupling``).
+
+    Returns a dict with the per-basin ``alpha`` table, the historical cyclone
+    entries ``tc_hits`` used to compute each basin's cyclone exposure, and the
+    calibration settings ``meta``.
     """
-    # Calculate d2
-    d2 = (np.log(V / D) + (r - 0.5 * sigma_V**2) * T) / (sigma_V * np.sqrt(T))
-    # Calculate the probability of default
-    PD = norm.cdf(-d2)
-    return PD
+    path = paths.ALPHA_PARAMS_TC if path is None else path
+    sheets = pd.read_excel(path, sheet_name=None)
+    meta = sheets["meta"].set_index("key")["value"].to_dict()
+    hits = sheets["tc_hits"]
+    hits["time"] = pd.to_datetime(hits["time"])
+    return {"alpha": sheets["alpha"], "tc_hits": hits, "meta": meta}
 
-
-def non_homogeneous_poisson_events(
-        discharge_data: pd.DataFrame, 
-        base_yearly_arrival_rate: 
-        float, years: int
-    ):
-    normalized_discharge = discharge_data / discharge_data.mean()
-    normalized_discharge = np.tile(normalized_discharge.to_numpy(), (years, 1))
-    random_numbers = np.random.random(normalized_discharge.shape)
-    max_normalized_discharge = np.max(normalized_discharge, axis=0, keepdims=True)
-    poisson_thresholds = poisson.ppf(
-        random_numbers, max_normalized_discharge * (base_yearly_arrival_rate / 365)
-    )
-    acceptance_probs = normalized_discharge / max_normalized_discharge
-    rejection_randoms = np.random.random(normalized_discharge.shape)
-    poisson_thresholds[rejection_randoms > acceptance_probs] = 0
-    # Convert results to a DataFrame
-    event_data = pd.DataFrame(
-        poisson_thresholds, columns=discharge_data.columns
-    ).replace(0, pd.NA)
-    simulated_data = event_data.reset_index().melt(id_vars="index").dropna()
-    simulated_data["return_period"] = 1 / base_yearly_arrival_rate
-    simulated_data.columns = ["day", "basin", "events", "return_period"]
-    simulated_data.sort_values("day", inplace=True)
-    return simulated_data.reset_index(drop=True)
 
 def non_homogenous_poisson_hawkes_events(
     discharge_data: pd.DataFrame,
     base_yearly_arrival_rate: float,
     years: int,
     tc_event_times: list,
-    tc_event_geometries: list,
-    days_increased_lambda: int = 5,
-    storm_presence: float = 0.004738338422659787
+    tc_event_tracks: list,
+    return_period: Optional[float] = None,
+    coupling: Optional[dict] = None,
 ) -> pd.DataFrame:
+    """Simulate flood events per basin, with an elevated rate after tropical cyclones.
+
+    Floods follow a non-homogeneous Poisson process whose seasonal profile is the
+    daily discharge climatology. For ``window`` days after a simulated cyclone
+    enters a basin, the rate is multiplied by the basin's calibrated ``alpha``. The
+    background rate is scaled so that the average annual rate equals
+    ``base_yearly_arrival_rate`` (see ``prisk.flood.tc_coupling``).
+
+    Parameters
+    ----------
+    discharge_data : DataFrame
+        Daily discharge climatology (day of year x basin).
+    base_yearly_arrival_rate : float
+        Target annual rate of floods (see ``return_period_bin_rates``).
+    years : int
+        Number of years to simulate.
+    tc_event_times : list of int
+        Simulation day on which each cyclone track starts.
+    tc_event_tracks : list of DataFrame
+        Track of each cyclone: columns ``lon``, ``lat`` and ``offset_days`` (days
+        since the start of the track).
+    return_period : float, optional
+        Return period whose flood depth these events take; defaults to
+        1 / base_yearly_arrival_rate.
+    coupling : dict, optional
+        Calibrated coupling (``load_tc_coupling``); loaded from
+        ``data/processed/alpha_params_tc.xlsx`` by default.
+
+    Returns
+    -------
+    DataFrame with one row per flood event: ``day``, ``basin``, ``events``,
+    ``return_period``, ``hawkes`` (True for cyclone-induced events),
+    ``bg_rate`` and ``alpha_parameter``.
     """
-    Simulates flood events using a non-homogeneous Poisson process with Hawkes excitation
-    based on cyclone events intersecting flood basins.
+    if return_period is None:
+        return_period = 1 / base_yearly_arrival_rate
+    model = FloodModel(discharge_data, load_tc_coupling() if coupling is None else coupling)
+    entries = model.cyclone_entries(tc_event_times, tc_event_tracks)
+    return model.events(base_yearly_arrival_rate, years, entries, return_period)
 
-    Parameters:
-        discharge_data (pd.DataFrame): Daily discharge data per basin.
-        base_yearly_arrival_rate (float): Baseline flood arrival rate per year.
-        years (int): Number of years to simulate.
-        alpha_params (pd.DataFrame): DataFrame with 'basin' and 'alpha' columns.
-        basin_geometries (dict): Dictionary mapping basin ids to geometries.
-        tc_event_times (list): List of cyclone landfall days.
-        tc_event_geometries (list): List of cyclone geometries per event.
-        days_increased_lambda (int): Number of days cyclone influence persists.
-        storm_presence (float): Average daily probability of a cyclone.
 
-    Returns:
-        pd.DataFrame: Simulated flood event records with Hawkes flag.
+class FloodModel:
+    """Basin flood model with cyclone coupling (see ``prisk.flood.tc_coupling``).
+
+    Everything that does not change between runs (seasonal profiles, alpha, the
+    basins' cyclone exposure, the spatial index of the basins) is computed once.
     """
-    basins = discharge_data.columns
-    normalized_discharge = (discharge_data / discharge_data.mean()).to_numpy()
-    normalized_discharge = np.tile(normalized_discharge, (years, 1))
-    random_draws = np.random.random(normalized_discharge.shape)
-    max_norm_discharge = np.max(normalized_discharge, axis=0, keepdims=True)
 
-    events = []
+    def __init__(self, discharge_data: pd.DataFrame, coupling: dict):
+        from prisk.flood import tc_coupling
 
-    for i, basin in enumerate(basins):
-        basin_id = int(basin)
-        alpha = alpha_params.loc[alpha_params['basin'] == basin_id, 'alpha'].values[0]
-        bg_rate = base_yearly_arrival_rate / (
-            (1 - storm_presence * days_increased_lambda) + alpha * storm_presence * days_increased_lambda
-        )
-        daily_rate = bg_rate / 365
-        thresholds = poisson.ppf(random_draws[:, i], max_norm_discharge[0, i] * daily_rate)
-        flood_days = np.where(thresholds >= 1)[0]
+        self.window = int(coupling["meta"]["window_days"])
+        calibration_years = float(coupling["meta"]["calibration_years"])
+        alpha_by_basin = coupling["alpha"].set_index("basin")["alpha"].to_dict()
+        hits = coupling["tc_hits"]
+        hit_days = (hits.time.dt.dayofyear - 1).clip(upper=364).groupby(hits.basin)
 
-        for day in flood_days:
-            events.append({
-                "day": day,
-                "basin": basin_id,
-                "events": 1,
-                "return_period": 1 / base_yearly_arrival_rate,
-                "hawkes": False,
-                "bg_rate": bg_rate,
-                "alpha_parameter": alpha
-            })
+        discharge_data = _daily_climatology(discharge_data)
+        self.basins = [int(b) for b in discharge_data.columns]
+        self.profile = (discharge_data / discharge_data.mean()).to_numpy()  # 365 x basins, mean 1
+        self.alphas = np.array([float(alpha_by_basin.get(b, 1.0)) for b in self.basins])
+        exposure = np.array([
+            tc_coupling.exposure_weight(hit_days.get_group(b) if b in hit_days.groups else [],
+                                        self.profile[:, i], calibration_years, self.window)
+            for i, b in enumerate(self.basins)
+        ])
+        # r_b = R * rate_factor_b (see tc_coupling.background_rate)
+        self.rate_factor = np.array([tc_coupling.background_rate(1.0, a, e)
+                                     for a, e in zip(self.alphas, exposure)])
+        self._index = None
+        self._entry_cache = {}
 
-        if alpha <= 1.0:
-            continue
+    def cyclone_entries(self, tc_event_times, tc_event_tracks) -> dict:
+        """Simulation day on which each cyclone enters each basin it passes through."""
+        from prisk.flood import tc_coupling
 
-        hawkes_rate = bg_rate * (alpha - 1)
-        hawkes_daily_rate = hawkes_rate * days_increased_lambda / 365
+        entries = {basin: [] for basin in self.basins}
+        if len(tc_event_tracks) and self._index is None:
+            self._index = tc_coupling.BasinIndex(basin_geometries(), self.basins)
+        for start_day, track in zip(tc_event_times, tc_event_tracks):
+            key = id(track)
+            if key not in self._entry_cache:  # (the cache also holds the track, so ids stay unique)
+                self._entry_cache[key] = (track, self._index.entries(track.lon, track.lat, track.offset_days))
+            for basin, offset in self._entry_cache[key][1].items():
+                entries[basin].append(int(start_day + np.floor(offset)))
+        return entries
 
-        for event_time, geometry in zip(tc_event_times, tc_event_geometries):
-            if basin_geometries[basin_id].intersects(geometry):
-                if poisson.rvs(hawkes_daily_rate) > 0:
-                    day_offset = np.random.randint(0, days_increased_lambda - 1)
-                    events.append({
-                        "day": event_time + day_offset,
-                        "basin": basin_id,
-                        "events": 1,
-                        "return_period": 1 / base_yearly_arrival_rate,
-                        "hawkes": True,
-                        "bg_rate": bg_rate,
-                        "alpha_parameter": alpha
-                    })
-    if len(events) == 0:
-        return pd.DataFrame()
-    return pd.DataFrame(events).sort_values("day").reset_index(drop=True)
+    def events(self, base_yearly_arrival_rate: float, years: int, entries: dict,
+               return_period: float) -> pd.DataFrame:
+        """Flood events of one return-period bin (see non_homogenous_poisson_hawkes_events)."""
+        bg_rates = base_yearly_arrival_rate * self.rate_factor
+        # Background floods: Poisson counts with the seasonal daily rate. (This is
+        # the exact form of thinning a Poisson process at the peak rate.) A day has
+        # at most one flood event.
+        counts = np.random.poisson(np.tile(self.profile, (years, 1)) * (bg_rates / 365)[None, :])
+        flood_day, flood_basin = np.nonzero(counts)
+        frames = [pd.DataFrame({
+            "basin": np.asarray(self.basins)[flood_basin], "events": 1, "return_period": return_period,
+            "bg_rate": bg_rates[flood_basin], "alpha_parameter": self.alphas[flood_basin],
+            "day": flood_day, "hawkes": False,
+        })]
+        for i, basin_id in enumerate(self.basins):
+            alpha = self.alphas[i]
+            if alpha <= 1.0 or not entries[basin_id]:
+                continue
+            # Extra events: rate (alpha - 1) x seasonal background rate in the window
+            days = np.asarray(entries[basin_id])[:, None] + np.arange(self.window)[None, :]
+            extra_rate = (alpha - 1) * (bg_rates[i] / 365) * self.profile[days % 365, i]
+            extra_days = days[np.random.poisson(extra_rate) > 0]
+            if len(extra_days):
+                frames.append(pd.DataFrame({
+                    "basin": basin_id, "events": 1, "return_period": return_period,
+                    "bg_rate": bg_rates[i], "alpha_parameter": alpha,
+                    "day": extra_days, "hawkes": True,
+                }))
+        events = pd.concat(frames, ignore_index=True)
+        if events.empty:
+            return pd.DataFrame()
+        return events.sort_values("day", kind="stable").reset_index(drop=True)

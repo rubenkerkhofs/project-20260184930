@@ -1,3 +1,8 @@
+# Generated output and large downloaded inputs (see README.md)
+results/*
+!results/tables/
+!results/figures/
+data/external/
 analyses*
 *.pkl
 
@@ -162,4 +167,11 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 *.DS_Store
-results/
+
+# Manuscript build output
+paper/*.pdf
+paper/main-diff.tex
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.bbl

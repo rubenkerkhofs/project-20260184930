@@ -300,27 +300,27 @@ class Firm(Holding):
         return {
             product: sum(min(asset.production_capacity, asset.bottleneck_production)*self.ownership[asset] for asset in self.producing_assets if asset.product == product)
             for product in self.products}
-    
+
     @property
     def constrained_production(self) -> float:
         return {
             product: sum(asset.production_capacity*self.ownership[asset] for asset in self.producing_assets if asset.product == product)
             for product in self.products}
-    
+
     @property
     def production_history(self) -> dict:
         return self.__production_history
-    
+
     @property
     def upstream_shocks(self) -> float:
         """Returns the total upstream shocks"""
         return sum(asset.total_upstream_shocks * self.ownership[asset] for asset in self.producing_assets)
-    
+
     @property
     def downstream_shocks(self) -> float:
         """Returns the total downstream shocks"""
         return sum(asset.total_downstream_shocks * self.ownership[asset] for asset in self.producing_assets)
-    
+
     @property
     def direct_disruptions(self) -> float:
         """Returns the total direct disruptions"""
@@ -342,13 +342,13 @@ class Firm(Holding):
         return {
             product: sum(asset.bottleneck_production*self.ownership[asset] for asset in self.producing_assets if asset.product == product)
             for product in self.products}
-    
+
     @property
     def disrupted(self) -> bool:
         return {
             product: any(asset.disrupted for asset in self.producing_assets if asset.product == product)
             for product in self.products}
-    
+
     def forecast_demand(self, algorithm) -> None:
         """Forecasts the demand for the products based on the historical data"""
         for asset in self.producing_assets:
@@ -404,4 +404,4 @@ class Firm(Holding):
     ######
     def clear(self):
         for asset in self.assets:
-            asset.clear()   
+            asset.clear()

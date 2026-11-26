@@ -1,0 +1,37 @@
+# Reference computational environment (conda-forge). The versions are the ones
+# the solver selects for CLIMADA 6.1.0 on Python 3.12.8 (resolved 2026-11-06).
+# CLIMADA depends on GDAL/PROJ/GEOS; installing it from conda-forge is the
+# route its developers recommend and avoids building these libraries with pip.
+#
+#   conda env create -f environment.yml && conda activate prisk
+#   pip install --no-deps -e .
+#
+# After a successful build, freeze the exact environment with
+#   conda env export --no-builds > environment.lock.yml
+# and archive that file together with the replication package.
+name: prisk
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.8
+  - climada=6.1.0
+  - geopandas=1.1.4
+  - pyogrio=0.11.0
+  - numba=0.62.1
+  - numpy=2.3.5
+  - pandas=2.3.3
+  - scipy=1.15.2
+  - statsmodels=0.14.6
+  - matplotlib=3.10.9
+  - seaborn=0.13.2
+  - plotly=7.1.0
+  - networkx=3.7
+  - openpyxl=3.1.5
+  - pyarrow=21.0.0
+  - xarray=2025.6.1
+  - pyyaml=6.0.3
+  - tqdm=4.67.3
+  - pytest=9.2.0
+  - ruff=0.14.4
+  - poppler=26.10.0   # pdftotext (scripts/build_plant_stocks.py)
+  - pip

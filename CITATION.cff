@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper below."
+title: "PRISK: supply-chain propagation of physical climate risk (replication package)"
+type: software
+license: MIT
+repository-code: "https://github.com/rubenkerkhofs/project-20260184930"
+version: 0.0.1
+authors:
+  - family-names: Kerkhofs
+    given-names: Ruben
+    affiliation: KU Leuven
+  - family-names: Bernhofen
+    given-names: Mark
+    affiliation: University of Oxford
+# TODO: add the DOI of the archived replication package (e.g. Zenodo) and the paper reference
+# preferred-citation:
+#   type: article
+#   title: "..."
+#   journal: "..."

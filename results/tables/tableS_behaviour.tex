@@ -1,0 +1,81 @@
+Base case & SSP5-8.5, low protection & -9.99 & -2.76 & 28\% & [28, 28] & 29\% & 28\% \\
+ & Present climate & -2.30 & -0.78 & 34\% & [34, 34] & 39\% & 34\% \\
+ & SSP5-8.5, high protection & -6.91 & -1.94 & 28\% & [28, 28] & 30\% & 29\% \\
+\midrule
+Orders & Supply contracts, no rerouting & -10.10 & -2.88 & 28\% & [28, 29] & 30\% & 29\% \\
+ & Equal split over undisrupted suppliers & -9.98 & -2.75 & 28\% & [28, 28] & 29\% & 28\% \\
+\midrule
+New suppliers & No new suppliers & -10.13 & -2.91 & 29\% & [29, 29] & 30\% & 31\% \\
+ & Within 300 km & -10.38 & -3.15 & 30\% & [30, 30] & 32\% & 31\% \\
+ & After 3 days instead of 14 & -10.07 & -2.84 & 28\% & [28, 28] & 30\% & 29\% \\
+\midrule
+Coal grades & Every label a separate input & -10.18 & -2.95 & 29\% & [29, 29] & 30\% & 30\% \\
+ & All coal substitutable (incl. imports) & -9.66 & -2.43 & 25\% & [25, 25] & 26\% & 26\% \\
+\midrule
+Mines losing a client & Nothing sold elsewhere & -11.95 & -4.72 & 40\% & [39, 40] & 42\% & 40\% \\
+ & All lost offtake sold elsewhere & -8.59 & -1.37 & 16\% & [16, 16] & 16\% & 17\% \\
+\midrule
+Recovery of flooded mines & Linear from impact & -9.67 & -2.75 & 28\% & [28, 29] & 30\% & 29\% \\
+ & No output until restored & -10.24 & -2.78 & 27\% & [27, 27] & 28\% & 28\% \\
+\midrule
+Downtime & Submitted downtime curve (365 days from 1.05 m) & -9.34 & -2.41 & 26\% & [26, 26] & 26\% & 26\% \\
+ & Plants stop at any depth (no 1.22 m threshold) & -12.21 & -3.25 & 27\% & [27, 27] & 27\% & 27\% \\
+ & Terminals and mines stop at any depth (base 0.3 m) & -10.09 & -2.73 & 27\% & [27, 27] & 28\% & 28\% \\
+ & Hazus restoration times from 0.3 m (no access outage) at terminals and mines & -11.59 & -4.08 & 35\% & [35, 35] & 36\% & 36\% \\
+ & Terminals and mines stop from 1.22 m, as plants (base 0.3 m) & -9.88 & -2.67 & 27\% & [27, 27] & 28\% & 28\% \\
+ & Capped at 180 days & -6.98 & -1.32 & 19\% & [19, 19] & 20\% & 19\% \\
+ & Capped at 90 days & -6.25 & -1.02 & 16\% & [16, 16] & 17\% & 17\% \\
+\midrule
+Catch-up output & Catch-up output counts as a gain & -9.67 & -2.44 & 25\% & [25, 25] & 27\% & 26\% \\
+\midrule
+Recovery of plants and terminals & Linear from impact & -8.28 & -1.90 & 23\% & [23, 23] & 24\% & 24\% \\
+\midrule
+Bundles & Rigid: contracts, separate grades, no new suppliers or sales & -12.47 & -5.24 & 42\% & [42, 42] & 44\% & 44\% \\
+ & Flexible: all coal, new suppliers after 3 days, all sold & -8.35 & -1.13 & 14\% & [13, 14] & 13\% & 14\% \\
+ & As submitted: fixed rules, equal weights, no seasons & -7.11 & -1.19 & 17\% & [17, 17] & 18\% & 17\% \\
+\midrule
+Seasons & No seasons & -10.00 & -2.76 & 28\% & [28, 28] & 29\% & 29\% \\
+ & Seasonal demand, no monsoon cap on mines & -10.09 & -2.85 & 28\% & [28, 28] & 30\% & 29\% \\
+\midrule
+Input weights & Open market: other buyers outside the network & -8.38 & -1.15 & 14\% & [14, 14] & 13\% & 14\% \\
+ & Equal weights, as submitted (no seasons) & -9.06 & -1.82 & 20\% & [20, 20] & 21\% & 21\% \\
+\midrule
+Mines' stocks & Tight monsoon: dispatch capped at production & -10.36 & -3.13 & 30\% & [30, 30] & 31\% & 31\% \\
+ & No pithead stocks (mines produce to order) & -11.31 & -4.12 & 36\% & [36, 36] & 36\% & 37\% \\
+\midrule
+Cyclone closures & No port closures under cyclone warnings & -9.96 & -2.74 & 27\% & [27, 28] & 29\% & 28\% \\
+ & No rail closures after cyclones & -9.98 & -2.76 & 28\% & [28, 28] & 29\% & 28\% \\
+\midrule
+Coal stocks & A fifth of the observed stocks & -20.50 & -13.27 & 65\% & [65, 65] & 60\% & 65\% \\
+ & Twice the observed stocks & -9.46 & -2.23 & 24\% & [24, 24] & 25\% & 24\% \\
+ & Constant CEA norm (25 days at full load) & -9.23 & -2.00 & 22\% & [22, 22] & 24\% & 22\% \\
+ & Observed seasons, no differences between plants & -9.35 & -2.12 & 23\% & [23, 23] & 24\% & 23\% \\
+\midrule
+Cyclones and floods & Coupling prior k = 0.5 & -10.00 & -2.76 & 28\% & [28, 28] & 29\% & 28\% \\
+ & Coupling prior k = 10 & -9.97 & -2.76 & 28\% & [28, 28] & 29\% & 28\% \\
+ & Knutson 5th/10th percentile & -9.89 & -2.74 & 28\% & [28, 28] & 29\% & 28\% \\
+ & Knutson 90th/95th percentile & -10.20 & -2.79 & 27\% & [27, 27] & 29\% & 28\% \\
+ & Cyclone damage x 0.03 (calibrated to Hudhud at Simhadri) & -9.80 & -2.76 & 28\% & [28, 28] & 30\% & 29\% \\
+\midrule
+Upper bound & Rigid, a fifth of the stocks, no spare capacity, step recovery & -15.59 & -8.18 & 52\% & [52, 53] & 53\% & 55\% \\
+\midrule
+Rail network & No rail closures & -9.77 & -2.55 & 26\% & [26, 26] & 28\% & 27\% \\
+ & Lines protected to 25 years (base 50) & -10.01 & -2.78 & 28\% & [28, 28] & 29\% & 28\% \\
+ & Lines protected to 100 years & -9.98 & -2.75 & 28\% & [28, 28] & 29\% & 28\% \\
+ & 5-day closures (base 10) & -9.98 & -2.75 & 28\% & [27, 28] & 29\% & 28\% \\
+ & 30-day closures (base 10) & -10.18 & -2.96 & 29\% & [29, 29] & 30\% & 30\% \\
+\midrule
+Coastal floods & No coastal floods (storm surge) & -9.06 & -2.39 & 26\% & [26, 26] & 28\% & 27\% \\
+ & Coastal segments of 100 km (base 200) & -9.99 & -2.76 & 28\% & [28, 28] & 29\% & 28\% \\
+\midrule
+Rail network & No seasonal rail lag (congestion) & -9.79 & -2.56 & 26\% & [26, 26] & 28\% & 27\% \\
+ & No transit time (as before) & -9.66 & -2.43 & 25\% & [25, 25] & 27\% & 26\% \\
+\midrule
+Network topology & Rewired: same degrees, grades and distance bands & -9.93 & -2.71 & 27\% & [27, 27] & 28\% & 28\% \\
+ & Rewired, coarse distance bands & -9.80 & -2.57 & 26\% & [26, 26] & 27\% & 27\% \\
+ & 25\% of the links removed & -9.91 & -2.68 & 27\% & [27, 27] & 28\% & 28\% \\
+ & 25\% more links & -9.75 & -2.52 & 26\% & [26, 26] & 27\% & 26\% \\
+\midrule
+Flood depth at the asset & Mean within 1 km (base: maximum within 1.1 km) & -3.82 & -1.20 & 31\% & [31, 32] & 34\% & 32\% \\
+ & Mean within 1 km, present climate & -1.12 & -0.65 & 59\% & [58, 59] & 65\% & 59\% \\
+ & The asset's own pixel & -3.68 & -1.30 & 35\% & [35, 35] & 36\% & 36\% \\

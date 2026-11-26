@@ -1,0 +1,214 @@
+% beamerthemeqm.sty — QuantMinds 2026 theme
+%
+% Typography and geometry are measured from the Canva public-defense deck
+% (1440x810 pt Canva page scaled to the 16x9 cm beamer page) so the slides
+% match it 1:1. Compile with XeLaTeX or LuaLaTeX, e.g. `tectonic main.tex`.
+%
+%   header band ........ 2.25 cm high, navy bar 0.264 cm wide
+%   frame title ........ Open Sans Bold 15.8pt, baseline 1.11 cm, x 0.71 cm
+%   frame subtitle ..... Open Sans 11pt (+2 tracking), baseline 1.60 cm
+%   body ............... Open Sans 6.6pt / 9.3pt leading, +1.5 tracking
+%                        (Canva uses +3.8; reduced so text sits well next to CM maths)
+%   content margins .... 0.92 cm left/right, first baseline at 2.99 cm
+%   logo ............... 1.40 x 0.50 cm, 0.53 cm from right, 0.45 cm from bottom
+
+\ProvidesPackage{beamerthemeqm}
+
+\RequirePackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\RequirePackage{lmodern}               % scalable Computer Modern look for maths
+\RequirePackage[no-math]{fontspec}   % Open Sans for text only; maths keeps LaTeX's own fonts
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ======================================================================= colours
+\definecolor{qmnavy}{HTML}{204376}   % sampled from the defense deck
+\definecolor{qmheader}{HTML}{FAFAFA} % sampled
+\definecolor{qmlight}{HTML}{FAF9FB}  % light call-out background
+\definecolor{qmtext}{HTML}{111111}
+\definecolor{qmgrey}{HTML}{7A808A}
+\definecolor{qmred}{HTML}{C8372D}
+\definecolor{qmgreen}{HTML}{2E9E6E}
+
+\setbeamercolor{normal text}{fg=qmtext,bg=white}
+\setbeamercolor{structure}{fg=qmnavy}
+\setbeamercolor{alerted text}{fg=qmred}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{framesubtitle}{fg=black}
+\setbeamercolor{itemize item}{fg=qmtext}
+
+% ======================================================================= fonts
+% Maths in Computer Modern, the standard LaTeX / Overleaf look; text in Open Sans.
+\usefonttheme[onlymath]{serif}
+% Beamer's onlymath-serif takes maths letters from the *main* (roman) font, so
+% \setmainfont must stay unset (Latin Modern). Beamer sets all text in sans.
+\defaultfontfeatures{Ligatures=TeX}
+\setsansfont{OpenSans}[Path=fonts/, Extension=.ttf, LetterSpace=1.5,
+  UprightFont=*-400-normal, ItalicFont=*-400-italic,
+  BoldFont=*-700-normal, BoldItalicFont=*-700-italic]
+\newfontfamily\qmtitlefont{OpenSans-700-normal.ttf}[Path=fonts/]
+\newfontfamily\qmsubtitlefont{OpenSans-400-normal.ttf}[Path=fonts/,LetterSpace=2]
+\newfontfamily\qmlightfont{OpenSans-300-normal.ttf}[Path=fonts/,LetterSpace=1]
+
+
+% Size ladder anchored on the measured 6.6pt body.
+\renewcommand{\tiny}{\fontsize{4.4}{6}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{5}{7}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{5.4}{7.6}\selectfont}
+\renewcommand{\small}{\fontsize{5.9}{8.3}\selectfont}
+\renewcommand{\normalsize}{\fontsize{6.6}{9.3}\selectfont}
+\renewcommand{\large}{\fontsize{7.8}{10.8}\selectfont}
+\renewcommand{\Large}{\fontsize{9.5}{12.5}\selectfont}
+\renewcommand{\LARGE}{\fontsize{11}{14}\selectfont}
+\renewcommand{\huge}{\fontsize{15.8}{19}\selectfont}
+\renewcommand{\Huge}{\fontsize{22}{26}\selectfont}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+% Computer Modern's x-height (~0.43em) is smaller than Open Sans's (~0.54em), so
+% maths is set 1.22x larger than the surrounding text to match visually.
+\DeclareMathSizes{4.4}{5.37}{3.76}{2.68}
+\DeclareMathSizes{5}{6.10}{4.27}{3.05}
+\DeclareMathSizes{5.4}{6.59}{4.61}{3.29}
+\DeclareMathSizes{5.9}{7.20}{5.04}{3.60}
+\DeclareMathSizes{6.6}{8.05}{5.64}{4.03}
+\DeclareMathSizes{7.8}{9.52}{6.66}{4.76}
+\DeclareMathSizes{9}{10.98}{7.69}{5.49}
+\DeclareMathSizes{9.5}{11.59}{8.11}{5.79}
+\DeclareMathSizes{11}{13.42}{9.39}{6.71}
+\DeclareMathSizes{11.5}{14.03}{9.82}{7.01}
+\DeclareMathSizes{15.8}{19.28}{13.49}{9.64}
+\DeclareMathSizes{22}{26.84}{18.79}{13.42}
+
+% ======================================================================= geometry
+\setbeamersize{text margin left=0.92cm, text margin right=0.92cm}
+\newlength{\qmheaderheight}\setlength{\qmheaderheight}{2.25cm}
+\newlength{\qmbarwidth}\setlength{\qmbarwidth}{0.264cm}
+% Vertical space reserved for the header; calibrated so that the first body
+% baseline lands at 2.99 cm from the top (as in the Canva deck).
+\newlength{\qmbodystart}\setlength{\qmbodystart}{1.92cm}
+
+\setbeamertemplate{navigation symbols}{}
+
+% All positions are measured for the 16:9 beamer page (16 x 9 cm).
+\AtBeginDocument{%
+  \ifdim\dimexpr\paperwidth-16cm\relax>0.1pt\qm@badratio\fi
+  \ifdim\dimexpr16cm-\paperwidth\relax>0.1pt\qm@badratio\fi
+  \ifdim\dimexpr\paperheight-9cm\relax>0.1pt\qm@badratio\fi
+  \ifdim\dimexpr9cm-\paperheight\relax>0.1pt\qm@badratio\fi}
+\def\qm@badratio{\PackageError{beamerthemeqm}{Slides must be 16:9}%
+  {Use \string\documentclass[aspectratio=169,t]{beamer}.}}
+
+% ======================================================================= header
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[qmheader] (current page.north west) rectangle
+         ($(current page.north east)+(0,-\qmheaderheight)$);
+    \fill[qmnavy] (current page.north west) rectangle
+         ($(current page.north west)+(\qmbarwidth,-\qmheaderheight)$);
+  \end{tikzpicture}}
+
+% Title and subtitle sit on measured baselines; the template only reserves
+% vertical space, so body content always starts at the same height.
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=base west,inner sep=0,font=\qmtitlefont\fontsize{15.8}{18}\selectfont]
+      at ($(current page.north west)+(0.71cm,-1.112cm)$) {\insertframetitle};
+    \node[anchor=base west,inner sep=0,font=\qmsubtitlefont\fontsize{11}{13}\selectfont]
+      at ($(current page.north west)+(0.71cm,-1.60cm)$) {\insertframesubtitle};
+  \end{tikzpicture}%
+  \par\vspace*{\qmbodystart}}
+
+% ======================================================================= footer
+% Slide number bottom-left (content margin, in the bottom margin below all content); logo bottom-right.
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0,font=\small,text=qmgrey]
+      at ($(current page.south west)+(0.92cm,0.14cm)$) {\insertframenumber};
+    \node[anchor=south east,inner sep=0]
+      at ($(current page.south east)+(-0.53cm,0.45cm)$)
+      {\includegraphics[width=1.40cm,height=0.50cm]{logos/kuleuven.png}};
+  \end{tikzpicture}}
+
+% ======================================================================= text blocks
+% Paragraph rhythm: one empty line (9.3pt) between blocks, as in the Canva deck.
+\setlength{\parskip}{0pt}
+\newcommand{\qmgap}{\par\vspace{9.3pt}}
+% Bold label above a block (label then 5pt, measured).
+\newcommand{\qmlabel}[1]{{\bfseries #1}\par\vspace{5pt}}
+% Bullets: text-size bullet, one blank line between items.
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{\textendash}
+\setlength{\leftmargini}{0.40cm}
+\def\@listi{\leftmargin\leftmargini\topsep0pt\parsep0pt\itemsep9.3pt}
+\let\@listI\@listi
+
+% Centred equation on its own line. Same size as the body text, like every other
+% equation in the deck; never enlarge equations.
+\newcommand{\qmkeyeq}[1]{\par\vspace{7pt}%
+  {\centering$#1$\par}\vspace{7pt}}
+% Grey caption under an equation or figure.
+\newcommand{\qmcaption}[1]{{\small\color{qmgrey}#1\par}}
+
+% ======================================================================= boxes
+% Navy box for the slide's main message. No built-in label: the message speaks
+% for itself. For a Canva-style "Result" heading use \qmboxlabel{Result} inside.
+\newtcolorbox{keybox}[1][]{enhanced,colback=qmnavy,colframe=qmnavy,coltext=white,
+  arc=0pt,boxrule=0pt,left=5pt,right=5pt,top=5.5pt,bottom=6pt,
+  fontupper=\normalsize,before upper=\raggedright,#1}
+\newcommand{\qmboxlabel}[1]{{\itshape\underline{#1}}\par}
+% Light box for supporting content (as the "Core team" panel).
+\newtcolorbox{lightbox}[1][]{enhanced,colback=qmlight,colframe=qmlight,coltext=qmtext,
+  arc=0pt,boxrule=0pt,left=8pt,right=8pt,top=7pt,bottom=7pt,
+  fontupper=\normalsize,before upper=\raggedright,#1}
+
+% ======================================================================= title page
+% \qmtitlepage{photo}: measured from the defense title slide.
+\newlength{\qmtitletop}\setlength{\qmtitletop}{0.80cm}
+\newcommand{\qmtitlepage}[1]{%
+  {\setbeamertemplate{background}{}%
+   \setbeamertemplate{footline}{}%
+   \begin{frame}[plain,noframenumbering]
+   \begin{tikzpicture}[remember picture,overlay]
+     \begin{scope}
+       \clip ($(current page.north west)+(0,-3.80cm)$) rectangle (current page.south east);
+       \node[anchor=center,inner sep=0] at ($(current page.south)+(0,2.6cm)$)
+         {\includegraphics[width=\paperwidth]{#1}};
+     \end{scope}
+     \node[anchor=north west,inner sep=0,align=left,
+           font=\qmtitlefont\fontsize{22}{26}\selectfont]
+       at ($(current page.north west)+(0.5cm,-\qmtitletop)$) {\inserttitle};
+     \node[anchor=base west,inner sep=0,font=\qmsubtitlefont\fontsize{9.5}{11}\selectfont]
+       at ($(current page.north west)+(0.5cm,-3.02cm)$)
+       {\insertsubtitle\ifx\beamer@subtitle\@empty\else\ifx\beamer@shortauthor\@empty\else\ \textendash\ \fi\fi\insertauthor};
+     \node[anchor=south east,inner sep=0]
+       at ($(current page.north east)+(-0.46cm,-3.10cm)$)
+       {\includegraphics[height=0.73cm]{logos/kuleuven.png}};
+   \end{tikzpicture}
+   \end{frame}}}
+
+% ======================================================================= section divider
+% \qmsection{Title}{Subtitle}{photo}: text left, full-height photo right.
+\newcommand{\qmsection}[3]{%
+  {\setbeamertemplate{footline}{}%
+   \begin{frame}[plain]
+   \begin{tikzpicture}[remember picture,overlay]
+     \begin{scope}
+       \clip ($(current page.north east)+(-5.15cm,0)$) rectangle (current page.south east);
+       \node[anchor=east,inner sep=0] at (current page.east)
+         {\includegraphics[height=\paperheight]{#3}};
+     \end{scope}
+     \node[anchor=base west,inner sep=0,font=\qmlightfont\fontsize{26}{30}\selectfont]
+       at ($(current page.west)+(0.9cm,0cm)$) {#1};
+     \node[anchor=base west,inner sep=0,font=\qmlightfont\fontsize{11}{13}\selectfont]
+       at ($(current page.west)+(0.9cm,-0.65cm)$) {#2};
+     \node[anchor=south west,inner sep=0]
+       at ($(current page.south west)+(0.55cm,0.45cm)$)
+       {\includegraphics[width=1.40cm,height=0.50cm]{logos/kuleuven.png}};
+   \end{tikzpicture}
+   \end{frame}}}
+
+\mode<all>

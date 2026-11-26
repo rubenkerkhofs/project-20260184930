@@ -1,0 +1,34 @@
+# Lint and unit tests on every push and pull request. Tests that need the
+# external data (GloFAS discharge, cyclone tracks; see data/README.md) skip
+# themselves when the data are absent, so CI covers the model logic, the
+# compiled-engine equivalence tests and the configuration checks.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.14.4"
+          args: "check src scripts tests"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Install prisk
+        shell: bash -el {0}
+        run: pip install --no-deps -e .
+      - name: Run tests
+        shell: bash -el {0}
+        run: python -m pytest -q

@@ -1,0 +1,554 @@
+# Experiments reported in the paper.
+#
+# Every entry is executed by `scripts/run_experiments.py`: one call of
+# `prisk.experiment.run` per seed, with `model` and `defaults` overridden by the
+# entry. Results go to results/{asset,firm}_results/<name>/<seed>.parquet,
+# together with a manifest.json that records the code, data and parameters they
+# were produced with (see "Stale results" in README.md).
+#
+# Run parameters:
+#   climate_scenario  present | ssp126 | ssp585
+#                     floods: GIRI river-flood maps (current climate; SSP1-2.6 and SSP5-8.5, 2051-2100),
+#                             data/processed/flood_depths/flood_depths.csv
+#                     cyclones: Knutson et al. (2020) frequency scaling (Jewson 2021; forcing 2.6 / 8.5)
+#   tc_target_year    year of the cyclone scaling (2075: centre of the GIRI future period)
+#   tc_percentile     Knutson percentile: "5/10", "25", "50", "75", "90/95"
+#   flood_protection  return period (years) whose present-day flood depth is the protection standard
+#   time_horizon      simulation horizon in years
+#   adaptation        None | highest_degree | most_important_suppliers | most_important_clients | highest_exposure | random
+#   number_to_adapt   number of flood-exposed assets (positive 1000-year depth) that receive full
+#                     flood and cyclone protection under `adaptation`
+#
+# Model constants (`model` block; also run parameters, so an experiment can override them):
+#   inventory_days           plant stocks: with plant_stocks: observed (base) a scale of the observed stocks
+#                            (inventory_days / 25: 5 -> 0.2x, 50 -> 2x); with plant_stocks: norm the constant
+#                            target and reorder point in days of input at full load (CEA norm: 25)
+#   plant_stocks             observed: seasonal targets calibrated to the CEA daily coal stock reports, with a
+#                            persistent offset per plant (prisk.plant_stocks; section 28); norm: constant
+#   power_min_load           technical minimum load of coal power plants (CEA flexible-operation regulation: 0.55)
+#   capacity_headroom        maximum capacity relative to stable production (20% catch-up capacity)
+#   recipe                   input per unit of output on every supply-chain link
+#   small_production_offset  added to workbook production values below 10 ...
+#   production_scale         ... after which all production values are multiplied by this factor
+#   flood_downtime_scale     multiplies the flood downtime curve (days of downtime by depth)
+#   flood_downtime_max_days  caps the flood downtime curve
+#   tc_coupling              cyclone-flood calibration file, relative to data/processed
+#   flood_depth_statistic    depth at an asset from the GIRI pixels around it (flood_depth_statistics.parquet)
+#
+# Valuation (`model` block; prisk.experiment.valuation). The simulation's production
+# units are arbitrary; each asset's revenue is set from its GEM capacity and Indian
+# benchmarks (FY2023-24, INR). Value = discounted EBITDA (10-year horizon plus a
+# perpetuity); output not produced loses the contribution margin (revenue minus the
+# variable costs it would have incurred; fixed costs are still paid).
+#   discount_rate            nominal cost of capital (CERC: 70:30 debt-equity, ~8.5-9% debt,
+#                            15.5% return on equity -> ~9-10% WACC; coal risk premium)
+#   inr_per_usd              FY2023-24 average (replacement values are in USD)
+#   power_load_factor        CEA, coal PLF FY2023-24 (68-69%)
+#   power_tariff             INR/kWh; NTPC average tariff FY2023-24 4.61
+#   power_ebitda_margin      NTPC FY2023-24 (~27%)
+#   power_contribution_margin  two-part tariff: an unavailable plant loses its capacity charge
+#                            and the energy charge, but not the fuel it would have burnt
+#                            (fuel ~60% of revenue)
+#   mine_utilisation         India coal output FY2023-24 (~997 Mt) / modelled mine capacity (1,948 Mt/yr)
+#   coal_price               INR/t; Coal India FSA realisation FY2023-24 (~1,540)
+#   mine_ebitda_margin       Coal India FY2023-24 (30-40% by definition; 30%)
+#   mine_contribution_margin   employee costs (~half of costs) are fixed; contractors, fuel and
+#                            explosives scale with output
+#   terminal_throughput      Mt/yr; the workbook has no terminal capacities (GEM: median 10 Mtpa,
+#                            assumed 70% use)
+#   terminal_tariff          INR/t; coal-handling charge (Paradip, 2022: 186.51)
+#   terminal_ebitda_margin   Indian port operators (~55%)
+#   terminal_contribution_margin  port costs are mostly fixed
+#   power_capex              replacement value, INR crore/MW (National Electricity Plan 8.34 at
+#                            2021-22 prices; Meja, Ghatampur, Sundargarh, Amarkantak 8.5-10)
+#   mine_capex               replacement value, INR crore per Mt/yr (CIL sanctions FY2023-24:
+#                            32 projects, ~INR 47,000 crore for 193 Mt/yr; range 90-350).
+#                            The workbook used USD 1.74M per MW and per Mt/yr for every asset.
+#                            Terminals keep the workbook value (USD 174M; no capacities).
+#
+# Supply-chain behaviour (`model` block; compiled engine; REVISION_NOTES.md section 12).
+# Base case = the most realistic rules for India (decision of the authors, 2026-11-07);
+# the submitted rules are the variant `*_behaviour_submitted`:
+#   supply_chain_only        true: simulate only the clients and suppliers of supply-chain links (445 assets,
+#                            the portfolio); the other assets have no links and do not enter the portfolio
+#   supply_chain_links       false: no links, every asset sells to final demand (counterfactual
+#                            for the supply-chain contribution = loss(linked) - loss(isolated))
+#   input_substitution       grade: the GEM coal labels (subbituminous, lignite, imported, ...) are
+#                            separate inputs, each needed in fixed proportion (as submitted);
+#                            domestic: all domestic coal is one input, imports a separate one (base);
+#                            full: all coal is one input
+#   rerouting                none: supply contracts, each supplier delivers at most its share;
+#                            equal: orders go to the own suppliers that are not disrupted (as submitted);
+#                            capacity: orders split by each supplier's available capacity (base)
+#   backup_radius_km         > 0: after `switch_delay` days with input stock below
+#                            `switch_threshold` x target, plants also order from the
+#                            `backup_count` nearest unlinked mines/terminals of that input within
+#                            this distance, with `backup_transport_days` extra delivery time
+#                            (base: 1,000 km, the rule used to build the links; 14 days; 3 days)
+#   surplus_outlet           share of the offtake a supplier loses to a disrupted client that it
+#                            sells elsewhere (e-auction, other buyers; base 0.5, limited by rail)
+#   rail_speed_kmh           transit of coal on rail links: rail km / (speed x 24 h) days, rounded up (Indian
+#                            Railways average freight speed 2024-25: 23.8 km/h); local links none; 0 = no transit
+#   rail_congestion          true (with rail_network): rail links also carry the seasonal rail lag, from the receipts
+#                            of rail-fed vs pithead plants in the CEA daily coal stock reports (section 29)
+#   rail_network             true: floods of at least `rail_flood_protection` years in a basin crossed by a
+#                            link's rail route close it for `rail_closure_days` (routes from OpenStreetMap,
+#                            scripts/build_rail_network.py; REVISION_NOTES.md section 13)
+#   *_recovery_delay         share of the downtime without output before capacity recovers
+#                            linearly (0: linear from impact, as submitted; 1: no output until
+#                            restored). Mines: flooded pits are dewatered before production restarts.
+#
+# Entries with a `null` parameter are reported and skipped by the runner.
+
+n_seeds: 10000            # Monte Carlo runs per experiment (data/processed/random_seeds.csv holds 10,000)
+master_seed: 20260184930  # only used if data/processed/random_seeds.csv does not exist
+
+# Protection levels (manuscript, footnote of Tables 1-2; Scussolini et al. 2016):
+#   low = 5-year, medium = 25-year (current Indian average), high = 100-year (policy ambition)
+
+model:
+  inventory_days: 25
+  power_min_load: 0.55
+  capacity_headroom: 1.2
+  recipe: 0.1                    # only with input_weights: uniform (as submitted)
+  # Input weights (REVISION_NOTES.md section 16), from physical coal flows (plants: MW x load
+  # factor x specific coal consumption; mines: capacity x utilisation; terminals: throughput):
+  # full = the modelled network is the whole market: every supplier sells its whole output to
+  # its modelled clients, split by their coal need; open = plants' needs split over suppliers by
+  # output, the rest of a supplier's output goes to buyers outside the network; uniform = as submitted.
+  input_weights: full
+  specific_coal_consumption: 0.68  # t/MWh, CEA average for domestic-coal plants, Apr 2021 - Feb 2022
+  small_production_offset: 10
+  production_scale: 100
+  flood_downtime_scale: 1.0
+  flood_downtime_max_days: 900
+  # Downtime (section 17): Hazus restoration times by depth and occupancy (FEMA 2022, Tables 6-7
+  # and 6-11; SIC 49 and 44 -> COM4, SIC 12 -> IND4); assets run below a functionality threshold above
+  # protection (section 35): plants 1.22 m (FEMA 2013: switchgear submerged), terminals and mines 0.3 m
+  # (Pregnolato et al. 2017: roads and sidings impassable)
+  downtime_curve: hazus
+  power_functionality_threshold: 1.22
+  terminal_functionality_threshold: 0.3
+  mine_functionality_threshold: 0.3
+  # Access outage between 0.3 and 1.22 m at terminals and mines, and no new damage during repair (section 36)
+  access_outage_upper: 1.22
+  access_outage_min_days: 7.0
+  terminal_access_outage_max_days: 50.0
+  mine_access_outage_max_days: 30.0
+  damage_during_repair: false
+  tc_coupling: alpha_params_tc.xlsx
+  # Flood depth at an asset (REVISION_NOTES.md sections 25 and 35): legacy = maximum of the GIRI pixels within
+  # 0.01 degrees (Kerkhofs et al. 2025, as submitted; provided by the climate scientist); mean_1000 = mean
+  # within 1 km (robustness)
+  flood_depth_statistic: legacy
+  discount_rate: 0.10
+  inr_per_usd: 83.0
+  power_load_factor: 0.68
+  power_tariff: 4.6
+  power_ebitda_margin: 0.27
+  power_contribution_margin: 0.40
+  mine_utilisation: 0.51
+  coal_price: 1540.0
+  mine_ebitda_margin: 0.30
+  mine_contribution_margin: 0.60
+  terminal_throughput: 7.0
+  terminal_tariff: 187.0
+  terminal_ebitda_margin: 0.55
+  terminal_contribution_margin: 0.80
+  power_capex: 8.34
+  mine_capex: 244.0
+  supply_chain_links: true
+  supply_chain_only: true
+  input_substitution: domestic
+  rerouting: capacity
+  backup_radius_km: 1000
+  backup_count: 5
+  switch_delay: 14
+  switch_threshold: 0.5
+  backup_transport_days: 3
+  surplus_outlet: 0.5
+  catch_up_credit: false   # mines and terminals: catch-up output after a client restocks is no gain
+  mine_recovery_delay: 0.5
+  power_recovery_delay: 1.0      # no output until restored (HAZUS flood model; Prairie Creek 2008)
+  terminal_recovery_delay: 1.0
+  rail_network: true             # base case (section 19): closures of rail routes after floods
+  rail_flood_protection: 50      # RDSO Bridge Substructure and Foundation Code, para 4.2.2: 50-year design flood
+  rail_closure_days: 10          # documented closures: Kerala 2018 ~5 days, NL average 8, Katihar 2017 ~17 (freight)
+  # Seasonality (section 16; data/raw/seasonality, Ministry of Coal FY2022-23 and FY2023-24):
+  # final demand follows monthly coal consumption; mine output in June-September is capped
+  # at monthly coal production (both relative to their annual mean)
+  seasonal_demand: true
+  monsoon_mine_output: true
+  # Pithead stocks (section 21): mines produce to sales plus a seasonal pithead stock (Ministry of
+  # Coal production vs domestic demand; minimum 35 days, Coal India August level), up to 1.45 x
+  # normal (March peak 1.43), dispatch <= 1.10 x p(t) in the monsoon (Coal India offtake/production
+  # Aug-Sep 2023: 1.13, 1.07)
+  pithead_stocks: true
+  pithead_min_days: 35
+  mine_capacity_headroom: 1.45
+  monsoon_dispatch_ratio: 1.10
+  pithead_max_days: 120
+  dynamic_recipes: false
+
+defaults:
+  climate_scenario: present
+  tc_target_year: 2075
+  tc_percentile: "50"
+  flood_protection: 5
+  time_horizon: 10
+  adaptation: "None"
+  number_to_adapt: 0
+
+experiments:
+  # --- Tables 1 and 2: protection level x climate scenario -------------------
+  present_25_inventory_low_protection:     {flood_protection: 5}
+  present_25_inventory_medium_protection:  {flood_protection: 25}
+  present_25_inventory_high_protection:    {flood_protection: 100}
+  ssp126_25_inventory_low_protection:      {climate_scenario: ssp126, flood_protection: 5}
+  ssp126_25_inventory_medium_protection:   {climate_scenario: ssp126, flood_protection: 25}
+  ssp126_25_inventory_high_protection:     {climate_scenario: ssp126, flood_protection: 100}
+  ssp585_25_inventory_low_protection:      {climate_scenario: ssp585, flood_protection: 5}     # also Tables 3 (0 assets) and 4
+  ssp585_25_inventory_medium_protection:   {climate_scenario: ssp585, flood_protection: 25}    # also Table 4
+  ssp585_25_inventory_high_protection:     {climate_scenario: ssp585, flood_protection: 100}   # also Table 4 and Figure 3
+
+  # --- Table 3: adaptation strategies, SSP5-8.5, low protection ---------------
+  ssp585_25_inventory_low_protection_random_50:             {climate_scenario: ssp585, adaptation: random, number_to_adapt: 50}
+  ssp585_25_inventory_low_protection_random_100:            {climate_scenario: ssp585, adaptation: random, number_to_adapt: 100}
+  ssp585_25_inventory_low_protection_random_150:            {climate_scenario: ssp585, adaptation: random, number_to_adapt: 150}
+  ssp585_25_inventory_low_protection_random_200:            {climate_scenario: ssp585, adaptation: random, number_to_adapt: 200}
+  ssp585_25_inventory_low_protection_random_250:            {climate_scenario: ssp585, adaptation: random, number_to_adapt: 250}
+  ssp585_25_inventory_low_protection_highest_exposure_50:   {climate_scenario: ssp585, adaptation: highest_exposure, number_to_adapt: 50}
+  ssp585_25_inventory_low_protection_highest_exposure_100:  {climate_scenario: ssp585, adaptation: highest_exposure, number_to_adapt: 100}
+  ssp585_25_inventory_low_protection_highest_exposure_150:  {climate_scenario: ssp585, adaptation: highest_exposure, number_to_adapt: 150}
+  ssp585_25_inventory_low_protection_highest_exposure_200:  {climate_scenario: ssp585, adaptation: highest_exposure, number_to_adapt: 200}
+  ssp585_25_inventory_low_protection_highest_exposure_250:  {climate_scenario: ssp585, adaptation: highest_exposure, number_to_adapt: 250}
+  ssp585_25_inventory_low_protection_highest_degree_50:     {climate_scenario: ssp585, adaptation: highest_degree, number_to_adapt: 50}
+  ssp585_25_inventory_low_protection_highest_degree_100:    {climate_scenario: ssp585, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_25_inventory_low_protection_highest_degree_150:    {climate_scenario: ssp585, adaptation: highest_degree, number_to_adapt: 150}
+  ssp585_25_inventory_low_protection_highest_degree_200:    {climate_scenario: ssp585, adaptation: highest_degree, number_to_adapt: 200}
+  ssp585_25_inventory_low_protection_highest_degree_250:    {climate_scenario: ssp585, adaptation: highest_degree, number_to_adapt: 250}
+  # trained rankings (section 41; scripts/train_protection_rankings.py): expected own loss without links, and
+  # the portfolio loss avoided when the asset alone is protected (spillovers included)
+  ssp585_25_inventory_low_protection_own_loss_50:               {climate_scenario: ssp585, adaptation: own_loss, number_to_adapt: 50}
+  ssp585_25_inventory_low_protection_own_loss_100:              {climate_scenario: ssp585, adaptation: own_loss, number_to_adapt: 100}
+  ssp585_25_inventory_low_protection_own_loss_150:              {climate_scenario: ssp585, adaptation: own_loss, number_to_adapt: 150}
+  ssp585_25_inventory_low_protection_own_loss_200:              {climate_scenario: ssp585, adaptation: own_loss, number_to_adapt: 200}
+  ssp585_25_inventory_low_protection_own_loss_250:              {climate_scenario: ssp585, adaptation: own_loss, number_to_adapt: 250}
+  ssp585_25_inventory_low_protection_systemic_loss_50:          {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 50}
+  ssp585_25_inventory_low_protection_systemic_loss_100:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 100}
+  ssp585_25_inventory_low_protection_systemic_loss_150:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 150}
+  ssp585_25_inventory_low_protection_systemic_loss_200:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 200}
+  ssp585_25_inventory_low_protection_systemic_loss_250:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 250}
+
+  # --- Table 4: inventory levels x protection level, SSP5-8.5 -----------------
+  # (the 25-day rows are ssp585_25_inventory_*_protection above)
+  ssp585_5_inventory_low_protection:     {climate_scenario: ssp585, inventory_days: 5,  flood_protection: 5}
+  ssp585_5_inventory_medium_protection:  {climate_scenario: ssp585, inventory_days: 5,  flood_protection: 25}
+  ssp585_5_inventory_high_protection:    {climate_scenario: ssp585, inventory_days: 5,  flood_protection: 100}
+  ssp585_50_inventory_low_protection:    {climate_scenario: ssp585, inventory_days: 50, flood_protection: 5}
+  ssp585_50_inventory_medium_protection: {climate_scenario: ssp585, inventory_days: 50, flood_protection: 25}
+  ssp585_50_inventory_high_protection:   {climate_scenario: ssp585, inventory_days: 50, flood_protection: 100}
+
+  # --- Sensitivity analyses (supplementary material / response to referees) ---
+  # Flood downtime curve: the published curve reaches 365 days at 1.05 m; cap it
+  # at 180 and 90 days.
+  present_low_protection_downtime_cap_180: {flood_downtime_max_days: 180}
+  present_low_protection_downtime_cap_90:  {flood_downtime_max_days: 90}
+  ssp585_low_protection_downtime_cap_180:  {climate_scenario: ssp585, flood_downtime_max_days: 180}
+  ssp585_low_protection_downtime_cap_90:   {climate_scenario: ssp585, flood_downtime_max_days: 90}
+  ssp585_high_protection_downtime_cap_180: {climate_scenario: ssp585, flood_protection: 100, flood_downtime_max_days: 180}
+  ssp585_high_protection_downtime_cap_90:  {climate_scenario: ssp585, flood_protection: 100, flood_downtime_max_days: 90}
+
+  # Prior of the cyclone-flood coupling: Gamma(k, k) with k = 0.5 and 10 instead
+  # of 2 (`make calibrate-sensitivity` builds these files).
+  present_low_protection_coupling_prior_05: {tc_coupling: tc_coupling_sensitivity/alpha_prior_0.5.xlsx}
+  present_low_protection_coupling_prior_10: {tc_coupling: tc_coupling_sensitivity/alpha_prior_10.xlsx}
+  ssp585_low_protection_coupling_prior_05:  {climate_scenario: ssp585, tc_coupling: tc_coupling_sensitivity/alpha_prior_0.5.xlsx}
+  ssp585_low_protection_coupling_prior_10:  {climate_scenario: ssp585, tc_coupling: tc_coupling_sensitivity/alpha_prior_10.xlsx}
+
+  # Uncertainty of the cyclone projections: 10th and 90th percentiles of
+  # Knutson et al. (2020) instead of the median (manuscript, methods).
+  ssp585_low_protection_tc_percentile_low:  {climate_scenario: ssp585, tc_percentile: "5/10"}
+  ssp585_low_protection_tc_percentile_high: {climate_scenario: ssp585, tc_percentile: "90/95"}
+
+  # --- Supply-chain behaviour: rerouting, substitution, recovery (section 12) -----
+  # SSP5-8.5, low protection; each variant changes one rule of the base case
+  # (ssp585_25_inventory_low_protection). Counterfactuals without supply-chain links
+  # (same hazard events; rerouting settings have no effect without links):
+  present_low_protection_isolated:  {supply_chain_links: false}
+  ssp585_low_protection_isolated:   {climate_scenario: ssp585, supply_chain_links: false}
+  ssp585_high_protection_isolated:  {climate_scenario: ssp585, flood_protection: 100, supply_chain_links: false}
+  # Orders
+  ssp585_low_protection_rerouting_none:        {climate_scenario: ssp585, rerouting: none}
+  ssp585_low_protection_rerouting_equal:       {climate_scenario: ssp585, rerouting: equal}
+  # New suppliers
+  ssp585_low_protection_backups_none:          {climate_scenario: ssp585, backup_radius_km: 0}
+  ssp585_low_protection_backups_300km:         {climate_scenario: ssp585, backup_radius_km: 300}
+  ssp585_low_protection_backups_3d:            {climate_scenario: ssp585, switch_delay: 3}
+  # Coal grades
+  ssp585_low_protection_substitution_grade:    {climate_scenario: ssp585, input_substitution: grade}
+  ssp585_low_protection_substitution_full:     {climate_scenario: ssp585, input_substitution: full}
+  # Sales of mines that lose a client
+  ssp585_low_protection_outlet_0:              {climate_scenario: ssp585, surplus_outlet: 0.0}
+  ssp585_low_protection_outlet_100:            {climate_scenario: ssp585, surplus_outlet: 1.0}
+  # Bundles
+  ssp585_low_protection_behaviour_rigid:       {climate_scenario: ssp585, rerouting: none, input_substitution: grade,
+                                                backup_radius_km: 0, surplus_outlet: 0.0}
+  ssp585_low_protection_behaviour_flexible:    {climate_scenario: ssp585, input_substitution: full, switch_delay: 3,
+                                                backup_transport_days: 2, surplus_outlet: 1.0}
+  # The submitted rules (including linear mine recovery), with their counterfactual
+  ssp585_low_protection_behaviour_submitted:   {climate_scenario: ssp585, rerouting: equal, input_substitution: grade,
+                                                backup_radius_km: 0, surplus_outlet: 0.0, mine_recovery_delay: 0.0,
+                                                input_weights: uniform, seasonal_demand: false,
+                                                monsoon_mine_output: false, power_recovery_delay: 0.0,
+                                                terminal_recovery_delay: 0.0, downtime_curve: submitted,
+                                                flood_downtime_max_days: 365, catch_up_credit: true}
+  ssp585_low_protection_behaviour_submitted_isolated: {climate_scenario: ssp585, mine_recovery_delay: 0.0,
+                                                       input_weights: uniform, seasonal_demand: false,
+                                                       monsoon_mine_output: false, power_recovery_delay: 0.0,
+                                                       terminal_recovery_delay: 0.0, downtime_curve: submitted,
+                                                       flood_downtime_max_days: 365, supply_chain_links: false}
+  # Recovery of power plants and terminals (base: no output until restored), with counterfactual
+  ssp585_low_protection_power_recovery_linear:          {climate_scenario: ssp585, power_recovery_delay: 0.0,
+                                                         terminal_recovery_delay: 0.0}
+  ssp585_low_protection_power_recovery_linear_isolated: {climate_scenario: ssp585, power_recovery_delay: 0.0,
+                                                         terminal_recovery_delay: 0.0, supply_chain_links: false}
+  # Downtime and catch-up (section 17), with counterfactuals
+  ssp585_low_protection_downtime_submitted:          {climate_scenario: ssp585, downtime_curve: submitted,
+                                                      flood_downtime_max_days: 365}
+  ssp585_low_protection_downtime_submitted_isolated: {climate_scenario: ssp585, downtime_curve: submitted,
+                                                      flood_downtime_max_days: 365, supply_chain_links: false}
+  ssp585_low_protection_no_threshold_terminals_mines: {climate_scenario: ssp585, terminal_functionality_threshold: 0.0,
+                                                       mine_functionality_threshold: 0.0}
+  ssp585_low_protection_no_threshold_terminals_mines_isolated: {climate_scenario: ssp585,
+                                                       terminal_functionality_threshold: 0.0,
+                                                       mine_functionality_threshold: 0.0, supply_chain_links: false}
+  ssp585_low_protection_access_hazus:          {climate_scenario: ssp585, terminal_access_outage_max_days: 0.0,
+                                                mine_access_outage_max_days: 0.0}
+  ssp585_low_protection_access_hazus_isolated: {climate_scenario: ssp585, terminal_access_outage_max_days: 0.0,
+                                                mine_access_outage_max_days: 0.0, supply_chain_links: false}
+  ssp585_low_protection_threshold_122_terminals_mines: {climate_scenario: ssp585, terminal_functionality_threshold: 1.22,
+                                                        mine_functionality_threshold: 1.22}
+  ssp585_low_protection_threshold_122_terminals_mines_isolated: {climate_scenario: ssp585,
+                                                        terminal_functionality_threshold: 1.22,
+                                                        mine_functionality_threshold: 1.22, supply_chain_links: false}
+  ssp585_low_protection_no_threshold:                {climate_scenario: ssp585, power_functionality_threshold: 0.0}
+  ssp585_low_protection_no_threshold_isolated:       {climate_scenario: ssp585, power_functionality_threshold: 0.0,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_catch_up_credit:             {climate_scenario: ssp585, catch_up_credit: true}
+  # --- Twins of the main grid (section 19): without rail closures, and without links --------
+  present_low_protection_norail: {flood_protection: 5, rail_network: false}
+  present_medium_protection_norail: {flood_protection: 25, rail_network: false}
+  present_medium_protection_isolated: {flood_protection: 25, supply_chain_links: false}
+  present_high_protection_norail: {flood_protection: 100, rail_network: false}
+  present_high_protection_isolated: {flood_protection: 100, supply_chain_links: false}
+  ssp126_low_protection_norail: {climate_scenario: ssp126, flood_protection: 5, rail_network: false}
+  ssp126_low_protection_isolated: {climate_scenario: ssp126, flood_protection: 5, supply_chain_links: false}
+  ssp126_medium_protection_norail: {climate_scenario: ssp126, flood_protection: 25, rail_network: false}
+  ssp126_medium_protection_isolated: {climate_scenario: ssp126, flood_protection: 25, supply_chain_links: false}
+  ssp126_high_protection_norail: {climate_scenario: ssp126, flood_protection: 100, rail_network: false}
+  ssp126_high_protection_isolated: {climate_scenario: ssp126, flood_protection: 100, supply_chain_links: false}
+  ssp585_low_protection_norail: {climate_scenario: ssp585, flood_protection: 5, rail_network: false}
+  ssp585_medium_protection_norail: {climate_scenario: ssp585, flood_protection: 25, rail_network: false}
+  ssp585_medium_protection_isolated: {climate_scenario: ssp585, flood_protection: 25, supply_chain_links: false}
+  ssp585_high_protection_norail: {climate_scenario: ssp585, flood_protection: 100, rail_network: false}
+  # Mines' stocks (section 21): a tight monsoon (dispatch = production), and no pithead stocks
+  ssp585_low_protection_dispatch_100:                {climate_scenario: ssp585, monsoon_dispatch_ratio: 1.0}
+  ssp585_low_protection_dispatch_100_isolated:       {climate_scenario: ssp585, monsoon_dispatch_ratio: 1.0,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_no_pithead:                  {climate_scenario: ssp585, pithead_stocks: false}
+  ssp585_low_protection_no_pithead_isolated:         {climate_scenario: ssp585, pithead_stocks: false,
+                                                      supply_chain_links: false}
+  # Cyclone closures (section 22): without port closures (with counterfactual), without rail closures
+  ssp585_low_protection_no_port_closures:            {climate_scenario: ssp585, port_cyclone_closure_days: 0}
+  ssp585_low_protection_no_port_closures_isolated:   {climate_scenario: ssp585, port_cyclone_closure_days: 0,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_no_cyclone_rail:             {climate_scenario: ssp585, rail_cyclone_closures: false}
+  # Cyclone damage calibrated to Hudhud 2014 at Simhadri (sections 42-43): repairs INR 34 crore (2014), about
+  # INR 48 crore in 2021-22 prices (CPI x 1.42), 0.29% of the station's value (2,000 MW x INR 8.34 crore/MW);
+  # the Emanuel curve gives 10.3% at the model's 49.5 m/s: damage x 0.03
+  ssp585_low_protection_tc_damage_simhadri:          {climate_scenario: ssp585, tc_damage_scale: 0.03}
+  ssp585_low_protection_tc_damage_simhadri_isolated: {climate_scenario: ssp585, tc_damage_scale: 0.03,
+                                                      supply_chain_links: false}
+  # Counterfactuals of the hazard sensitivities (robustness slides)
+  ssp585_low_protection_downtime_cap_180_isolated:   {climate_scenario: ssp585, flood_downtime_max_days: 180,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_downtime_cap_90_isolated:    {climate_scenario: ssp585, flood_downtime_max_days: 90,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_coupling_prior_05_isolated:  {climate_scenario: ssp585, tc_coupling: tc_coupling_sensitivity/alpha_prior_0.5.xlsx,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_coupling_prior_10_isolated:  {climate_scenario: ssp585, tc_coupling: tc_coupling_sensitivity/alpha_prior_10.xlsx,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_tc_percentile_low_isolated:  {climate_scenario: ssp585, tc_percentile: "5/10",
+                                                      supply_chain_links: false}
+  ssp585_low_protection_tc_percentile_high_isolated: {climate_scenario: ssp585, tc_percentile: "90/95",
+                                                      supply_chain_links: false}
+  ssp585_low_protection_input_weights_open:          {climate_scenario: ssp585, input_weights: open}
+  # Calibration and seasons (section 16); each with its counterfactual
+  ssp585_low_protection_seasonality_none:           {climate_scenario: ssp585, seasonal_demand: false,
+                                                     monsoon_mine_output: false}
+  ssp585_low_protection_seasonality_none_isolated:  {climate_scenario: ssp585, seasonal_demand: false,
+                                                     monsoon_mine_output: false, supply_chain_links: false}
+  ssp585_low_protection_seasonality_demand:         {climate_scenario: ssp585, monsoon_mine_output: false}
+  ssp585_low_protection_seasonality_demand_isolated: {climate_scenario: ssp585, monsoon_mine_output: false,
+                                                      supply_chain_links: false}
+  ssp585_low_protection_input_weights_uniform:      {climate_scenario: ssp585, input_weights: uniform,
+                                                     seasonal_demand: false, monsoon_mine_output: false}
+  # Recovery of flooded mines (base 0.5); each with its counterfactual
+  ssp585_low_protection_mine_recovery_linear:          {climate_scenario: ssp585, mine_recovery_delay: 0.0}
+  ssp585_low_protection_mine_recovery_linear_isolated: {climate_scenario: ssp585, mine_recovery_delay: 0.0, supply_chain_links: false}
+  ssp585_low_protection_mine_recovery_step:            {climate_scenario: ssp585, mine_recovery_delay: 1.0}
+  ssp585_low_protection_mine_recovery_step_isolated:   {climate_scenario: ssp585, mine_recovery_delay: 1.0, supply_chain_links: false}
+  # What it takes for supply-chain losses to approach half of the total: rigid rules,
+  # 5 days of coal, no catch-up capacity, mines without output until restored
+  ssp585_low_protection_upper_bound:           {climate_scenario: ssp585, rerouting: none, input_substitution: grade,
+                                                backup_radius_km: 0, surplus_outlet: 0.0, inventory_days: 5,
+                                                capacity_headroom: 1.0, mine_recovery_delay: 1.0}
+  ssp585_low_protection_upper_bound_isolated:  {climate_scenario: ssp585, inventory_days: 5, capacity_headroom: 1.0,
+                                                mine_recovery_delay: 1.0, supply_chain_links: false}
+
+  # --- Rail network (section 13) ---------------------------------------------------
+  ssp585_low_protection_rail_protection_100: {climate_scenario: ssp585, rail_flood_protection: 100}
+  ssp585_low_protection_rail_protection_25: {climate_scenario: ssp585, rail_network: true, rail_flood_protection: 25}
+  ssp585_low_protection_rail_closure_30:  {climate_scenario: ssp585, rail_network: true, rail_closure_days: 30}
+  ssp585_low_protection_rail_closure_5:   {climate_scenario: ssp585, rail_closure_days: 5}
+  # Transit (section 29): without the seasonal rail lag, and without any transit time (as before)
+  ssp585_low_protection_no_rail_lag:      {climate_scenario: ssp585, rail_congestion: false}
+  ssp585_low_protection_no_transit:       {climate_scenario: ssp585, rail_speed_kmh: 0, rail_congestion: false}
+  # with 5 days of coal (compare ssp585_5_inventory_low_protection)
+
+
+  # --- Alternative networks (referee 2.1; prisk.network; REVISION_NOTES.md section 24) -----
+  # Same assets and portfolio; only who supplies whom changes. Each run uses draw
+  # seed % network_draws (100 networks per ensemble), so the adaptation strategies run on the
+  # same networks and hazard events. Counterfactual: ssp585_low_protection_isolated (without
+  # links the network plays no role).
+  #   rewired         degree-, grade- and distance-band-preserving swaps (fine bands, ~25% of links change)
+  #   rewired_coarse  the same with local / regional / long-distance bands (~58% change)
+  #   drop_25         25% of the links removed (spurious links; no asset loses its last link)
+  #   add_25          25% more links (missing links; grades the plant buys, observed distance profile)
+  ssp585_low_protection_network_rewired:                     {climate_scenario: ssp585, network_variant: rewired}
+  ssp585_low_protection_network_rewired_random_100:          {climate_scenario: ssp585, network_variant: rewired, adaptation: random, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_highest_exposure_100: {climate_scenario: ssp585, network_variant: rewired, adaptation: highest_exposure, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_highest_degree_100:  {climate_scenario: ssp585, network_variant: rewired, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_own_loss_100: {climate_scenario: ssp585, network_variant: rewired, adaptation: own_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_systemic_loss_100: {climate_scenario: ssp585, network_variant: rewired, adaptation: systemic_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_coarse:              {climate_scenario: ssp585, network_variant: rewired_coarse}
+  ssp585_low_protection_network_rewired_coarse_random_100:   {climate_scenario: ssp585, network_variant: rewired_coarse, adaptation: random, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_coarse_highest_exposure_100: {climate_scenario: ssp585, network_variant: rewired_coarse, adaptation: highest_exposure, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_coarse_highest_degree_100: {climate_scenario: ssp585, network_variant: rewired_coarse, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_coarse_own_loss_100: {climate_scenario: ssp585, network_variant: rewired_coarse, adaptation: own_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_rewired_coarse_systemic_loss_100: {climate_scenario: ssp585, network_variant: rewired_coarse, adaptation: systemic_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_drop_25:                     {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25}
+  ssp585_low_protection_network_drop_25_random_100:          {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25, adaptation: random, number_to_adapt: 100}
+  ssp585_low_protection_network_drop_25_highest_exposure_100: {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25, adaptation: highest_exposure, number_to_adapt: 100}
+  ssp585_low_protection_network_drop_25_highest_degree_100:  {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_low_protection_network_drop_25_own_loss_100: {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25, adaptation: own_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_drop_25_systemic_loss_100: {climate_scenario: ssp585, network_variant: drop, network_fraction: 0.25, adaptation: systemic_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_add_25:                      {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25}
+  ssp585_low_protection_network_add_25_random_100:           {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25, adaptation: random, number_to_adapt: 100}
+  ssp585_low_protection_network_add_25_highest_exposure_100: {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25, adaptation: highest_exposure, number_to_adapt: 100}
+  ssp585_low_protection_network_add_25_highest_degree_100:   {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_low_protection_network_add_25_own_loss_100: {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25, adaptation: own_loss, number_to_adapt: 100}
+  ssp585_low_protection_network_add_25_systemic_loss_100: {climate_scenario: ssp585, network_variant: add, network_fraction: 0.25, adaptation: systemic_loss, number_to_adapt: 100}
+
+  # --- Normal years (section 32): no floods, cyclones or coastal floods; its loss (monsoon shortages of
+  # coal) is reported as its own component of the decomposition (the same for every climate scenario)
+  nohazard: {hazards: false}
+  # --- Coastal floods (section 32): without them, and segments of 100 km instead of 200 ---
+  ssp585_low_protection_no_coastal:          {climate_scenario: ssp585, coastal_floods: false}
+  ssp585_low_protection_no_coastal_isolated: {climate_scenario: ssp585, coastal_floods: false, supply_chain_links: false}
+  ssp585_low_protection_coastal_segment_100: {climate_scenario: ssp585, coastal_segment_km: 100}
+
+  # --- Plant coal stocks (section 28): the constant CEA norm (as before), and no plant differences ---
+  ssp585_low_protection_stocks_norm:    {climate_scenario: ssp585, plant_stocks: norm}
+  ssp585_low_protection_stocks_uniform: {climate_scenario: ssp585, plant_stock_heterogeneity: false}
+
+  # --- Flood depth at the asset (sections 25, 35): base = submitted maximum within 0.01 degrees; robustness:
+  # mean within 1 km (both climates) and the asset's own pixel ---
+  ssp585_low_protection_depth_mean_1000:          {climate_scenario: ssp585, flood_depth_statistic: mean_1000}
+  ssp585_low_protection_depth_mean_1000_isolated: {climate_scenario: ssp585, flood_depth_statistic: mean_1000,
+                                                   supply_chain_links: false}
+  present_low_protection_depth_mean_1000:         {flood_depth_statistic: mean_1000}
+  present_low_protection_depth_mean_1000_isolated: {flood_depth_statistic: mean_1000, supply_chain_links: false}
+  ssp585_low_protection_depth_pixel:              {climate_scenario: ssp585, flood_depth_statistic: pixel}
+  ssp585_low_protection_depth_pixel_isolated:     {climate_scenario: ssp585, flood_depth_statistic: pixel,
+                                                   supply_chain_links: false}
+
+# --- Robustness of the conclusions (REVISION_NOTES.md section 26) -------------------------
+# Every robustness variant is also run with the twins below (same seeds, so differences are paired),
+# so that each key conclusion can be tested under that variant (analysis.conclusions):
+#   C1 supply chains are a material part of the loss      variant vs its counterfactual without links
+#   C2 their share is larger in the tail than on average  variant vs its counterfactual
+#   C3 supply-chain losses persist under high protection  twins high, high_isolated
+#   C4 network-informed protection beats exposure-based   twins degree_100, exposure_100
+#   C5 coal stocks give limited protection                twin stock_50 (vs degree_100)
+# The base case uses the experiments of the main grid (10,000 seeds).
+conclusion_checks:
+  n_seeds: 2000
+  twins:
+    high:          {flood_protection: 100}
+    high_isolated: {flood_protection: 100, supply_chain_links: false}
+    degree_100:    {adaptation: highest_degree, number_to_adapt: 100}
+    exposure_100:  {adaptation: highest_exposure, number_to_adapt: 100}
+    stock_50:      {inventory_days: 50}   # twice the plants' stock targets (inventory_days / 25)
+    own_loss_100:  {adaptation: own_loss, number_to_adapt: 100}        # section 41
+    systemic_loss_100: {adaptation: systemic_loss, number_to_adapt: 100}
+  variants:   # experiment: all, or the list of twins
+    ssp585_low_protection_stocks_norm: all
+    ssp585_low_protection_no_rail_lag: all
+    ssp585_low_protection_no_coastal: all
+    ssp585_low_protection_no_threshold_terminals_mines: all
+    ssp585_low_protection_threshold_122_terminals_mines: all
+    ssp585_low_protection_access_hazus: all
+    ssp585_low_protection_no_transit: all
+    ssp585_low_protection_stocks_uniform: all
+    present_25_inventory_low_protection: [degree_100, exposure_100, stock_50, own_loss_100, systemic_loss_100]
+    ssp585_low_protection_rerouting_none: all
+    ssp585_low_protection_rerouting_equal: all
+    ssp585_low_protection_backups_none: all
+    ssp585_low_protection_backups_300km: all
+    ssp585_low_protection_backups_3d: all
+    ssp585_low_protection_substitution_grade: all
+    ssp585_low_protection_substitution_full: all
+    ssp585_low_protection_outlet_0: all
+    ssp585_low_protection_outlet_100: all
+    ssp585_low_protection_mine_recovery_linear: all
+    ssp585_low_protection_mine_recovery_step: all
+    ssp585_low_protection_downtime_submitted: all
+    ssp585_low_protection_no_threshold: all
+    ssp585_low_protection_downtime_cap_180: all
+    ssp585_low_protection_downtime_cap_90: all
+    ssp585_low_protection_catch_up_credit: all
+    ssp585_low_protection_power_recovery_linear: all
+    ssp585_low_protection_behaviour_rigid: all
+    ssp585_low_protection_behaviour_flexible: all
+    ssp585_low_protection_behaviour_submitted: all
+    ssp585_low_protection_seasonality_none: all
+    ssp585_low_protection_seasonality_demand: all
+    ssp585_low_protection_input_weights_open: all
+    ssp585_low_protection_input_weights_uniform: all
+    ssp585_low_protection_dispatch_100: all
+    ssp585_low_protection_no_pithead: all
+    ssp585_low_protection_no_port_closures: all
+    ssp585_low_protection_no_cyclone_rail: all
+    ssp585_low_protection_tc_damage_simhadri: all
+    ssp585_5_inventory_low_protection: [high, high_isolated, degree_100, exposure_100, own_loss_100, systemic_loss_100]
+    ssp585_50_inventory_low_protection: [high, high_isolated, degree_100, exposure_100, own_loss_100, systemic_loss_100]
+    ssp585_low_protection_coupling_prior_05: all
+    ssp585_low_protection_coupling_prior_10: all
+    ssp585_low_protection_tc_percentile_low: all
+    ssp585_low_protection_tc_percentile_high: all
+    ssp585_low_protection_upper_bound: all
+    ssp585_low_protection_norail: all
+    ssp585_low_protection_rail_protection_25: all
+    ssp585_low_protection_rail_protection_100: all
+    ssp585_low_protection_rail_closure_5: all
+    ssp585_low_protection_rail_closure_30: all
+    ssp585_low_protection_network_rewired: [high, high_isolated, stock_50]
+    ssp585_low_protection_network_rewired_coarse: [high, high_isolated, stock_50]
+    ssp585_low_protection_network_drop_25: [high, high_isolated, stock_50]
+    ssp585_low_protection_network_add_25: [high, high_isolated, stock_50]
+    ssp585_low_protection_depth_mean_1000: all
+    present_low_protection_depth_mean_1000: all
+    ssp585_low_protection_depth_pixel: all

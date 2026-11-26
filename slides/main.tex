@@ -1,0 +1,2085 @@
+% Supply chains and extreme-weather tail risk in India's coal power sector -- revision deck
+% Build:  make slides   (or: cd slides && tectonic main.tex)
+% Figures: python -m analysis.figures   Numbers: python -m analysis.tables, python -m analysis.calibration
+\documentclass[aspectratio=169,t]{beamer}
+\usetheme{qm}
+\usepackage{array,booktabs,colortbl}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figures/}}
+
+\title{Supply Chains and Extreme-Weather\\Tail Risk in India's Coal Power Sector}
+\subtitle{Revise and resubmit: data, methods, calibration and results}
+\date{}
+
+% Every number below is generated (results/tables/numbers.tex, results/tables/calibration.tex).
+\IfFileExists{../results/tables/numbers.tex}{\input{../results/tables/numbers.tex}}{}
+\IfFileExists{../results/tables/calibration.tex}{\input{../results/tables/calibration.tex}}{}
+\IfFileExists{../results/tables/case_studies.tex}{\input{../results/tables/case_studies.tex}}{}
+\providecommand{\nSeeds}{--}
+% \val{name}: a generated number, or a red dash while it does not exist yet (before the full run)
+\newcommand{\val}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else{\color{qmred}--}\fi}
+% \qmfig[options]{name}: a figure, or a placeholder until the full run has produced it
+\newcommand{\qmpending}[1][3.2cm]{\fcolorbox{qmgrey!35}{qmlight}{\parbox[c][#1][c]{0.94\linewidth}{\centering
+  \color{qmgrey}\small Figure follows from the full Monte Carlo run}}\par}
+\newcommand{\qmfig}[2][]{\IfFileExists{figures/#2.pdf}{\includegraphics[#1]{#2.pdf}}{\qmpending}}
+
+% ----------------------------------------------------------------------- status tags
+\newcommand{\qmtagbox}[3]{\tikz[baseline=(x.base)]\node[fill=#1,text=#2,inner xsep=2.6pt,inner ysep=1.6pt,
+  font=\fontsize{4.8}{5.5}\selectfont\bfseries](x){#3};}
+\newcommand{\tagRev}{\qmtagbox{qmnavy!14}{qmnavy}{REVISED}}
+\newcommand{\tagNew}{\qmtagbox{qmred}{white}{NEW}}
+\newcommand{\tagRun}{\qmtagbox{white}{qmnavy}{RESULTS, \nSeeds\ RUNS}}
+\newcommand{\qmstatus}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north east,inner sep=0] at ($(current page.north east)+(-0.6cm,-0.55cm)$) {#1};
+  \end{tikzpicture}}
+\newcommand{\qmcite}[1]{{\color{qmgrey}(#1)}}
+
+% one referee point: #1 referee and number, #2 title, #3 comment (quote), #4 status tag, #5 what was done, #6 to do
+\newcommand{\tagDone}{\qmtagbox{qmnavy}{white}{ADDRESSED}}
+\newcommand{\tagPart}{\qmtagbox{qmnavy!14}{qmnavy}{PARTLY ADDRESSED}}
+\newcommand{\tagOpen}{\qmtagbox{qmred}{white}{OPEN}}
+\newcommand{\refpoint}[6]{%
+\begin{frame}{#1: #2}{}
+\qmstatus{#4}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.0cm}
+  \begin{lightbox}
+    \qmlabel{Comment}
+    {\small\itshape #3}
+  \end{lightbox}
+\end{column}
+\begin{column}{6.9cm}
+  \qmlabel{What the revision does}
+  {\small #5}
+  \qmgap
+  \qmlabel{Still to do}
+  {\small #6}
+\end{column}
+\end{columns}
+\end{frame}}
+
+% one robustness slide: #1 key (figure robustness_#1), #2 title, #3 subtitle, #4 left text, #5 right text
+\newcommand{\robustness}[5]{%
+\begin{frame}{Robustness: #2}{#3}
+\qmstatus{\tagRun}
+\vspace{-8pt}
+\qmfig[width=\linewidth,height=3.9cm,keepaspectratio]{robustness_#1}
+\par\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  #4
+\end{column}
+\begin{column}{6.4cm}
+  #5
+\end{column}
+\end{columns}
+\end{frame}}
+
+\begin{document}
+
+% ======================================================================== title
+\qmtitlepage{figures/title-library.png}
+
+% ######################################################################## 1. INTRODUCTION
+\qmsection{Introduction}{The question, the referees, the approach}{figures/title-library.png}
+
+\begin{frame}{The question}{Do supply chains drive the financial tail risk of extreme weather?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.6cm}
+  \qmlabel{Asset-level risk models stop at the fence}
+  Climate risk is usually assessed asset by asset. A power plant also stops when its mine or port is
+  flooded, and a mine loses revenue when its clients are down.
+  \par\vspace{6pt}
+  \qmlabel{Three questions}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item How large are flood and cyclone losses, now and under SSP1-2.6 and SSP5-8.5?
+    \item Which part of the loss, and of its tail, travels through the supply chain?
+    \item Does network information make adaptation more efficient? Do inventories help?
+  \end{itemize}
+\end{column}
+\begin{column}{6.3cm}
+  \begin{lightbox}
+    \qmlabel{Contribution}
+    \begin{itemize}\setlength{\itemsep}{4pt}
+      \item Daily multi-hazard simulation of floods and cyclones, with cyclone-triggered floods.
+      \item Agent-based model of the coal--power network: inventories, production, orders, rerouting, rail.
+      \item Losses as changes in discounted cash flows: a full distribution of direct and indirect losses.
+    \end{itemize}
+  \end{lightbox}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\begin{keybox}[width=12.9cm]
+  The tail of the loss distribution is a network property: it depends on which assets fail together,
+  not only on how exposed each asset is.
+\end{keybox}
+\end{frame}
+
+\begin{frame}{What the referees ask}{Flexibility of the input structure is the main modelling critique}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \begin{lightbox}
+    \qmlabel{Referee 1, points 3 and 4}
+    \textit{``A Leontief production function is assumed, which precludes substitution between the two suppliers
+    when a weather shock hits one of them. [\ldots] It is not fully realistic to assume that the industrial
+    system lacks such flexible rewiring when a rare shock hits.''}
+    \par\vspace{2pt}
+    Behaviour should be backed by data.
+  \end{lightbox}
+  \vspace{2pt}
+  \begin{lightbox}
+    \qmlabel{Referee 2}
+    Alternative network configurations; disruption duration drives indirect losses.
+  \end{lightbox}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Our response}
+  \begin{enumerate}\setlength{\itemsep}{3pt}
+    \item Every mechanism documented and, where possible, taken from the literature (Hazus, FEMA, CEA).
+    \item Realistic rules for rerouting, substitution and recovery in India; the alternatives as robustness checks.
+    \item A calibration section: model output against observed coal flows, stocks, floods and cyclones.
+    \item The supply-chain contribution measured against a counterfactual without links.
+  \end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The modelling chain}{From weather events to portfolio losses}
+\vspace{2pt}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    box/.style={fill=qmlight,minimum height=1.05cm,text width=2.36cm,align=left,inner xsep=4pt,inner ysep=3pt,
+                font=\footnotesize,anchor=north west,execute at begin node={\hyphenpenalty=10000}},
+    head/.style={font=\normalsize\bfseries,anchor=south west,inner sep=0},
+    arr/.style={-{Stealth[length=3.5pt]},qmgrey,line width=0.5pt}]
+  \foreach \x/\h/\t [count=\i] in {
+    0.00/Hazard/{Daily floods per river basin; cyclone tracks (IBTrACS + synthetic)},
+    2.88/Exposure/{GIRI flood depths; ER11 wind at each asset},
+    5.76/Asset impact/{FEMA damage, Hazus downtime; Emanuel wind damage},
+    8.64/Supply chain/{Agent-based: stocks, orders, rerouting, rail, seasons},
+    11.52/Loss/{Discounted cash flows; capital damage and lost margin}} {
+    \node[head] at (\x,0.08) {\h};
+    \node[box] (b\i) at (\x,0) {\t};
+  }
+  \foreach \i/\j in {1/2,2/3,3/4,4/5}
+    \draw[arr] (b\i.east) -- (b\j.west);
+\end{tikzpicture}
+
+\vspace{10pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Portfolio loss}
+  For each Monte Carlo run, over the supply-chain assets $i$,
+  \qmkeyeq{L = -\frac{\sum_i \big(R_i + B_i\big)}{\sum_i V_i}}
+  \qmcaption{$R_i$: capital damage (replacement costs); $B_i$: business disruption (lost contribution margin,
+             own downtime plus upstream and downstream shocks); $V_i$: asset value.}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Experiments}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \val{nExperiments} experiments $\times$ \nSeeds\ runs, 10-year horizon, fixed seeds.
+    \item Each result carries a fingerprint of code, data and parameters; stale results are refused.
+    \item Tables, figures and these slides are generated from the results by scripts.
+  \end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Roadmap}{}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \begin{enumerate}\setlength{\itemsep}{7pt}
+    \item \textbf{Case and data}: the network, hazards, values, coal flows and seasons, rail.
+    \item \textbf{Methods}: every mechanism of the model, with its source and an illustration.
+    \item \textbf{Calibration}: model output against observed data.
+    \item \textbf{Results}: losses, their regional pattern, the tail, adaptation, inventories.
+    \item \textbf{Robustness}: do the five conclusions hold under each assumption? One slide per assumption.
+  \end{enumerate}
+\end{column}
+\begin{column}{6.4cm}
+  \begin{lightbox}
+    \qmlabel{Status}
+    Model, data and calibration final. Results: \val{nExperiments} experiments $\times$ \nSeeds\ Monte Carlo runs
+    (8 November 2026); every number and figure is generated from them.
+  \end{lightbox}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## 2. CASE AND DATA
+\qmsection{Case and data}{India's coal supply chain}{figures/title-library.png}
+
+\begin{frame}{Case study}{India's coal supply chain: mines, terminals and power plants}
+\includegraphics{network_map.pdf}
+\begin{minipage}{12.6cm}
+\qmcaption{Assets, capacity and ownership from Global Energy Monitor; supplier--client links from the PRISK
+           supply-chain workbook. Only the 445 assets with supply-chain links are simulated.}
+\end{minipage}
+\end{frame}
+
+\begin{frame}{The network in numbers}{150 plants, 274 mines, 21 terminals, \val{netLinks} supply links}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Structure}
+  {\renewcommand{\arraystretch}{1.25}\small
+  \begin{tabular}{@{}lr@{}}
+    Coal power plants (59\,GW) & \val{netPlants} \\
+    \quad with a single supplier & \val{netSingleSupplier} \\
+    Coal mines & 274 \\
+    Coal import terminals & 21 \\
+    Supply links & \val{netLinks} \\
+    Suppliers with 1 / 2--3 / 4--10 / $>$10 clients & \val{suppliersOne} / \val{suppliersFew} / \val{suppliersMany} / \val{suppliersHub} \\
+  \end{tabular}}
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{Coal flows (Mt per year)}
+  {\renewcommand{\arraystretch}{1.25}\small
+  \begin{tabular}{@{}lrr@{}}
+    & \color{qmgrey}model & \color{qmgrey}India \\ \midrule[0.4pt]
+    Burnt by plants & \val{calBurn} & \val{calBurnNational} \\
+    Produced by mines & \val{calMines} & \val{calMinesNational} \\
+    Handled by terminals & \val{calTerminals} & \val{calTerminalsNational} \\
+  \end{tabular}}
+  \par\vspace{3pt}
+  \qmcaption{Plants: MW $\times$ 68\% load $\times$ 0.68\,t/MWh (CEA). Mines: capacity $\times$ 51\% utilisation.
+             Terminals: 7\,Mt each. India: power-sector use FY2022-23, production and imports FY2023-24.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Coal flows}{Who supplies whom, in tonnes}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.0cm}
+  \vspace{-6pt}\includegraphics[height=5.75cm]{flows_map.pdf}
+\end{column}
+\begin{column}{6.0cm}
+  \qmlabel{From links to tonnes}
+  The workbook says who supplies whom, not how much. Every link gets a physical flow: each mine sells its whole
+  output to its modelled clients, in proportion to their coal need (methods, ``Input weights'').
+  \qmgap
+  \qmlabel{What the map shows}
+  Two corridors carry most coal: Odisha (Talcher, Ib Valley) to the east coast and south, and the Singrauli
+  coalfield to the plants of Uttar Pradesh and Madhya Pradesh. Coastal plants in Gujarat and the south run on
+  imported coal through terminals.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Exposure}{Present-day flood depths and cyclone winds at the assets}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{9.2cm}
+  \includegraphics{hazard_exposure.pdf}
+\end{column}
+\begin{column}{4.0cm}
+  \qmlabel{Floods}
+  GIRI river-flood maps \qmcite{CDRI/UNEP-GRID; Alfieri et al.}, 90\,m, maximum depth within 0.01$^\circ$
+  of the asset, for return periods of 5 to 1,000 years.
+  \qmgap
+  \qmlabel{Cyclones}
+  5,005 tracks (IBTrACS 1980--2025 and synthetic), wind at each asset from the ER11 wind model.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Climate scenarios}{SSP1-2.6 and SSP5-8.5, 2051--2100}
+\qmstatus{\tagRev}
+\includegraphics{climate_scenarios.pdf}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Floods}
+  GIRI future maps (2051--2100). The submitted RCP2.6 and RCP8.5 workbooks were swapped; fixed by re-extraction.
+\end{column}
+\begin{column}{5.6cm}
+  \qmlabel{Cyclones}
+  Knutson et al.\ (2020) frequency change per storm category, North Indian basin, 2075.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Asset values}{Revenue, value and replacement cost from Indian benchmarks}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.6cm}
+  \qmlabel{Benchmarks (FY2023-24)}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lrrr@{}}
+    & \color{qmgrey}plants & \color{qmgrey}mines & \color{qmgrey}terminals \\ \midrule[0.4pt]
+    Use & 68\% load & 51\% & 7\,Mt/yr \\
+    Price (INR) & 4.6/kWh & 1,540/t & 187/t \\
+    EBITDA margin & 27\% & 30\% & 55\% \\
+    Contrib.\ margin & 40\% & 60\% & 80\% \\
+    Replacement & 8.34\,cr/MW & 244\,cr/Mt & workbook \\
+  \end{tabular}}
+  \par\vspace{3pt}
+  \qmcaption{Value: discounted EBITDA at 10\% (nominal INR). Lost output costs the contribution margin (revenue minus
+             fuel and other variable costs). Replacement: National Electricity Plan; Coal India project sanctions.}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Why it matters}
+  Values and replacement values set the weight of capital damage against lost output, and so the share of the loss
+  that can travel through the network (capital damage never propagates).
+  \qmgap
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lr@{}}
+    210\,MW plant, value & \$0.21bn \\
+    Portfolio (445 assets), value & \$0.10tn \\
+  \end{tabular}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Coal data: stocks and seasons}{What the plants hold, and when coal is short}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Observed stocks}
+  CEA daily coal stock reports, 170 stations, July 2024 -- October 2026: median 21--25 days of burn, lowest in
+  September--October (16 and 12 days; pithead plants 12 and 11). Stations differ persistently: the lowest 5\% hold
+  0.4 times their group's median, the highest 5\% 2.3 times. The CEA norms (20--26 days) are not held in the monsoon.
+  \qmgap
+  \qmlabel{Seasons}
+  Monthly coal production and consumption, FY2022-23 and FY2023-24 (Ministry of Coal, Energy Cell Annual
+  Report 2023-24). Production falls by a fifth in the monsoon (June--September); consumption less.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Physical flows}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lr@{}}
+    Specific coal consumption & 0.68\,t/MWh (CEA) \\
+    Coal plant load factor & 68\% \\
+    Modelled mine utilisation & 51\% \\
+    Terminal throughput & 7\,Mt/yr \\
+  \end{tabular}}
+  \qmgap
+  \begin{keybox}[width=6.3cm]
+    Floods arrive in the months when mines produce least and plant stocks are lowest.
+  \end{keybox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rail network}{Routes of every supply link through river basins}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \includegraphics{rail_routes.pdf}
+\end{column}
+\begin{column}{6.6cm}
+  \qmlabel{Routes}
+  OpenStreetMap rail lines of India (131,000\,km), joined into one network; shortest route of every supply
+  link and backup pair. Median haul 385\,km, crossing 5 river basins.
+  \qmgap
+  \qmlabel{Local links}
+  Pithead plants (under 25\,km) and assets far from the network (road) are never closed.
+  \qmgap
+  \qmcaption{\texttt{scripts/build\_rail\_network.py}; Geofabrik extract, md5-verified.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## 3. METHODS
+\qmsection{Methods}{Every mechanism, its source, an illustration}{figures/title-library.png}
+
+\begin{frame}{One simulated day}{The order of events in the agent-based model}
+\qmstatus{\tagRev}
+\vspace{2pt}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    box/.style={fill=qmlight,minimum height=1.25cm,text width=2.05cm,align=left,inner xsep=3pt,inner ysep=3pt,
+                font=\footnotesize,anchor=north west,execute at begin node={\hyphenpenalty=10000}},
+    num/.style={font=\small\bfseries\color{qmnavy},anchor=south west,inner sep=0},
+    arr/.style={-{Stealth[length=3.5pt]},qmgrey,line width=0.5pt}]
+  \foreach \x/\y/\h/\t [count=\i] in {
+    0.0/0.0/Hazards/{Floods and cyclones cut capacity (damage booked)},
+    2.45/0.0/Forecast/{Demand forecast from the last 10 days},
+    4.9/0.0/Receive/{Shipments arrive unless the rail route is closed},
+    7.35/0.0/Plan/{Output = min(capacity, demand, inputs / recipe)},
+    9.8/0.0/Order/{Inputs used; orders split over suppliers (rules)},
+    0.0/-1.9/Produce/{Output enters the pipeline (mines 1--3 days)},
+    2.45/-1.9/Deliver/{Orders and final demand served; rest backordered},
+    4.9/-1.9/Recover/{Capacity recovers (Hazus step, mine ramp)},
+    7.35/-1.9/Book/{Lost margin booked: direct, upstream, downstream},
+    9.8/-1.9/Seasons/{Demand and mine caps of tomorrow's date}} {
+    \node[num] at (\x,\y+0.05) {\i\ \h};
+    \node[box] (b\i) at (\x,\y) {\t};
+  }
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,6/7,7/8,8/9,9/10}
+    \draw[arr] (b\i.east) -- (b\j.west);
+  \draw[arr] (b5.south) -- ++(0,-0.15) -| ([xshift=-0.15cm]b6.west) -- (b6.west);
+\end{tikzpicture}
+\vspace{8pt}
+\qmcaption{Compiled engine (\texttt{src/prisk/engine.py}), identical to the readable object model in deterministic settings
+           (tests). 445 assets, 3,650 days, about 2\,s per run.}
+\end{frame}
+
+\begin{frame}{Floods}{Events per river basin, by return period, in the flood season}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.6cm}
+  \qmlabel{Event generation}
+  Each of 437 river basins (HydroBASINS level 6) floods at the rates of the GIRI return periods
+  $T_1 < \dots < T_8$ (5 to 1,000 years). Floods of bin $i$ occur at rate
+  \qmkeyeq{\lambda_i = 1/T_i - 1/T_{i+1}}
+  and take the depth of $T_i$ at every asset of the basin, so a severe flood is not counted once per
+  return period it exceeds.
+  \qmgap
+  \qmlabel{Timing}
+  Within the year, the rate follows the basin's daily discharge climatology (GloFAS, lagged 20 days).
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Cyclone-triggered floods}
+  For 5 days after a cyclone enters a basin, the flood rate is multiplied by $\alpha_b$, calibrated per basin on
+  observed flood onsets in cyclone windows, seasonally standardised, with a Gamma$(k,k)$ prior ($k = 2$):
+  mean $\alpha$ 1.22, maximum 3.3.
+  \qmgap
+  \qmlabel{Protection}
+  An asset only suffers the depth above its protection standard: the depth of the 5-, 25- or 100-year flood
+  (low, medium, high; Scussolini et al.\ 2016), set on present-day maps.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cyclones}{An event set from 46 years of observed storms}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Event set}
+  455 North Indian Ocean storms of 1980--2025 (IBTrACS v04r01), 10 synthetic tracks each (CLIMADA): 5,005
+  tracks. Storms arrive as a Poisson process per category at the observed annual rates; each takes the calendar
+  date of a sampled track $\pm$10 days, so the two cyclone seasons (May, October--November) are kept.
+  \qmgap
+  \qmlabel{Wind at the asset}
+  ER11 wind field of every track at every asset (precomputed). Damage from the wind above 25.7\,m/s
+  (Emanuel 2011, half damage at 74.7\,m/s); downtime a logistic function of the wind (at most 62 days). Ports close
+  for at least 4 days from 17.5\,m/s (IMD cyclonic storm; Hudhud, Biparjoy).
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Climate change}
+  Knutson et al.\ (2020) projected change in the frequency of each category, North Indian basin, 2075, converted
+  to the model's baseline (Jewson 2021); median, with the 5/10th and 90/95th percentiles as robustness checks.
+  \qmgap
+  \begin{keybox}[width=6.3cm]
+    Cyclones trigger floods and close rail lines in the basins they cross: the hazards are not independent.
+  \end{keybox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Capital damage}{FEMA power-plant curve for floods, Emanuel for cyclones}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{8.6cm}
+  \includegraphics{damage_curves.pdf}
+\end{column}
+\begin{column}{4.4cm}
+  \qmlabel{Floods}
+  FEMA (2013) Hazus curve for power plants: 8\% of replacement value at 1\,m above protection, 16\% at 2\,m, 30\% at
+  3\,m. The same curve is used for coal, gas and oil plants worldwide (Miyamoto International 2019; both in
+  Nirandjan et al.\ 2024).
+  \qmgap
+  \qmlabel{Mines and terminals}
+  No published curve: they use the same curve. The generic industrial and energy curves (grey) are steeper.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Downtime}{Hazus restoration times by depth and occupancy}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{8.6cm}
+  \includegraphics{downtime_curves.pdf}
+\end{column}
+\begin{column}{4.4cm}
+  \qmlabel{Hazus flood model}
+  Restoration time covers repair, clean-up, inspections, permits and contractor delays (FEMA 2022, Tables 6-7
+  and 6-11). Occupancy from the industry code (Hazus Table 3.6):
+  {\renewcommand{\arraystretch}{1.15}\small
+  \begin{tabular}{@{}ll@{}}
+    Plants (SIC 49) & COM4 \\
+    Terminals (SIC 44) & COM4 \\
+    Coal mines (SIC 12) & IND4 \\
+  \end{tabular}}
+  \qmgap
+  Assets keep running below a functionality threshold: plants 1.22\,m (FEMA 2013: switchgear submerged), terminals
+  and mines 0.3\,m (Pregnolato et al.\ 2017: roads and sidings impassable).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Expected flood impact by asset}{Where floods cost the most: damage and downtime per year}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{9.2cm}
+  \includegraphics{flood_impact_map.pdf}
+\end{column}
+\begin{column}{4.0cm}
+  \qmlabel{Expected annual impact}
+  Sum over the return-period bins of rate $\times$ damage (or downtime) of the depth above protection. Present
+  climate, low protection.
+  \qmgap
+  Expected damage is highest in Maharashtra (Wardha and Godavari coalfields), Jharkhand (Damodar valley) and
+  Telangana; the Singrauli hub is dry.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Recovery}{No output until restored; flooded pits are dewatered first}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.8cm}
+  \includegraphics{recovery_profiles.pdf}
+  \qmcaption{Capacity after a flood 1.5\,m above protection.}
+\end{column}
+\begin{column}{5.2cm}
+  \qmlabel{Plants and terminals: a step}
+  Hazus books lost income for the whole restoration time. Prairie Creek (Iowa, 2008): the flooded 238\,MW coal plant
+  was back unit by unit after eight months.
+  \qmgap
+  \qmlabel{Mines: dewatering, then a ramp}
+  No output for the first half of the downtime, then linear: Queensland 2010--11, pits dewatered for months, industry
+  at 75\% of pre-flood output four to five months later.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Production and input weights}{Leontief recipes, calibrated in tonnes}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Production}
+  Each day an asset produces
+  \qmkeyeq{S = \min\big(\text{capacity},\ \text{demand},\ \min_k \text{stock}_k / r_k\big)}
+  with a recipe $r_k$ per input (domestic coal; imported coal). Plants have no output below 55\% (minimum load).
+  \qmgap
+  \qmlabel{Input weights: the network is the market}
+  Each mine sells its whole output to its modelled clients, split by their coal need (MW $\times$ load $\times$ 0.68\,t/MWh);
+  a plant's coal mix is what its mines deliver. Losses are proportional to real ones.
+\end{column}
+\begin{column}{6.5cm}
+  \qmlabel{Example}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      mine/.style={fill=black,text=white,minimum width=1.5cm,minimum height=0.55cm,font=\footnotesize},
+      plant/.style={fill=qmnavy,text=white,minimum width=1.5cm,minimum height=0.55cm,font=\footnotesize},
+      lab/.style={font=\footnotesize,fill=white,inner sep=1pt}]
+    \node[mine] (m1) at (0,1.6) {Mine A, 10\,Mt};
+    \node[mine] (m2) at (0,0) {Mine B, 4\,Mt};
+    \node[plant] (p1) at (3.9,1.6) {Plant 1, 600\,MW};
+    \node[plant] (p2) at (3.9,0) {Plant 2, 200\,MW};
+    \draw[qmnavy,line width=2.4pt] (m1) -- node[lab,pos=0.35] {7.5} (p1);
+    \draw[qmnavy,line width=0.9pt] (m1) -- node[lab,pos=0.25] {2.5} (p2);
+    \draw[qmnavy,line width=1.6pt] (m2) -- node[lab,pos=0.5] {4.0} (p2);
+  \end{tikzpicture}\par\vspace{2pt}
+  \qmcaption{Mine A splits 10\,Mt 3:1 by the plants' needs; Mine B has one client. Plant 2's mix: 2.5 from A, 4.0 from B.}
+  \qmgap
+  Orders follow these shares. The submission used equal recipes in arbitrary units, which made plants ask
+  mines for 63\% more coal than they produce.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Inventories}{Coal stocks bridge short outages, not long ones}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.8cm}
+  \vspace{-4pt}\includegraphics[height=5.0cm]{inventory_mechanics.pdf}\par
+  \qmcaption{One plant, one supplier that stops for 40 days. \texttt{analysis/toy.py}.}
+\end{column}
+\begin{column}{5.2cm}
+  \qmlabel{Rule}
+  A plant orders whenever stock plus open orders fall below its seasonal target (calibrated to observed CEA stocks,
+  pithead and other plants, with a persistent offset per plant), up to the target. Its output is limited by stock divided by the recipe.
+  \qmgap
+  \qmlabel{Deliveries}
+  A supplier ships what it has; the rest stays on order for up to 5 days (backorder). Suppliers can produce up to 20\%
+  above normal to restock clients.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{When a supplier fails}{What plants and mines do in the base case}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Orders}
+  A plant splits its coal orders over its own suppliers by their contracted share times the capacity each can
+  deliver, so a recovering mine gets orders for its available capacity.
+  \qmgap
+  \qmlabel{Inputs}
+  Domestic coal grades substitute for each other; imported coal is a separate input (boiler design).
+  \qmgap
+  \begin{keybox}[width=6.5cm]
+    Every rule is varied in the robustness checks, from rigid supply contracts to a flexible market.
+  \end{keybox}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{New suppliers}
+  After 14 days below half its target stock, a plant also orders from the 5 nearest unlinked mines within
+  1,000\,km (+3 days transport), limited by their spare capacity.
+  \qmgap
+  \qmlabel{Mines losing a client}
+  Half of the lost offtake is sold elsewhere (e-auctions, other buyers). Catch-up output when the client restocks is
+  no gain: its coal has been replaced in the meantime.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The rules in action}{One plant, two contracted mines, one mine nearby; mine A floods}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{8.9cm}
+  \includegraphics{rerouting_mechanics.pdf}
+  \qmcaption{Mine A floods on day 30 (120 days to full recovery). The plant holds 10 days of coal; every mine
+             has 20\% spare capacity. Deterministic; \texttt{analysis/toy.py}.}
+\end{column}
+\begin{column}{4.3cm}
+  \qmlabel{Equal split}
+  Mine A gets no orders until fully recovered: the plant relies on mine B's 20\% spare capacity and runs at
+  60\% for 75 days.
+  \qmgap
+  \qmlabel{Contracts or capacity split}
+  Mine A delivers what it can as it recovers: a short dip.
+  \qmgap
+  \qmlabel{New supplier}
+  After 7 days of low stock the plant also orders from mine C: hardly any loss.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Realistic rules for India}{The base case and its variants}
+\qmstatus{\tagRev}
+{\renewcommand{\arraystretch}{1.16}\arrayrulecolor{qmgrey!35}\small
+\begin{tabular}{@{}R{2.2cm}@{\hspace{0.2cm}}R{4.6cm}@{\hspace{0.2cm}}R{6.4cm}@{}}
+  {\color{qmgrey}Rule} & {\color{qmgrey}\textbf{Base case} (variants)} & {\color{qmgrey}Indian context} \\
+  \midrule[0.4pt]
+  \textbf{Orders} & \textbf{Split by contracted share and available capacity} (supply contracts; equal split)
+    & Fuel Supply Agreements fix annual quantities, but plants take what a recovering mine can deliver \\
+  \textbf{New suppliers} & \textbf{Nearest 5 unlinked mines within 1,000\,km after 14 days of low stock}, +3 days
+    (none; 300\,km; 3 days) & Coal swaps (2016 policy), e-auctions; wagon allocation takes weeks; 1,000\,km is the
+    linkage rule \\
+  \textbf{Coal grades} & \textbf{Domestic grades substitutable}, imports separate (all separate; all coal)
+    & Plants blend domestic grades; import shares limited by boiler design \\
+  \textbf{Mines losing a client} & \textbf{Half the lost offtake sold elsewhere} (none; all)
+    & E-auctions and other buyers, limited by rail capacity \\
+  \textbf{Recovery} & \textbf{Hazus step for plants and terminals; mines dewatered first} (linear)
+    & Hazus restoration; Prairie Creek 2008; Queensland 2011 \\
+\end{tabular}}
+\vspace{3pt}
+\qmcaption{Bundles: \emph{rigid} = contracts, separate grades, no new suppliers, nothing sold elsewhere;
+           \emph{flexible} = all coal, new suppliers after 3 days, everything sold elsewhere.}
+\end{frame}
+
+\begin{frame}{Seasons}{Seasonal demand and a monsoon cap on mine output}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.8cm}
+  \includegraphics{coal_seasonality.pdf}
+  \qmcaption{Ministry of Coal, FY2022-23 and FY2023-24, relative to the annual mean; shaded: monsoon.}
+\end{column}
+\begin{column}{5.2cm}
+  \qmlabel{Demand}
+  All final demand follows monthly coal consumption $d(t)$ (0.88--1.11). Through the Leontief calibration
+  $x = (I - A)^{-1} f$, every asset's normal output becomes $x\,d(t)$: recipes unchanged, the network in
+  balance every day.
+  \qmgap
+  \qmlabel{Monsoon and pithead stocks}
+  Mines produce along $p(t)$ and keep a pithead stock (35--53 days): built up to March, drawn down to November; it also takes the coal plants do not order while they run their stocks down (September--October). In the
+  monsoon they dispatch at most 1.10\,$p(t)$ (Coal India, 2023).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Coastal floods}{Storm surge and extreme sea levels at ports and coastal plants}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Maps}
+  WRI Aqueduct Floods coastal inundation (Ward et al.\ 2020): extreme sea levels of the Global Tide and Surge
+  Reanalysis (Muis et al.\ 2016), 30 arcsec, return periods 2--1000 years; present, and 2080 with subsidence and
+  median sea-level rise (RCP8.5 for SSP5-8.5; RCP4.5 for SSP1-2.6, Aqueduct has no RCP2.6). Depth at an asset: maximum
+  within 0.01$^\circ$, as for river floods.
+  \qmgap
+  \qmlabel{Exposed}
+  11 terminals and 3 plants of the portfolio (e.g.\ Hazira, Sikka, Navlakhi, Haldia, Paradip, Budge Budge, Trombay).
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{Events}
+  Coastal assets in segments of at most 200\,km; Poisson events per return-period bin flood a whole segment; the day
+  follows the monthly cyclone genesis of its sea (Bay of Bengal: October--November and May; Arabian Sea: May--June
+  and October--November; IBTrACS).
+  \qmgap
+  \qmlabel{Impact}
+  Same damage and downtime curves as river floods, above the coastal protection (present depth at the protection
+  return period) and the functionality thresholds. Adaptation protects against both.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rail transit and monsoon congestion}{Coal on rail arrives later, and later still in the monsoon}
+\qmstatus{\tagNew}
+\qmfig[width=\linewidth,height=3.6cm,keepaspectratio]{rail_lag}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Transit}
+  Rail links take rail km / (23.8\,km/h $\times$ 24\,h) days (average freight speed 2024-25): 1--3 days; local
+  links none. Coal wagon turnaround about 3.9 days (Integrated Coal Logistics Plan); 15 days in the 2022 shortage.
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{Congestion}
+  Rail-fed plants receive less than they burn in May and August--September (rakes, turnaround, loading in the rain)
+  relative to pithead plants on the same mines; they catch up in November. The difference, accumulated, is the
+  extra transit of rail coal: up to 4.4 days at the end of September.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rail closures}{A flood in one basin closes every line through it}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.0cm}
+  \includegraphics{rail_example_map.pdf}
+\end{column}
+\begin{column}{6.0cm}
+  \qmlabel{Rule (base case)}
+  A flood above the lines' design flood (50 years, RDSO Bridge Substructure Code 4.2.2) in a basin a route crosses closes
+  it for 10 days; plants reroute to suppliers with open lines.
+  \qmgap
+  \qmlabel{Documented closures}
+  Floods: Kerala 2018 about 5 days; Katihar 2017 about 17 days (freight); Dima Hasao 2022 about 2 months. Cyclones
+  (category 1+, 3 days): Fani 2019, most trains back within 2 days.
+
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What a closure does to a plant}{Coal stocks decide whether a closure becomes lost output}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.3cm}
+  \includegraphics{rail_example_timeline.pdf}
+  \qmcaption{Replay of the base-case network with only this flood: no demand noise, no other hazards, no seasons.
+             Bold: 7-day average; thin: daily output.}
+\end{column}
+\begin{column}{5.7cm}
+  \qmlabel{Lost output (days at full load)}
+  {\renewcommand{\arraystretch}{1.25}\small
+  \begin{tabular}{@{}lrr@{}}
+    & \multicolumn{2}{c}{\color{qmgrey}closure} \\
+    \color{qmgrey}coal stock & \color{qmgrey}10 days & \color{qmgrey}30 days \\ \midrule[0.4pt]
+    25 days (norm) & \val{railLostBase} & \val{railLostLong} \\
+    5 days & \val{railLostLow} & \val{railLostLowLong} \\
+    5 days, no rerouting & & \val{railLostRigid} \\
+  \end{tabular}}
+  \qmgap
+  Most alternatives use the same line, so rerouting helps little.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Valuation and loss accounting}{Capital damage and lost margin, discounted}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Asset value}
+  \qmkeyeq{V_i = \sum_{t=1}^{10} \frac{\text{EBITDA}_i}{(1+r)^t} + \frac{\text{EBITDA}_i / r}{(1+r)^{10}}, \quad r = 10\%}
+  \qmgap
+  \qmlabel{Losses in a run}
+  Capital damage $R_i$ = damage fraction $\times$ replacement value, at the time of the event. Business
+  disruption $B_i$ = lost output $\times$ unit price $\times$ contribution margin, every day, discounted.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Labels of lost output}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{direct}: the asset's own capacity is cut;
+    \item \textbf{upstream}: it lacks inputs;
+    \item \textbf{downstream}: a client is down and takes less.
+  \end{itemize}
+  \qmgap
+  Output above normal when a client restocks books no gain. Plants and terminals use no Hazus recapture:
+  electricity cannot be produced later.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Measuring the supply-chain contribution}{Three runs on the same hazard events}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.6cm}
+  \qmlabel{Paired counterfactuals}
+  Every seed is run three times on the same floods and cyclones: with links and rail closures (the base case), with
+  links but no rail closures, and without links.
+  \qmkeyeq{\begin{aligned}L = {} & \underbrace{L_{\text{no links}}}_{\text{capital + own downtime}}
+    + \underbrace{\big(L_{\text{no rail}} - L_{\text{no links}}\big)}_{\text{supply chain: commercial}} \\
+    & + \underbrace{\big(L - L_{\text{no rail}}\big)}_{\text{supply chain: rail}}\end{aligned}}
+  \qmcaption{Paired per seed; 90\% bootstrap intervals. Without links every asset sells its whole output to final demand.}
+\end{column}
+\begin{column}{6.2cm}
+  \qmlabel{Business disruption, split twice}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{Direct}: the asset's own downtime (from the run without links).
+    \item \textbf{Supply chain, commercial}: suppliers or clients down because they are flooded.
+    \item \textbf{Supply chain, rail}: coal that cannot travel because a line is closed.
+  \end{itemize}
+  \qmgap
+  \qmlabel{Why not the labels}
+  The day-by-day labels miss effects such as lower sales while a plant uses up its accumulated coal; the
+  counterfactuals need no labels.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## 4. CALIBRATION
+\qmsection{Calibration}{Model output against observed data}{figures/title-library.png}
+
+\begin{frame}{What is calibrated, and what is checked}{Inputs fitted to data, outputs compared with independent data}
+\qmstatus{\tagNew}
+{\renewcommand{\arraystretch}{1.15}\arrayrulecolor{qmgrey!35}\small
+\begin{tabular}{@{}R{2.8cm}@{\hspace{0.2cm}}R{4.7cm}@{\hspace{0.2cm}}R{3.6cm}@{\hspace{0.2cm}}R{1.9cm}@{}}
+  {\color{qmgrey}Quantity} & {\color{qmgrey}Model} & {\color{qmgrey}Data} & {\color{qmgrey}Type} \\
+  \midrule[0.4pt]
+  Coal flows & Plants' burn, mines' output & CEA, Ministry of Coal & input \\
+  Monthly coal burn & Monte Carlo, present hazards & Ministry of Coal consumption & input \\
+  Monthly mine output & Monte Carlo, present hazards & Ministry of Coal production & \textbf{check} \\
+  Plant coal stocks & Monte Carlo, by month and plant & CEA monthly norms & \textbf{check} \\
+  Flood timing & 1,000 simulated years & EM-DAT 2000--2024 & \textbf{check} \\
+  Cyclone rates, timing & 1,000 simulated years & IBTrACS 1980--2025 & input \\
+  Loss split & Monte Carlo & Thailand 2011, Kerala 2018 & \textbf{check} \\
+  Downtime, recovery & Hazus & Prairie Creek, Queensland & \textbf{check} \\
+  Cyclone downtime & Observed tracks, model wind & Hudhud, Fani, Biparjoy & \textbf{check} \\
+  Rail closures & Floods and cyclones & Kerala, Katihar, Fani & input \\
+  Event backtests & Fani (2019), Hudhud (2014) & Reported outages & planned \\
+\end{tabular}}
+\vspace{3pt}
+\qmcaption{Monte Carlo: \val{calRuns} runs of \val{calRunYears} years, present climate, medium protection (25-year floods, the current Indian
+           average). Hazards: the hazard models alone, present climate, compared in 25-year blocks (the length of the
+           flood record). \texttt{analysis/calibration.py}.}
+\end{frame}
+
+\begin{frame}{Coal through the year}{Monte Carlo paths: plants follow consumption, mines follow production}
+\qmstatus{\tagNew}
+\includegraphics[height=3.7cm]{calib_coal_months.pdf}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Plants}
+  Coal burnt follows monthly consumption (an input): September \val{calBurnSepModel} of the annual mean, observed
+  \val{calBurnSepObs}; no shortage pulls it below consumption.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Mines, with pithead stocks}
+  Mines produce to sales plus a seasonal pithead stock: built up to March (year-end push, \val{calMinesMarModel} vs
+  \val{calMinesMarObs}), drawn down to October (\val{calMinesOctModel} vs \val{calMinesOctObs}).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Plant coal stocks}{Monte Carlo paths against the CEA daily coal stock reports}
+\qmstatus{\tagNew}
+\includegraphics[height=3.7cm]{calib_stocks.pdf}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Average stock}
+  From \val{calStockMay} days in May to \val{calStockSep} in September (5--95\% of runs: \val{calStockSepLo}--\val{calStockSepHi}).
+  Targets calibrated so that the simulated monthly median stock of pithead and other plants matches the CEA reports
+  (170 stations, 55 report dates, July 2024 -- October 2026; within 2\% in every month).
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Plants running short}
+  \val{calBelowSep}\% of plants below 7 days in September in the model, 19\% observed (28\% in October): the model has the
+  persistent differences between plants, not the temporary shortfalls of single years (2026: 44--60\% of plants).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where plants run short}{Median September stock of every plant}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.0cm}
+  \vspace{-6pt}\includegraphics[height=5.8cm]{stocks_map.pdf}
+\end{column}
+\begin{column}{6.0cm}
+  \qmlabel{Regional pattern}
+  Plants in the north (Punjab, Haryana) and several in central India and on the east coast run lowest; most plants
+  keep more than 15 days. The map shows where the monsoon shortage bites, plant by plant.
+  \qmgap
+  \qmcaption{Size: plant capacity. Colour: median over \val{calRuns} runs of the average stock in September (days of
+             normal burn).}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Flood timing}{Simulated floods start in the same months as observed ones}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.8cm}
+  \includegraphics{calib_floods.pdf}
+\end{column}
+\begin{column}{5.2cm}
+  \qmlabel{Independent check}
+  The flood season comes from river discharge, not from disaster records. \val{calFloodMonsoonSim}\% of simulated
+  floods start in June--September, against \val{calFloodMonsoonObs}\% of the \val{calEmdatEvents} floods in
+  EM-DAT (\val{calEmdatFirst}--\val{calEmdatLast}).
+  \qmgap
+  \qmlabel{Regional pattern}
+  Every basin floods at the return-period rates by definition; regional differences come from the GIRI depths
+  and protection (slide ``Expected flood impact by asset'').
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cyclones}{Rates and seasons of the event set against IBTrACS}
+\qmstatus{\tagNew}
+\includegraphics[height=3.7cm]{calib_cyclones.pdf}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Rates}
+  Category 1 and above: \val{calStrongSim} storms per year simulated, \val{calStrongObs} observed. The 25-year
+  blocks show how much a record of that length varies.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Seasons}
+  Both cyclone seasons are kept: May, and October--November (track dates $\pm$10 days).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Capital damage or lost output?}{The model's loss split against documented floods}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.4cm}
+  \qmlabel{Business disruption, share of the loss}
+  {\renewcommand{\arraystretch}{1.18}\small
+  \begin{tabular}{@{}p{4.9cm}r@{}}
+    \color{qmgrey}Source & \color{qmgrey}share \\ \midrule[0.4pt]
+    Thailand 2011 floods: electricity$^{1}$ & 64\% \\
+    Thailand 2011 floods: manufacturing$^{1}$ & 49\% \\
+    Thailand 2011 floods: all sectors$^{1}$ & 56\% \\
+    Kerala 2018 floods: all sectors$^{2}$ & 60\% \\
+    Corporate flood risk, Asian facilities$^{3}$ & $\sim$40\% \\ \midrule[0.4pt]
+    Model, linear, $\le$365 days: no links / links & 25\% / 35\% \\
+    \textbf{Model, Hazus}: no links / links & \textbf{43\% / 57\%} \\
+  \end{tabular}}
+  \par\vspace{3pt}
+  \qmcaption{Damage = destroyed assets, losses = lost flows, incl.\ supply-chain effects (compare with links).
+             Model: SSP5-8.5, low protection, 100 runs; updated by the full run.}
+\end{column}
+\begin{column}{5.5cm}
+  \qmlabel{Insurance claims}
+  Large business-interruption claims average 70\% more than property claims$^{4}$.
+  \qmgap
+  \qmlabel{Coal mines}
+  Queensland 2010--11: 85\% of mines restricted or stopped, AUD 1bn of output lost early on; pits dewatered for
+  months$^{5}$.
+  \qmgap
+  \begin{keybox}[width=4.7cm]
+    With Hazus restoration times the model is in the documented range.
+  \end{keybox}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Recovery against documented events}{Hazus restoration times and observed outages}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Evidence}
+  \begin{itemize}\setlength{\itemsep}{4pt}
+    \item \textbf{Hazus flood model}$^{6}$: income lost for the whole restoration time; restoration grows with depth.
+    \item \textbf{Prairie Creek, Iowa (2008)}$^{7}$: 238\,MW coal plant flooded in June; switchgear, transformers,
+          generators and motors damaged (USD 152M); boilers and units back one by one in February 2009.
+    \item \textbf{Queensland coal (2011)}$^{5}$: mines dewatered for months; industry at 75\% of pre-flood output
+          four to five months later.
+  \end{itemize}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{In the model}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}ll@{}}
+    Downtime & Hazus: 480--900 days \\
+    Power plants & no output until restored \\
+    Terminals & no output until restored \\
+    Mines & none for half the downtime, then linear \\
+    Catch-up output & no gain \\
+  \end{tabular}}
+  \qmgap
+  Prairie Creek's eight months sit between the Hazus heavy-industry time (IND1, 210 days) and the COM4 time
+  used for plants (480 days at shallow depth).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cyclone downtime against documented outages}{The observed tracks replayed through the model's wind field}
+\qmstatus{\tagNew}
+{\renewcommand{\arraystretch}{1.18}\arrayrulecolor{qmgrey!35}\small
+\begin{tabular}{@{}llrrR{5.6cm}@{}}
+  {\color{qmgrey}Storm} & {\color{qmgrey}Asset} & {\color{qmgrey}wind (m/s)} &
+  {\color{qmgrey}model} & {\color{qmgrey}documented downtime} \\ \midrule[0.4pt]
+  \IfFileExists{../results/tables/cyclone_backtest.tex}{\input{../results/tables/cyclone_backtest.tex}}{}
+\end{tabular}}
+\vspace{4pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Plants: damage-driven downtime is plausible}
+  Hudhud: 8 days at Simhadri, between the restart after 4 days and full output after about 18 (the grid could not take
+  the power). The wind curve is kept.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Ports: closed under the warning}
+  Ports stop whatever wind reaches them: revised rule, at least 4 days from 17.5\,m/s. Downtime in days; IBTrACS tracks
+  of the event set; press reports (references).
+\end{column}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ case studies (REVISION_NOTES.md section 42)
+\begin{frame}{Case study 1: Cyclone Hudhud, 12 October 2014}{Landfall at Visakhapatnam, a coal port and plant cluster}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{5.6cm}
+  \includegraphics[height=5.7cm]{case_map_hudhud.pdf}
+\end{column}
+\begin{column}{7.4cm}
+  {\footnotesize
+  \qmlabel{The case}
+  Landfall over Visakhapatnam at about 100\,kt (51\,m/s, IBTrACS), then north over the coal belt of Odisha and
+  Chhattisgarh. In the model, \val{csHudhudHit} supply-chain assets see more than 17.5\,m/s (ports close),
+  \val{csHudhudDamaged} more than 25.7\,m/s (damage).
+  \qmgap
+  \qmlabel{Reported}
+  \textbf{Simhadri} (NTPC, 2,000\,MW): repairs INR 34 crore (USD 5.6\,m); 373 GWh not generated; restart after 4 days,
+  output limited longer by the damaged grid \qmcite{Lok Sabha, unstarred question 3148, 11 Dec 2014}.\\[2pt]
+  \textbf{Visakhapatnam port} (all cargo): INR 232 crore (USD 38\,m); closed 5 days to a week, about 2\,Mt of cargo lost
+  \qmcite{port chairman, PTI, 30 Oct 2014}.
+  \qmgap
+  \qmlabel{Not comparable}
+  Vizag Steel Plant (INR 340--700 crore; the submitted comparison): the whole steel works, in the model only its captive
+  power station. Vizag Thermal (1,040\,MW) is in the network but first supplied the grid in January 2016.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Hudhud in the model: from wind to loss}{The observed track as one event, each run paired with a run without it}
+\qmstatus{\tagNew}
+\includegraphics[width=\linewidth,height=3.5cm,keepaspectratio]{case_mechanics_hudhud.pdf}
+\vspace{1pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{4.2cm}
+  {\footnotesize\qmlabel{1 Wind}
+  IBTrACS track through the model's ER11 wind field: 49.5\,m/s at Simhadri, 51.7\,m/s at the port. Wind only: no rain
+  floods, no surge.}
+\end{column}
+\begin{column}{4.4cm}
+  {\footnotesize\qmlabel{2 Damage and downtime}
+  Simhadri: 10.3\% (Emanuel) of USD 502\,m (500\,MW $\times$ INR 8.34 crore/MW) = USD 51.6\,m; 8 days down, lost output
+  at the contribution margin. Port: 9 days.}
+\end{column}
+\begin{column}{4.2cm}
+  {\footnotesize\qmlabel{3 Supply chain}
+  Storm run minus paired run, \val{csSeeds} seeds. Tiroda gets coal through the port and runs its stock down (c); the
+  port clears its backlog, then ships less while stocks rebuild.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Hudhud: computed against reported}{Downtime and lost generation per MW fit; capital damage is far too high}
+\qmstatus{\tagNew}
+\includegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{case_losses_hudhud.pdf}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.9cm}
+  {\renewcommand{\arraystretch}{1.05}\arrayrulecolor{qmgrey!35}\scriptsize
+  \begin{tabular}{@{}lrrr@{}}
+    & & \color{qmgrey}reported & \color{qmgrey}model \\ \midrule[0.4pt]
+    \IfFileExists{../results/tables/case_hudhud.tex}{\input{../results/tables/case_hudhud.tex}}{}
+  \end{tabular}}\\[1pt]
+  {\tiny\color{qmgrey}INR 61/USD (2014); model in 2023-24 prices. Port: model coal terminal, reported all cargo.}
+\end{column}
+\begin{column}{6.1cm}
+  {\scriptsize
+  \textbf{Downtime fits:} 8 days, between restart (4) and full output (about 18).\\
+  \textbf{Lost generation fits per MW:} the model has Simhadri at 500\,MW (one GEM row) instead of 2,000\,MW; scaled,
+  68 GWh becomes 271 against 373.\\
+  \textbf{Capital damage 9 times too high} (37 per MW): Emanuel's curve, fitted to building losses, overstates the
+  damage to a plant at 50\,m/s. Scaled to Simhadri (damage $\times$ 0.03): SSP5-8.5 loss \val{lossAbsTcDamageLow}\%
+  instead of 9.99\%, conclusions unchanged (\val{concHoldsTcDamageLow}, as the base).\\
+  \textbf{Supply chain:} USD \val{csHudhudSupplyChain}\,m (90\%: \val{csHudhudSupplyChainLo}--\val{csHudhudSupplyChainHi});
+  nothing reported to compare.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cyclone damage calibrated to Hudhud}{Damage $\times$ 0.03 changes the loss by 0.2 points and no conclusion}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  {\renewcommand{\arraystretch}{1.1}\arrayrulecolor{qmgrey!35}\scriptsize
+  \begin{tabular}{@{}lrr@{}}
+    \multicolumn{3}{@{}l}{\color{qmgrey}SSP5-8.5, low protection, 10,000 runs, \% of value} \\[1pt]
+    & \color{qmgrey}base & \color{qmgrey}damage $\times$ 0.03 \\ \midrule[0.4pt]
+    Mean loss & 9.99 & 9.80 \\
+    \quad capital damage & 4.02 & 3.83 \\
+    \quad supply-chain loss & 2.82 & 2.82 \\
+    Supply-chain share & 28.2\% & 28.7\% \\ \midrule[0.4pt]
+    \multicolumn{3}{@{}l}{\color{qmgrey}Conclusions (2,000 runs for the variant's twins)} \\[1pt]
+    C1--C6 & hold & hold \\
+    \quad C4: gain of degree over exposure & 1.79 & 1.70 \\
+    \quad C6: own-loss ranking over degree & 5.93 & 5.70 \\
+    C7: systemic over own-loss ranking & $-$0.05 \color{qmred}fails & $-$0.04 \color{qmred}fails \\
+  \end{tabular}}
+\end{column}
+\begin{column}{6.6cm}
+  {\scriptsize
+  \textbf{Why 0.03:} Simhadri's repairs after Hudhud, INR 34 crore (2014), are about INR 48 crore in 2023-24 prices:
+  0.29\% of a 2,000\,MW plant at INR 8.34 crore/MW. Emanuel's curve gives 10.3\% at the 49.5\,m/s the model
+  computes there.\\[3pt]
+  \textbf{What is scaled:} cyclone wind damage to every asset. Downtime is unchanged; it already fits Hudhud.\\[3pt]
+  \textbf{What it shows:} cyclone wind damage is only about 0.2 of the 4.0 points of capital damage. The loss comes
+  from floods, which the cyclone case studies do not test.\\[3pt]
+  \textbf{Paper:} the curve overstates damage to power plants (Simhadri); correcting it leaves the results unchanged.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Case study 2: Cyclone Fani, 3 May 2019}{Landfall near Puri, Odisha, then north over West Bengal}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{5.0cm}
+  \includegraphics[height=5.7cm]{case_map_fani.pdf}
+\end{column}
+\begin{column}{8.0cm}
+  {\footnotesize
+  \qmlabel{The case}
+  Landfall near Puri at about 100\,kt (51\,m/s, IBTrACS). Puri has no coal assets; the coal ports Paradip and Dhamra lie
+  100--200\,km to the north-east. In the model, \val{csFaniHit} supply-chain assets see more than 17.5\,m/s,
+  \val{csFaniDamaged} more than 25.7\,m/s.
+  \qmgap
+  \qmlabel{Reported \qmcite{Govt.\ of Odisha, World Bank, ADB, UN: Cyclone Fani DLNA, 2019}}
+  \textbf{Power sector:} INR 8,139 crore (USD 1,163\,m), \textbf{all transmission and distribution}: towers, 4,986\,km
+  of 33\,kV and 52,697\,km of 11\,kV lines, 32,207 transformers (Table 6.3). Revenue lost by the distribution
+  companies: INR 253.5 crore.\\[2pt]
+  \textbf{Generation:} no damage reported.\\[2pt]
+  \textbf{Paradip port:} 3.5 lakh t handled on 5 May, two days after landfall \qmcite{Maritime Gateway 2019}.
+  \qmgap
+  \qmlabel{Not comparable}
+  The submitted paper set its USD 0.26\,bn against the USD 1.16\,bn of the power sector: grid damage the model does not
+  include.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Fani in the model: from wind to loss}{Strong winds, but where there are few coal assets}
+\qmstatus{\tagNew}
+\includegraphics[width=\linewidth,height=3.5cm,keepaspectratio]{case_mechanics_fani.pdf}
+\vspace{1pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{4.2cm}
+  {\footnotesize\qmlabel{1 Wind}
+  Highest model winds at coal assets: Randia 36\,m/s, Budge Budge (Kolkata) 34, Dhamra 32, Paradip 25\,m/s.}
+\end{column}
+\begin{column}{4.4cm}
+  {\footnotesize\qmlabel{2 Damage and downtime}
+  Below 40\,m/s the damage curve is flat: 0.5\% at Budge Budge (USD 1.3\,m). Plants stop 1--2 days; ports close for the
+  4 days of the warning rule.}
+\end{column}
+\begin{column}{4.2cm}
+  {\footnotesize\qmlabel{3 Supply chain}
+  The ports clear their backlog after reopening (c, above 100\%); their clients have coal in stock. No asset outside the
+  storm loses output beyond chance.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Fani: computed against reported}{Little damage to coal assets in the model, none reported}
+\qmstatus{\tagNew}
+\includegraphics[width=\linewidth,height=2.7cm,keepaspectratio]{case_losses_fani.pdf}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.9cm}
+  {\renewcommand{\arraystretch}{1.05}\arrayrulecolor{qmgrey!35}\scriptsize
+  \begin{tabular}{@{}lrrr@{}}
+    & & \color{qmgrey}reported & \color{qmgrey}model \\ \midrule[0.4pt]
+    \IfFileExists{../results/tables/case_fani.tex}{\input{../results/tables/case_fani.tex}}{}
+  \end{tabular}}\\[1pt]
+  {\tiny\color{qmgrey}INR 70/USD (DLNA). Model: the \val{csFaniHit} coal assets above 17.5\,m/s.}
+\end{column}
+\begin{column}{6.1cm}
+  {\scriptsize
+  \textbf{Consistent:} USD \val{csFaniCapital}\,m of capital damage at coal assets, none reported; Fani's power-sector
+  loss was in the grid, outside the model.\\
+  \textbf{Port closure:} 4 days in the model (warning rule), about 2 at Paradip.\\
+  \textbf{Supply chain:} USD \val{csFaniSupplyChain}\,m (90\%: \val{csFaniSupplyChainLo} to \val{csFaniSupplyChainHi}),
+  not different from zero.\\
+  \textbf{What it shows:} a strong storm does not become a coal loss where there are no coal assets. It does not test
+  the supply-chain mechanism.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rail closures: floods and cyclones}{How often a supply link is cut}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Closure days per supply link and year}
+  {\renewcommand{\arraystretch}{1.25}\small
+  \begin{tabular}{@{}lr@{}}
+    Floods (50-year design flood, 10 days) & \val{calRailFloodDays} \\
+    Floods and cyclones (category 1+, 3 days) & \val{calRailAllDays} \\
+    Cyclones' share & \val{calRailCycloneShare}\% \\
+  \end{tabular}}
+  \par\vspace{3pt}
+  \qmcaption{Present climate, low protection; 20 runs of 10 years.}
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{Documented closures}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item Kerala floods, Aug 2018: about 5 days.
+    \item Katihar floods, Aug 2017: about 17 days for freight.
+    \item Dima Hasao, 2022: about 2 months (hill section).
+    \item Cyclone Fani, May 2019: 85 of 138 cancelled trains back within 2 days.
+    \item Cyclone Biparjoy, Jun 2023: 99 trains cancelled in Gujarat.
+  \end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## 5. RESULTS
+\qmsection{Results}{SSP5-8.5, low protection unless stated}{figures/title-library.png}
+
+\begin{frame}{Losses by protection and climate}{Portfolio loss over 10 years, supply-chain assets}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{9.4cm}
+  \vspace{-4pt}\qmfig{loss_distribution}
+\end{column}
+\begin{column}{3.9cm}
+  \qmlabel{Mean loss (\% of value)}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lrrr@{}}
+    & \multicolumn{3}{c}{\color{qmgrey}protection}\\
+    & \color{qmgrey}low & \color{qmgrey}med. & \color{qmgrey}high\\
+    \midrule[0.4pt]
+    Present  & \val{meanPresentLow} & \val{meanPresentMedium} & \val{meanPresentHigh} \\
+    SSP1-2.6 & \val{meanSspOneLow} & \val{meanSspOneMedium} & \val{meanSspOneHigh} \\
+    SSP5-8.5 & \val{meanSspFiveLow} & \val{meanSspFiveMedium} & \val{meanSspFiveHigh} \\
+  \end{tabular}}
+  \qmgap
+  Standards are set on present-day depths, so future floods overtop them.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where the loss comes from}{Capital damage, own downtime, supply chain: commercial and rail}
+\qmstatus{\tagRun}
+\qmfig[height=4.1cm]{loss_decomposition}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{SSP5-8.5, low protection (\% of value)}
+  Capital \val{decCapitalSspFiveLow}, own downtime \val{decDirectSspFiveLow}, supply chain: commercial
+  \val{decCommercialSspFiveLow}, rail \val{decRailSspFiveLow}. Supply chain: \val{decScShareSspFiveLow}\% of the loss.
+  \qmgap
+  \qmlabel{Normal years}
+  Without any flood, cyclone or surge the network still loses \val{decNormalSspFiveLow}\% of value (monsoon coal
+  shortages; part of the supply-chain components). Kept: they are weather-related.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Rail}
+  Rail (monsoon transit lag and flood closures) is \val{decRailShareSspFiveLow}\% of the supply-chain loss; in the
+  worst 5\% of runs it adds \val{decTailRailSspFiveLow}\% of value.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Losses by asset}{Size: mean loss; colour: the part that comes through the supply chain}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.0cm}
+  \vspace{-6pt}\qmfig[height=5.7cm]{loss_map}
+\end{column}
+\begin{column}{6.0cm}
+  \qmlabel{Reading the map}
+  Assets that flood themselves carry mostly direct loss; their unflooded suppliers and clients carry supply-chain
+  loss. Asset-level mean over the runs, \% of the asset's value.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Losses by state}{Direct and supply-chain loss, \% of the state's asset value}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.0cm}
+  \qmfig{loss_by_state}
+\end{column}
+\begin{column}{6.0cm}
+  \qmlabel{Regional exposure through the network}
+  States without flooded assets of their own still lose through their coal: the supply-chain bar shows how far
+  flood risk travels along the corridors.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Asset-level losses}{Who loses directly, who through the network}
+\qmstatus{\tagRun}
+\qmfig[height=4.1cm]{asset_losses_scatter}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Direct vs supply chain}
+  Above the diagonal: assets that lose more through their suppliers and clients than through their own floods.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Network position}
+  Whether well-connected assets carry more supply-chain loss, or spread it over many links.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Capital damage and the supply-chain share}{Capital damage counts, and it never propagates}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.8cm}
+  \qmfig{replacement_value}
+  \qmcaption{Capital damage is the same with and without links, so the supply-chain loss does not change with the
+             replacement value; only the total does.}
+\end{column}
+\begin{column}{6.1cm}
+  \qmlabel{Supply-chain share}
+  Supply chain: \val{scMain}\% of all losses, \val{scBdMain}\% of business disruption.
+  \qmgap
+  \begin{keybox}[width=6.1cm]
+    Report the supply-chain share of business disruption next to the share of all losses.
+  \end{keybox}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## TAIL RISK
+\qmsection{Tail risk}{What drives the worst outcomes}{figures/title-library.png}
+
+\begin{frame}{Tail risk metrics}{From runs to tail statistics}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Portfolio}
+  Each run gives one 10-year portfolio loss $L$ (\% of value). Over \nSeeds\ runs:
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{VaR}$_{q}$: the loss exceeded in a share $1-q$ of runs;
+    \item \textbf{Expected shortfall} ES$_{q}$: the mean loss in those runs ($q$ = 95\%, 99\%);
+    \item \textbf{Tail ratio}: ES$_{95}$ / mean, for each component.
+  \end{itemize}
+  \qmcaption{With 10,000 runs, the worst 1\% is 100 runs: tail statistics have bootstrap intervals.}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Decomposition in the tail}
+  The three counterfactual runs give the split of every run, so each component's share can be compared in the mean and in
+  the worst runs.
+  \qmgap
+  \qmlabel{Assets, states and owners}
+  The same runs, aggregated by asset, by state and by owner (125 firms): who carries the tail.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Where the tail comes from}{Direct and supply-chain loss along the distribution}
+\qmstatus{\tagRun}
+\qmfig{tail_composition}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Tail of the supply-chain loss}
+  Its worst 5\% of runs average \val{tailRatioSc} times its mean, against \val{tailRatioDirect} for the direct loss.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Share of the total}
+  Supply chain: \val{scMain}\% of the loss, \val{scTailMain}\% in the worst 5\% of runs; ES$_{99}$ SSP5-8.5, low:
+  \val{esOneSspFiveLow}\%.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{What drives the worst runs}{Share of the portfolio loss by state: all runs and the worst 1\%}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.4cm}
+  \qmfig{tail_drivers}
+\end{column}
+\begin{column}{5.6cm}
+  \qmlabel{Reading}
+  States whose share rises in the worst runs drive the tail; the red part is the loss that reaches them through the supply
+  chain. Asset losses summed by state, SSP5-8.5, low protection.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Asset-level tail}{Mean loss against the loss in the portfolio's worst 1\% of runs}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.4cm}
+  \qmfig{asset_tail_scatter}
+\end{column}
+\begin{column}{5.6cm}
+  \qmlabel{Reading}
+  Above the diagonal: assets that lose far more in the worst runs than on average, the ones that turn a bad year into a
+  tail event. On the diagonal: assets whose losses are independent of the portfolio's bad years.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Owners}{Mean loss and worst-1\% loss of the largest owners}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.4cm}
+  \qmfig{firm_tail}
+\end{column}
+\begin{column}{5.6cm}
+  \qmlabel{Financial tail risk}
+  Ownership shares from Global Energy Monitor aggregate the asset losses of each run into firm losses. Size: firm value;
+  colour: supply-chain share of its loss. Firms with concentrated, exposed assets have the fattest tails.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Critical nodes}{The hubs of the network are not exposed to river floods}
+\qmstatus{\tagRev}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{7.4cm}
+  \includegraphics{exposure_vs_degree.pdf}
+\end{column}
+\begin{column}{5.6cm}
+  \qmlabel{Exposure against network position}
+  The six hubs (Singrauli coalfield, 11--17 plants each) have no flood above protection and lie out of cyclone
+  reach: high-degree assets are not the exposed ones.
+  \qmgap
+  \qmlabel{Pathways to the hubs}
+  Their coal still travels through flood-prone basins (rail closures) and their output is capped in the monsoon.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## ADAPTATION AND POLICY
+\qmsection{Adaptation and policy}{What reduces the losses, and where}{figures/title-library.png}
+
+\begin{frame}{Policy levers in the model}{Asset protection, coal stocks, rail lines and supplier flexibility}
+\qmstatus{\tagNew}
+{\renewcommand{\arraystretch}{1.15}\arrayrulecolor{qmgrey!35}\small
+\begin{tabular}{@{}R{2.6cm}@{\hspace{0.2cm}}R{4.4cm}@{\hspace{0.2cm}}R{3.4cm}@{\hspace{0.2cm}}R{2.6cm}@{}}
+  {\color{qmgrey}Lever} & {\color{qmgrey}Mechanism in the model} & {\color{qmgrey}Experiments} & {\color{qmgrey}Indian policy} \\
+  \midrule[0.4pt]
+  \textbf{Asset protection} & Full flood and cyclone protection of $N$ flood-exposed assets & $N$ = 50--250, chosen randomly, by exposure, or by network degree & Flood defences, siting rules \\
+  \textbf{Coal stocks} & Plants' stock targets & 0.2$\times$, 1$\times$, 2$\times$ observed $\times$ 3 protection levels & CEA stock norms \\
+  \textbf{Rail lines} & Design flood of the lines & 25, 50 (base), 100 years & Railway flood works \\
+  \textbf{Supplier flexibility} & New suppliers after low stock & none; base (14 days, 1,000\,km); 3 days & Coal swaps, e-auctions \\
+\end{tabular}}
+\vspace{4pt}
+\qmcaption{SSP5-8.5, low protection. Losses avoided relative to the base case; no costs of the measures in the model.}
+\end{frame}
+
+\begin{frame}{Where each strategy protects}{100 assets: highest flood exposure first, or highest network degree first}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{9.2cm}
+  \includegraphics{adaptation_map.pdf}
+\end{column}
+\begin{column}{4.0cm}
+  \qmlabel{Two targeting rules}
+  By exposure: the 100 assets with the deepest 1000-year flood. By degree: the 100 flood-exposed assets with the
+  most supply links. About half of the assets are chosen by both.
+  \qmgap
+  Only flood-exposed assets are eligible (positive 1000-year depth).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Targeted adaptation}{Mean loss and worst 1\% as more assets are protected}
+\qmstatus{\tagRun}
+\qmfig[width=\linewidth,height=3.1cm,keepaspectratio]{adaptation}
+\vspace{1pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Rank by risk: the expected loss of each asset}
+  \footnotesize With 100 assets protected, the ranking by expected own loss gives a mean of \val{adaptOwnLossHundred}\% (worst 1\%:
+  \val{adaptEsOneOwnLossHundred}\%), a fraction of degree (\val{adaptDegreeHundred}\%) or exposure
+  (\val{adaptExposureHundred}\%) (C6). Adding spillovers to the ranking changes little
+  (\val{adaptSystemicHundred}\%, C7). Among the simple rules, degree beats exposure (C4).
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{100 assets protected, mean loss (\% of value)}
+  {\renewcommand{\arraystretch}{1.0}\footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    & \color{qmgrey}mean & \color{qmgrey}ES$_{99}$ \\
+    None & \val{adaptRandomZero} & \val{adaptEsOneRandomZero} \\
+    Random & \val{adaptRandomHundred} & \val{adaptEsOneRandomHundred} \\
+    Highest exposure first & \val{adaptExposureHundred} & \val{adaptEsOneExposureHundred} \\
+    Highest degree first & \val{adaptDegreeHundred} & \val{adaptEsOneDegreeHundred} \\
+    Highest expected own loss & \val{adaptOwnLossHundred} & \val{adaptEsOneOwnLossHundred} \\
+    Most loss avoided (spillovers) & \val{adaptSystemicHundred} & \val{adaptEsOneSystemicHundred} \\
+  \end{tabular}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Two rankings trained on the model (C6, C7)}{Which assets would a risk assessment protect, with and without spillovers?}
+\qmstatus{\tagNew}
+\includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{ranking_scatter.pdf}
+\vspace{1pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{4.25cm}
+  \qmlabel{Training}
+  {\footnotesize SSP5-8.5, low protection. 100 training seeds, none an evaluation seed (out of sample). 194 eligible
+  assets, 19,600 runs.}
+\end{column}
+\begin{column}{4.25cm}
+  \qmlabel{Own loss (C6)}
+  {\footnotesize Expected capital damage plus lost output of each asset in the network \emph{without} links: an
+  asset-by-asset risk assessment.}
+\end{column}
+\begin{column}{4.25cm}
+  \qmlabel{Loss avoided with spillovers (C7)}
+  {\footnotesize Protect only this asset and rerun: the drop in the portfolio loss, spillovers included (ablation).}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{C6 and C7: what they test and what they show}{Rank by expected loss; spillovers do not change the ranking}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{C6: own-loss ranking against exposure}
+  {\small Statistic: worst-1\% loss with 100 assets protected by exposure minus by own-loss ranking; holds if the 90\%
+  interval is above 0. Base: \val{adaptEsOneExposureHundred}\% against \val{adaptEsOneOwnLossHundred}\%.
+  Holds in \val{concRankingHolds} of \val{concRankingTested} variants.}
+  \qmgap
+  {\small\textbf{Why it wins:} exposure ranks by the 1000-year depth alone, degree by the number of links alone. The
+  own-loss score combines how often the protection is overtopped, how deep, the asset's value and its downtime. With 100
+  of the 194 eligible assets it reaches \val{adaptOwnLossHundred}\%, close to the \val{adaptOwnLossTwoHundred}\% left
+  when all of them are protected (cyclones and rail).}
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{C7: spillover ranking against own-loss ranking}
+  {\small Statistic: worst-1\% loss with 100 assets protected by own loss minus by loss avoided; holds if above 0.
+  Base: \val{adaptEsOneOwnLossHundred}\% against \val{adaptEsOneSystemicHundred}\%. Holds in
+  \val{concSpilloverHolds} of \val{concSpilloverTested} variants: it fails or is inconclusive everywhere.}
+  \qmgap
+  {\small\textbf{Why:} the two rankings share 97 of their top 100 assets (Spearman 0.96). The assets with large own
+  losses are the ones whose outages spread: big plants and the mines and terminals that supply many plants. Spillovers
+  add roughly in proportion; the few assets they promote do not outweigh the noise of training on 100 seeds.}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\begin{keybox}[width=12.9cm]
+  Supply chains raise the loss (C1--C3), but a ranking by each asset's expected own loss already picks the assets
+  that matter for the network (C6, C7).
+\end{keybox}
+\end{frame}
+
+\begin{frame}{Coal stocks as a policy}{A short-term buffer, not an adaptation measure}
+\qmstatus{\tagRun}
+\qmfig{inventory}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Design}
+  Coal stocks at 0.2, 1 and 2 times the observed levels, crossed with the three protection levels, SSP5-8.5.
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Mechanism}
+  Stocks bridge closures and supplier outages of days to weeks; Hazus downtime lasts months.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rail lines and supplier flexibility}{Two levers on the supply-chain loss}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{Rail lines (supply-chain share of the loss)}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lr@{}}
+    No closures & \val{scNoRail}\% \\
+    Lines protected to 25 years & \val{scRailWeak}\% \\
+    Base: 50 years & \val{scMain}\% \\
+    Lines protected to 100 years & \val{scRailStrong}\% \\
+  \end{tabular}}
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{New suppliers (supply-chain share of the loss)}
+  {\renewcommand{\arraystretch}{1.2}\small
+  \begin{tabular}{@{}lr@{}}
+    None & \val{scBackupNone}\% \\
+    Base: after 14 days, within 1,000\,km & \val{scMain}\% \\
+    After 3 days & \val{scBackupFast}\% \\
+  \end{tabular}}
+\end{column}
+\end{columns}
+\vspace{6pt}
+\begin{keybox}[width=12.9cm]
+  Network levers act on the supply-chain loss only; asset protection acts on both.
+\end{keybox}
+\end{frame}
+
+% ######################################################################## 6. ROBUSTNESS
+\qmsection{Robustness}{Do the conclusions hold? One assumption at a time}{figures/title-library.png}
+
+\begin{frame}{Robustness: what is tested}{The conclusions, not the size of the losses}
+\qmstatus{\tagNew}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.6cm}
+  \qmlabel{Seven conclusions}
+  {\footnotesize
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item[C1] Supply chains are a material part of the loss (share $\geq$ 10\%).
+    \item[C2] Their share is larger in the worst 5\% of runs than on average.
+    \item[C3] Their share rises with protection (100-year vs 5-year).
+    \item[C4] Protecting 100 assets by degree beats protecting them by exposure (worst 1\%).
+    \item[C5] Twice the coal stocks do less than protecting 100 assets by degree (worst 1\%).
+    \item[C6] Protecting the 100 assets with the highest expected own loss beats exposure (worst 1\%).
+    \item[C7] Ranking by loss avoided with spillovers beats ranking by own loss (worst 1\%); fails or inconclusive:
+          spillovers do not change which assets to protect.
+  \end{itemize}}
+\end{column}
+\begin{column}{6.2cm}
+  \qmlabel{How}
+  Every robustness variant is run with its own twins (high protection and its counterfactual, both adaptation
+  strategies, both trained rankings, twice the coal stocks) on the same hazard events, so each comparison is paired run by run.
+  \qmgap
+  \qmlabel{Verdict}
+  \emph{Holds} if the 90\% bootstrap interval lies on the conclusion's side, \emph{fails} if on the other,
+  \emph{inconclusive} otherwise. Losses are shown as context only.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Robustness of the conclusions (1/3)}{C1 holds in \val{concMaterialHolds} of \val{concMaterialTested} variants, C2 in \val{concTailHolds}/\val{concTailTested}, C3 in \val{concProtectionHolds}/\val{concProtectionTested}}
+\qmstatus{\tagRun}
+\vspace{-10pt}
+\qmfig[width=\linewidth,height=5.5cm,keepaspectratio]{conclusions_matrix_1}
+\end{frame}
+
+\begin{frame}{Robustness of the conclusions (2/3)}{C4 holds in \val{concAdaptationHolds} of \val{concAdaptationTested} variants, C5 in \val{concStocksHolds}/\val{concStocksTested}}
+\qmstatus{\tagRun}
+\vspace{-10pt}
+\qmfig[width=\linewidth,height=5.5cm,keepaspectratio]{conclusions_matrix_2}
+\end{frame}
+
+\begin{frame}{Robustness of the conclusions (3/3)}{C6 holds in \val{concRankingHolds} of \val{concRankingTested} variants; C7 in \val{concSpilloverHolds}/\val{concSpilloverTested}: spillovers do not change the choice}
+\qmstatus{\tagRun}
+\vspace{-10pt}
+\qmfig[width=\linewidth,height=5.5cm,keepaspectratio]{conclusions_matrix_3}
+\end{frame}
+
+\begin{frame}{Robustness: overview}{Range of the supply-chain share and of the loss across the variants of each check}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{9.0cm}
+  \vspace{-6pt}\qmfig[width=9.0cm]{robustness_overview}
+\end{column}
+\begin{column}{4.1cm}
+  \qmlabel{How to read}
+  Each bar spans the variants of one check; the line is the base case. Every variant is compared with its own
+  counterfactual without links on the same hazard events.
+  \qmgap
+  \qmcaption{SSP5-8.5, low protection, \nSeeds\ runs each. Each check has its own slide.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\robustness{stocks}{coal stocks}{A fifth or twice the observed stocks; the constant norm; no plant differences}
+  {\qmlabel{What changes}Base: seasonal stocks calibrated to the CEA daily reports, with persistent differences between
+   plants. Variants: 0.2$\times$ and 2$\times$ those stocks; the constant CEA norm (25 days, as before); the observed
+   seasons without plant differences.}
+  {\qmlabel{Result}Supply-chain share \val{scStockFive}\% (0.2$\times$), \val{scStockFifty}\% (2$\times$),
+   \val{scStockNorm}\% (norm), \val{scStockUniform}\% (no differences); base \val{scMain}\%.}
+
+\robustness{downtime}{downtime}{Submitted curve, caps, no functionality threshold}
+  {\qmlabel{What changes}The submitted downtime curve (365 days from 1.05\,m); Hazus capped at 180 or 90 days;
+   plants, or terminals and mines, that stop at any flood depth; terminals and mines from 1.22\,m as plants.}
+  {\qmlabel{Result}Loss \val{lossAbsDowntimeSubmitted}\% with the submitted curve (base \val{lossAbsMain}\%); supply-chain share
+   \val{scDowntimeSubmitted}\%.}
+
+\robustness{recovery}{recovery shape}{Linear or step recovery}
+  {\qmlabel{What changes}Mines: linear from impact, or nothing until restored. Plants and terminals: linear instead of the
+   Hazus step.}
+  {\qmlabel{Result}Supply-chain share \val{scRecoveryLinear}\% (mines linear), \val{scRecoveryStep}\% (mines step),
+   \val{scPowerLinear}\% (plants linear).}
+
+\robustness{catchup}{catch-up output}{Does restocking count as a gain?}
+  {\qmlabel{What changes}Extra output of mines and terminals when a client restocks counts as a gain (as submitted).}
+  {\qmlabel{Result}Supply-chain share \val{scCatchUp}\% (base \val{scMain}\%).}
+
+\robustness{orders}{order split}{Supply contracts or an equal split}
+  {\qmlabel{What changes}Contracts: each supplier delivers at most its share, no rerouting. Equal split over undisrupted
+   suppliers (as submitted).}
+  {\qmlabel{Result}Supply-chain share \val{scNone}\% (contracts), \val{scEqual}\% (equal split).}
+
+\robustness{suppliers}{new suppliers}{None, nearer, or sooner}
+  {\qmlabel{What changes}No new suppliers; only within 300\,km; after 3 days instead of 14.}
+  {\qmlabel{Result}Supply-chain share \val{scBackupNone}\% (none), \val{scBackupNear}\% (300\,km), \val{scBackupFast}\%
+   (3 days).}
+
+\robustness{grades}{coal grades}{Which coal substitutes for which}
+  {\qmlabel{What changes}Every GEM coal label a separate input (as submitted), or all coal including imports one input.}
+  {\qmlabel{Result}Supply-chain share \val{scGrade}\% (separate), \val{scFull}\% (all coal).}
+
+\robustness{outlet}{sales elsewhere}{What mines do with coal a flooded plant does not take}
+  {\qmlabel{What changes}Nothing sold elsewhere, or all of it (base: half).}
+  {\qmlabel{Result}Supply-chain share \val{scOutletNone}\% (nothing), \val{scOutletAll}\% (all).}
+
+\robustness{weights}{input weights}{Whole market, open market, or equal weights}
+  {\qmlabel{What changes}Open market: plants' needs split over suppliers by output, the rest of a mine's output sold
+   outside the network. Equal weights in arbitrary units (as submitted).}
+  {\qmlabel{Result}Supply-chain share \val{scWeightsOpen}\% (open), \val{scWeightsUniform}\% (equal), base \val{scMain}\%.}
+
+\robustness{seasons}{seasons}{Constant demand and output, or demand only}
+  {\qmlabel{What changes}No seasons; seasonal demand without the monsoon cap on mine output.}
+  {\qmlabel{Result}Supply-chain share \val{scSeasonNone}\% (none), \val{scSeasonDemand}\% (demand only).}
+
+\robustness{rail}{rail network}{Transit, monsoon congestion and flood closures of the lines that carry the coal}
+  {\qmlabel{What changes}No rail effects; no seasonal rail lag; no transit time; lines protected to 25 or 100 years
+   (base 50, RDSO); closures of 5 or 30 days (base 10).}
+  {\qmlabel{Result}Supply-chain share \val{scNoRail}\% without rail effects, \val{scNoRailLag}\% without the
+   monsoon lag, \val{scNoTransit}\% without transit; closures of 5--30 days \val{scRailShort}--\val{scRailLong}\%;
+   base \val{scMain}\%.}
+
+\robustness{hazard}{cyclones and floods}{Coupling prior and cyclone projections}
+  {\qmlabel{What changes}Gamma prior of the cyclone--flood coupling with $k = 0.5$ or 10 (base 2); Knutson 5/10th or
+   90/95th percentile.}
+  {\qmlabel{Result}Loss \val{lossAbsCyclonesLow}--\val{lossAbsCyclonesHigh}\% across the cyclone percentiles (base \val{lossAbsMain}\%).}
+
+\robustness{pithead}{mines' stocks}{A tight monsoon, or no pithead stocks}
+  {\qmlabel{What changes}Monsoon dispatch capped at production (1.00 instead of 1.10, a tight year such as 2021); mines
+   without pithead stocks that produce to order (as before).}
+  {\qmlabel{Result}Supply-chain share \val{scDispatchTight}\% (tight monsoon), \val{scNoPithead}\% (no pithead stocks), base
+   \val{scMain}\%.}
+
+\robustness{cyclone}{cyclone closures}{Ports under cyclone warnings and rail lines after cyclones}
+  {\qmlabel{What changes}No port closures (only the wind curve, as submitted); no rail closures after cyclones.}
+  {\qmlabel{Result}Supply-chain share \val{scNoPortClosure}\% without port closures, \val{scNoCycloneRail}\% without
+   cyclone rail closures (base \val{scMain}\%).}
+
+\robustness{bundles}{bundles of rules}{Rigid, flexible, and as submitted}
+  {\qmlabel{What changes}Rigid: contracts, separate grades, no new suppliers, nothing sold. Flexible: all coal, new suppliers
+   after 3 days, all sold. As submitted: fixed rules, equal weights, no seasons, linear recovery.}
+  {\qmlabel{Result}Supply-chain share \val{scRigid}\% (rigid), \val{scFlexible}\% (flexible), \val{scSubmitted}\% (submitted).}
+
+\robustness{upper}{upper bound}{Every rule at its most rigid}
+  {\qmlabel{What changes}Rigid rules, 5 days of coal, no spare capacity, mines without output until restored.}
+  {\qmlabel{Result}Supply-chain share \val{scUpper}\% of the loss, \val{scBdUpper}\% of business disruption.}
+
+\robustness{depth}{flood depth at the asset}{Maximum within 1.1 km (base), mean within 1 km, or the asset's pixel}
+  {\qmlabel{What changes}Base: maximum GIRI depth within 0.01$^\circ$ (about 1.1\,km), as submitted and as provided by the
+   climate scientist. Variants: mean of the pixels within 1 km (dry pixels count as 0; both climates) and the depth
+   at the asset's own pixel.}
+  {\qmlabel{Result}Loss \val{lossAbsDepthMean}\% (1 km mean; present climate \val{lossAbsDepthMeanPresent}\%),
+   \val{lossAbsDepthPixel}\% (pixel), base \val{lossAbsMain}\%. Supply-chain share \val{scDepthMean}\% and
+   \val{scDepthPixel}\%.}
+
+\robustness{coastal}{coastal floods}{Without storm surge, or in smaller coastal segments}
+  {\qmlabel{What changes}No coastal floods (river floods and cyclone wind only, as before); coastal segments of
+   100\,km instead of 200 (less correlated surge along the coast).}
+  {\qmlabel{Result}Loss \val{lossAbsNoCoastal}\% without coastal floods (base \val{lossAbsMain}\%); supply-chain share
+   \val{scNoCoastal}\% and \val{scCoastalSegment}\% (100\,km segments).}
+
+\robustness{network}{network topology}{Alternative networks: rewired, thinned, or with more links}
+  {\qmlabel{What changes}Same assets and portfolio; only who supplies whom (100 networks per ensemble). Rewired: same
+   degrees, grades and distance bands (\val{netSharedRewired}\% of links kept; coarse bands \val{netSharedRewiredCoarse}\%).
+   Or 25\% of the links removed, or 25\% more.}
+  {\qmlabel{Result}Supply-chain share \val{scNetRewired}\% (rewired), \val{scNetRewiredCoarse}\% (coarse), \val{scNetDrop}\%
+   (fewer links), \val{scNetAdd}\% (more links); base \val{scMain}\%.}
+
+\begin{frame}{Robustness: adaptation on alternative networks}{Does network-informed protection still win when the network is uncertain?}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{8.6cm}
+  \vspace{-6pt}\qmfig[width=8.6cm]{network_robustness}
+\end{column}
+\begin{column}{4.4cm}
+  \qmlabel{How it works}
+  Each run draws one of 100 networks; the strategies run on the same networks and hazard events, so they are compared
+  network by network. The degree ranking is recomputed on each network.
+  \qmgap
+  \qmlabel{Result}
+  Degree beats exposure on \val{netWinsRewired}\% of the rewired networks (\val{netWinsTailRewired}\% in the worst 10\%),
+  \val{netWinsRewiredCoarse}\% with coarse bands, \val{netWinsDrop}\% with fewer and \val{netWinsAdd}\% with more links.
+  \qmgap
+  \qmcaption{SSP5-8.5, low protection, 100 assets protected. Grey dots include Monte Carlo noise (about \nSeeds/100 runs per network).}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Adaptation: who is protected}{The strategies choose different assets, and different amounts of capital}
+\qmstatus{\tagNew}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & Plants & Mines & Terminals & Value (bn USD) & Degree & Loss avoided (pp) & per USD protected (\%) \\
+\midrule
+\input{../results/tables/tableS_adapted_profile_slide.tex}
+\end{tabular}
+\par\vspace{6pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.4cm}
+  \qmlabel{What it shows}
+  Network-informed protection picks the large, well-connected plants; exposure-based protection picks deeply flooded
+  mines, which are cheaper to replace.
+\end{column}
+\begin{column}{6.4cm}
+  \qmlabel{Costs}
+  If protection costs scale with replacement value, exposure-based protection avoids the most loss per USD of capital
+  protected. Protection costs are out of scope; this is a proxy (SI).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Robustness: replacement values}{The supply-chain share depends on how large capital damage is}
+\qmstatus{\tagRun}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.8cm}
+  \qmfig{replacement_value}
+\end{column}
+\begin{column}{6.1cm}
+  \qmlabel{What changes}
+  Replacement values at 0.25, 0.5, 1 and 1.5 times the benchmarks (no new runs: capital damage scales linearly).
+  \qmgap
+  \qmlabel{Result}
+  Supply-chain share \val{scReplacementQuarter}\% at a quarter of the benchmark, \val{scReplacementOne}\% at the benchmark.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ######################################################################## REFEREES
+\qmsection{Referee comments}{Point by point}{figures/title-library.png}
+
+\begin{frame}{Referee comments: overview}{Status of every point}
+{\renewcommand{\arraystretch}{1.08}\arrayrulecolor{qmgrey!35}\footnotesize
+\begin{tabular}{@{}lR{4.3cm}l@{\hspace{0.5cm}}lR{3.3cm}l@{}}
+  \multicolumn{3}{@{}l}{\color{qmgrey}Referee 1} & \multicolumn{3}{l}{\color{qmgrey}Referee 2} \\ \midrule[0.4pt]
+  1.1 & Financial loss estimates (NPV) & \tagDone & 2.1 & Reconstructed network & \tagDone \\
+  1.2 & Supply-chain data & \tagPart & 2.2 & Adaptation costs & \tagPart \\
+  1.3 & Calibration of the supply chain; Leontief & \tagDone & 2.3 & Vulnerability and disruption & \tagPart \\
+  1.4 & Behaviour backed by data; tail events & \tagPart & 2.4 & Validation & \tagPart \\
+  & & & 2.5 & Sectoral scope & \tagPart \\
+  & & & 2.6 & RCP and SSP terminology & \tagDone \\
+  & & & 2.7 & Figures, tables, uncertainty & \tagPart \\
+  & & & 2.8 & Generalisability & \tagOpen \\
+  & & & 2.9 & Typos (Hudhud) & \tagOpen \\
+  & & & 2.10 & Annexes & \tagOpen \\
+  & & & 2.11 & Length & \tagOpen \\
+  & & & 2.12 & Structure & \tagOpen \\
+\end{tabular}}
+\vspace{4pt}
+\qmcaption{Points 2.8--2.12 concern the manuscript text and are addressed when the manuscript is revised.}
+\end{frame}
+
+\refpoint{Referee 1.1}{financial loss estimates}
+  {``The economic outcome under study is the aggregate net present value (NPV). The NPV should be defined and explained
+   [\ldots] What is the data source and the computation methodology?''}
+  {\tagDone}
+  {Asset values rebuilt from Indian benchmarks (FY2023-24): revenue from GEM capacity, load factor and tariffs; value =
+   discounted EBITDA at 10\%; lost output costs the contribution margin; replacement values from the National Electricity
+   Plan and Coal India sanctions. Slides ``Asset values'', ``Valuation and
+   loss accounting''.}
+  {Write the definition, data sources and formulas into the methods section of the manuscript.}
+
+\refpoint{Referee 1.2}{supply-chain data}
+  {``What does the supply chain link mean here? Do you observe trade quantity and price? Do you observe all transactions,
+   or is there any truncation?''}
+  {\tagPart}
+  {Links are supplier--client pairs, without quantities or prices. Quantities are now physical (plants' coal need, mines'
+   output), with the modelled network treated as the whole market. Coverage reported: the 150 plants burn \val{calBurn}\,Mt a
+   year, \val{calBurnShare}\% of the power sector's coal. Slides ``The network in numbers'', ``Coal flows''.}
+  {Document where the links come from and how they were compiled; state the truncation (plants and mines outside the network)
+   in the manuscript.}
+
+\refpoint{Referee 1.3}{calibration and Leontief}
+  {``The technical coefficients matrix A is the key. Does it have a size of 445? How does it reflect the data? [\ldots]
+   A Leontief production function [\ldots] precludes substitution between the two suppliers.''}
+  {\tagDone}
+  {$A$ is 445 $\times$ 445, built from tonnes: each mine's output split by its clients' coal need; orders follow these shares.
+   Substitution: domestic grades substitute; orders shift to suppliers with capacity; new suppliers after 14 days; mines sell
+   lost offtake elsewhere. Each rule is varied (robustness, from rigid contracts to a flexible market); the supply-chain loss
+   is measured against a run without links. Slides ``Production and input weights'', ``When a supplier fails''.}
+  {Report the shares of $A$ (distribution, coverage) in the supplementary information.}
+
+\refpoint{Referee 1.4}{behaviour and tail events}
+  {``Agents' behavior should be backed by data. [\ldots] A mechanical, behavioral rule based on Leontief fixed shares and
+   government-set inventory policy may not be a good model of behavior during rare events. Perhaps, analysis of tail events
+   [\ldots] may help.''}
+  {\tagPart}
+  {Rules grounded in Indian practice (fuel supply agreements, CEA stock norms, coal swaps, e-auctions) and literature
+   (Hazus, FEMA). Calibration section: plant coal burn and mine output by month (Ministry of Coal), plant stocks against
+   CEA daily stock reports, flood and cyclone timing. Tail section: what drives the worst runs, by state, asset and owner.}
+  {State that the analysis covers one sector, not the economy. Backtests of Fani (2019) and Hudhud (2014) as scripts.}
+
+\refpoint{Referee 2.1}{alternative networks}
+  {``The manuscript relies heavily on reconstructed supply-chain relationships [\ldots] Additional sensitivity analyses
+   examining alternative network configurations would strengthen confidence in the findings.''}
+  {\tagDone}
+  {Ensembles of 100 alternative networks on the same assets: degree-, grade- and distance-preserving rewiring (fine and
+   coarse distance bands), 25\% of links removed, 25\% added along the observed distance profile. Supply-chain share and
+   the adaptation ranking on every ensemble, network by network. Also: input weights, new suppliers, rerouting, rail.}
+  {Discussion in the manuscript; SI table of the ensembles.}
+
+\refpoint{Referee 2.2}{adaptation costs}
+  {``The adaptation analysis assumes identical protection costs across all assets [\ldots] a sensitivity analysis could
+   be included to test the robustness of the conclusions under alternative cost assumptions.''}
+  {\tagPart}
+  {Costs are out of scope (authors' decision). SI: who each strategy protects (types, capacity, value, depth, degree,
+   owners, states) and the loss avoided per USD of replacement value protected, a proxy if costs scale with value.}
+  {Discuss in the manuscript that the ranking per unit of cost can differ from the ranking per asset.}
+
+\refpoint{Referee 2.3}{vulnerability, disruption}
+  {``The empirical support for the treatment of vulnerability and disruption functions appears less robust. In particular,
+   the disruption functions for tropical cyclones [\ldots]''}
+  {\tagPart}
+  {Floods: FEMA (2013) Hazus damage curve; Hazus restoration times above functionality thresholds of 1.22\,m for plants
+   (FEMA) and 0.3\,m for terminals and mines (Pregnolato et al.\ 2017); step recovery (Prairie Creek), mine dewatering (Queensland).
+   Cyclones: wind curve checked against Hudhud, Fani and Biparjoy; ports close under cyclone warnings. Plant coal stocks
+   from the CEA daily reports. Downtime varied in the robustness checks.}
+  {More cyclone events (Amphan, Phailin) and mines; storm-surge outages at ports against documented closures.}
+
+\refpoint{Referee 2.4}{validation}
+  {``Validation of supply-chain propagation remains relatively indirect. [\ldots] additional benchmarking against documented
+   supply-chain disruptions [\ldots] More quantitative validation metrics.''}
+  {\tagPart}
+  {Calibration section with Monte Carlo bands: coal burn and mine output by month, plant stocks (CEA daily reports), flood timing
+   (EM-DAT), cyclone rates and seasons (IBTrACS), loss split (Thailand, Kerala), recovery (Hazus, Prairie Creek, Queensland).}
+  {Backtests (Fani, Hudhud) as scripts; a documented coal supply disruption (e.g.\ the 2021 stock crisis, Katihar 2017 rail
+   cut) replayed with quantitative metrics.}
+
+\refpoint{Referee 2.5}{sectoral scope}
+  {``The study [\ldots] excludes transmission networks, distribution systems, transportation infrastructure, and
+   intersectoral dependencies.''}
+  {\tagPart}
+  {Transport added: rail routes of every link (OpenStreetMap), rail transit times (23.8\,km/h), monsoon congestion of rail
+   (rail-fed vs pithead receipts, CEA daily reports), flood and cyclone closures; ports exposed to storm surge (Aqueduct
+   coastal maps) and closed under cyclone warnings. Rail is measured separately from commercial losses.}
+  {Discuss transmission and distribution (out of scope) and how they would change the pathways.}
+
+\refpoint{Referee 2.6}{climate scenarios}
+  {``The text alternates between RCP and SSP terminology [\ldots] the rationale for selecting specific climate model
+   projections and scaling factors could be discussed in greater detail.''}
+  {\tagDone}
+  {SSP1-2.6 and SSP5-8.5 only; GIRI future flood maps (2051--2100, the swapped scenario labels fixed); Knutson et al.\ (2020)
+   cyclone frequency per category for 2075, converted with Jewson (2021); percentile robustness. Slide ``Climate scenarios''.}
+  {Use SSP terminology throughout the manuscript and explain the choice of projections.}
+
+\refpoint{Referee 2.7}{figures, tables and uncertainty}
+  {``Several key results depend on tables that are not sufficiently discussed [\ldots] uncertainty ranges around adaptation
+   benefits and loss estimates could be visualized more explicitly.''}
+  {\tagPart}
+  {10,000 runs per experiment; bootstrap intervals for means, tail statistics and supply-chain shares; Monte Carlo bands in
+   the calibration; every figure and number generated by scripts.}
+  {Interval bands on the adaptation and loss figures of the manuscript; discuss every table in the text.}
+
+\refpoint{Referee 2.8}{generalisability}
+  {``The paper occasionally overstates the generalizability of its findings [\ldots] the quantitative results are highly
+   specific to India's coal-power sector.''}
+  {\tagOpen}
+  {--}
+  {Rephrase the conclusions as specific to India's coal-power network; keep the framework as the transferable part.}
+
+\refpoint{Referee 2.9}{typos}
+  {``Check on common oversights like Hudhud is some place is noted as Hud Huh.''}
+  {\tagOpen}
+  {--}
+  {Proofread the manuscript (storm names, scenario labels, units).}
+
+\refpoint{Referee 2.10}{annexes}
+  {``Annexures are good but too many and too much, check with the journal guidelines.''}
+  {\tagOpen}
+  {--}
+  {Check the journal's limits; move detail to a supplementary information file.}
+
+\refpoint{Referee 2.11}{length}
+  {``The paper is currently quite lengthy [\ldots] Several sections [\ldots] could potentially be streamlined and partially
+   relocated to supplementary materials.''}
+  {\tagOpen}
+  {The calibration and robustness material is organised so that it can move to the supplementary information.}
+  {Shorten the main text to the narrative: question, model in brief, results, policy; methods details to SI.}
+
+\refpoint{Referee 2.12}{structure}
+  {``The structure in general may have a clear introduction, a research question may be, and order the script with
+   methodology followed by results.''}
+  {\tagOpen}
+  {This deck follows that order: introduction, data, methods, calibration, results, tail, policy, robustness.}
+  {Check whether the journal allows methods before results; restructure the manuscript accordingly.}
+
+% ######################################################################## 7. WRAP-UP
+\begin{frame}{What changed in the revision}{Model, data and workflow}
+\qmstatus{\tagRev}
+{\renewcommand{\arraystretch}{1.0}\arrayrulecolor{qmgrey!35}\footnotesize
+\begin{tabular}{@{}R{2.7cm}@{\hspace{0.3cm}}R{4.3cm}@{\hspace{0.3cm}}R{6.0cm}@{}}
+  {\color{qmgrey}Item} & {\color{qmgrey}Submission} & {\color{qmgrey}Revision} \\
+  \midrule[0.4pt]
+  \textbf{Flood maps, scenarios} & Workbooks; RCP labels swapped & GIRI re-extracted; SSP1-2.6 and SSP5-8.5 \\
+  \textbf{Cyclone climate change} & Described, not implemented & Knutson et al.\ (2020) frequency scaling \\
+  \textbf{Asset values} & Arbitrary units, $\sim$100$\times$ too large & Indian benchmarks; 10\%; contribution margin \\
+  \textbf{Replacement values} & \$1.74M per MW and per Mt/yr & INR\,8.34\,crore/MW, INR\,244\,crore per Mt/yr \\
+  \textbf{Downtime, recovery} & $\le$365 days, linear & Hazus restoration; step; mines dewatered first \\
+  \textbf{Input weights} & Equal, arbitrary units & Physical flows; the network as the whole market \\
+  \textbf{Seasons} & -- & Monthly demand; monsoon cap on mine output \\
+  \textbf{Supply-chain behaviour} & Fixed rules & Capacity split, new suppliers, substitution, sales elsewhere \\
+  \textbf{Partial deliveries} & Rest of an order dropped & Rest stays on order (up to 5 days) \\
+  \textbf{Rail} & -- & OpenStreetMap routes; flood closures in the base case \\
+  \textbf{Supply-chain share} & Model labels & Counterfactuals: without links, without rail \\
+  \textbf{Calibration} & -- & Coal flows, months, stocks, floods, cyclones, loss split \\
+  \textbf{Workflow} & Notebooks & Scripts and \texttt{make}; provenance fingerprints; tests \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{Open issues and next steps}{Before the results can be written up}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{6.5cm}
+  \qmlabel{Decisions for the authors}
+  \begin{itemize}\setlength{\itemsep}{4pt}
+    \item \textbf{Headline share}: of all losses, of business disruption, or both.
+  \end{itemize}
+\end{column}
+\begin{column}{6.3cm}
+  \qmlabel{Next steps}
+  \begin{enumerate}\setlength{\itemsep}{4pt}
+    \item Fani and Hudhud backtests as scripts.
+    \item Point-by-point response to the referees.
+    \item Manuscript changes, tracked against the submitted version.
+  \end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ======================================================================== references
+\begin{frame}{References}{Hazards, data and methods}
+\vspace{-6pt}
+{\footnotesize
+\begin{itemize}\setlength{\itemsep}{0.5pt}
+  \item Alfieri, L. et al.\ Global river flood hazard maps (GIRI), CDRI and UNEP-GRID.
+  \item Emanuel, K.\ (2011). Global warming effects on U.S.\ hurricane damage. \textit{Weather, Climate, and Society} 3(4).
+  \item Jewson, S.\ (2021). Conversion of the Knutson et al.\ tropical cyclone climate change projections to risk model baselines. \textit{J.\ Applied Meteorology and Climatology} 60(11).
+  \item Knutson, T.\ et al.\ (2020). Tropical cyclones and climate change assessment: Part II. \textit{Bull.\ Amer.\ Meteor.\ Soc.} 101(3).
+  \item Kerkhofs, R.\ et al.\ (2025). An asset-level analysis of financial tail risks under extreme weather events. \textit{Environmental Research: Climate}.
+  \item Scussolini, P.\ et al.\ (2016). FLOPROS: an evolving global database of flood protection standards. \textit{NHESS} 16.
+  \item Nirandjan, S.\ et al.\ (2024). Physical vulnerability database for critical infrastructure hazard risk assessments. \textit{NHESS} 24.
+  \item Huizinga, J.\ et al.\ (2017). Global flood depth-damage functions. JRC; Kok, M.\ et al.\ (2005). Standaardmethode schade en slachtoffers.
+  \item EM-DAT, CRED / UCLouvain: flood disasters in India, 2000--2024. IBTrACS v04r01 (NOAA NCEI).
+  \item Ministry of Coal (2024). Energy Cell Annual Report 2023-24. Central Electricity Authority: coal stock norms; specific coal consumption.
+  \item OpenStreetMap contributors (Geofabrik extract); Lehner, B., Grill, G.\ (2013). HydroBASINS.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{References (continued)}{Losses and recovery}
+\vspace{-6pt}
+{\footnotesize
+\begin{itemize}\setlength{\itemsep}{0.5pt}
+  \item[1] World Bank (2012). \textit{Thai Flood 2011: Rapid Assessment for Resilient Recovery and Reconstruction Planning}, Overview, Table 1.
+  \item[2] Government of Kerala (2018). \textit{Kerala Post Disaster Needs Assessment: Floods and Landslides}, Table 1.
+  \item[3] Abe, M., Adriaens, P.\ (2025). Assessment of corporate financial flood risks due to property damage and business interruption loss. \textit{Int.\ J.\ Disaster Risk Science} 16(3).
+  \item[4] Allianz Commercial (2026). Business interruption claims analysis, 2021--2025.
+  \item[5] Coal Age (2011). Queensland flooding impacts global coal markets; AMS 98th Annual Meeting (2018), mine dewatering abstract.
+  \item[6] Scawthorn, C.\ et al.\ (2006). HAZUS-MH flood loss estimation methodology II. \textit{Natural Hazards Review} 7(2); FEMA (2022). \textit{Hazus Flood Model Technical Manual 5.1}, Tables 6-7, 6-11; FEMA (2017). \textit{Hazus Tsunami Model Technical Guidance}, Table 3.6.
+  \item[7] Power Engineering (2009). Prairie Creek Generating Station restarts after flood.
+  \item[8] FEMA (2013). \textit{Hazus-MH Flood Model Technical Manual}: electric power plants (Nirandjan et al.\ 2024, curves F1.1--F1.3).
+  \item[9] Miyamoto International (2019). Global thermal-plant flood curve (Nirandjan et al.\ 2024, curve F1.4).
+  \item RDSO, Ministry of Railways. \textit{Indian Railway Standard Code of Practice for the Design of Sub-structures and Foundations of Bridges}, para 4.2.2 (design flood).
+  \item Cyclones: NTPC Simhadri and Visakhapatnam port after Hudhud (Deccan Chronicle, Oct--Nov 2014); Mundra and Kandla after Biparjoy (shipping agents, Jun 2023); East Coast Railway after Fani (Ministry of Home Affairs, May 2019).
+  \item Rail closures: Southern Railway, Kerala, Aug 2018; Northeast Frontier Railway, Katihar, Aug 2017 and Lumding--Badarpur, May--Jul 2022 (press reports); rijdendetreinen.nl, disruptions caused by flooding.
+\end{itemize}}
+\end{frame}
+
+\end{document}

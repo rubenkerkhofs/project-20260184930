@@ -1,0 +1,18 @@
+{
+  "climada_version": "6.1.0",
+  "ibtracs_file": "IBTrACS.ALL.v04r01.nc",
+  "ibtracs_date_issued": "2026-10-30 01:32:36",
+  "ibtracs_sha256": "c5f095d399a6aef58bdf95c33223785afc5b67986196a8639074e453eb57c854",
+  "basin": "NI",
+  "seasons": [
+    1980,
+    2025
+  ],
+  "time_step_h": 1,
+  "estimate_missing": true,
+  "nb_synth_tracks": 10,
+  "seed": 54,
+  "n_historical_storms": 455,
+  "n_tracks": 5005,
+  "built": "2026-11-06"
+}

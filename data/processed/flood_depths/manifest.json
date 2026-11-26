@@ -1,0 +1,52 @@
+{
+  "source": "GIRI river flood hazard maps (CDRI / UNEP-GRID; Alfieri et al.), 3 arcsec",
+  "service": "https://giri.unepgrid.ch/geoserver/wcs",
+  "coverages": {
+    "present": [
+      "unepgrid__global_pc_h2glob",
+      "unepgrid__global_pc_h5glob",
+      "unepgrid__global_pc_h10glob",
+      "unepgrid__global_pc_h25glob",
+      "unepgrid__global_pc_h50glob",
+      "unepgrid__global_pc_h100glob",
+      "unepgrid__global_pc_h200glob",
+      "unepgrid__global_pc_h500glob",
+      "unepgrid__global_pc_h1000glob"
+    ],
+    "ssp126": [
+      "unepgrid__global_rcp26_h2glob",
+      "unepgrid__global_rcp26_h5glob",
+      "unepgrid__global_rcp26_h10glob",
+      "unepgrid__global_rcp26_h25glob",
+      "unepgrid__global_rcp26_h50glob",
+      "unepgrid__global_rcp26_h100glob",
+      "unepgrid__global_rcp26_h200glob",
+      "unepgrid__global_rcp26_h500glob",
+      "unepgrid__global_rcp26_h1000glob"
+    ],
+    "ssp585": [
+      "unepgrid__global_rcp85_h2glob",
+      "unepgrid__global_rcp85_h5glob",
+      "unepgrid__global_rcp85_h10glob",
+      "unepgrid__global_rcp85_h25glob",
+      "unepgrid__global_rcp85_h50glob",
+      "unepgrid__global_rcp85_h100glob",
+      "unepgrid__global_rcp85_h200glob",
+      "unepgrid__global_rcp85_h500glob",
+      "unepgrid__global_rcp85_h1000glob"
+    ]
+  },
+  "scenario_periods": {
+    "present": "current climate",
+    "ssp126": "2051-2100",
+    "ssp585": "2051-2100"
+  },
+  "licence": "CC BY 3.0 IGO",
+  "window_degrees": 0.012,
+  "statistic": "legacy",
+  "statistics": "flood_depth_statistics.parquet: pixel (the asset's pixel), legacy (maximum within 0.01 degrees, Kerkhofs et al. 2025), max/p75/median/mean/wet within [100, 250, 500, 1000] m",
+  "n_assets": 847,
+  "extracted": "2026-11-09",
+  "sha256": "9ff6e2cd5cd1d58a8af5ae8c5457ba44ad615c25774436cca6065d7fe22ffea6",
+  "sha256_statistics": "e5562b3a6f1d2e0e206a3d8b0d9ad8b72542693fdb9043b857f1653c354e144b"
+}
