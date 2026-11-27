@@ -727,13 +727,11 @@ def downtime_curves():
     com4 = hazus_downtime(depth, "COM4")
     plants = np.where(depth < 1.22, 0, com4)
     ind4 = hazus_downtime(depth, "IND4")
-    sub = _damage_curves()["production"]
     fig, axes = plt.subplots(1, 2, figsize=(8.6 * CM, 4.4 * CM), gridspec_kw={"width_ratios": [1.5, 1]})
     style.margins(fig, left=0.95, right=0.2, top=0.45, bottom=0.8, wspace=0.38)
     for ax in axes:
         style.ygrid(ax)
     ax = axes[0]
-    ax.plot(sub.index, sub.to_numpy(), color=GREY, lw=0.8, ls=(0, (3, 1.5)))
     ax.plot(depth, ind4, color=TEXT, lw=1.1, drawstyle="steps-post")
     ax.plot(depth, com4, color=RED, lw=1.1, drawstyle="steps-post")
     ax.plot(depth, plants, color=NAVY, lw=1.3, drawstyle="steps-post")
@@ -742,7 +740,6 @@ def downtime_curves():
     style.label(ax, 0.05, 455, "Terminals", fontsize=4.6, va="top")
     style.label(ax, 2.5, 700, "Plants and\nterminals (COM4)", fontsize=4.6, va="top")
     style.label(ax, 1.27, 150, "plants run\nbelow 1.22 m", colour=GREY, fontsize=4.4)
-    style.label(ax, 2.6, 380, "submitted", colour=GREY, fontsize=4.4, va="bottom")
     ax.set(xlim=(0, 4.5), ylim=(0, 1000), xlabel="Depth above protection (m)", ylabel="Downtime (days)")
     style.panel(ax, "a", "Floods (Hazus)")
     ax = axes[1]
@@ -761,8 +758,7 @@ def recovery_profiles():
 
     days = np.arange(0, 800)
     cases = [("Plant: none until restored", float(hazus_downtime([1.5], "COM4")[0]), 1.0, NAVY, "-"),
-             ("Mine: dewatering, ramp", float(hazus_downtime([1.5], "IND4")[0]), 0.5, TEXT, "-"),
-             ("Submitted: linear", 365.0, 0.0, GREY, (0, (3, 1.5)))]
+             ("Mine: dewatering, ramp", float(hazus_downtime([1.5], "IND4")[0]), 0.5, TEXT, "-")]
     fig, ax = plt.subplots(figsize=(7.6 * CM, 4.2 * CM))
     style.margins(fig, left=1.0, right=0.2, top=0.7, bottom=0.8)
     style.ygrid(ax)
@@ -1929,9 +1925,11 @@ def data_portfolio_value():
 
 
 def modelling_chain():
-    """Figure 2 of the paper: (a) the supply chain and its flood exposure, with the Hudhud track; (b) the
-    simulation chain from hazards to the loss distribution; (c) Hudhud 2014 replayed: model wind at the
-    assets and model against reported impacts."""
+    """Figure 2 of the paper: (a) the supply chain with the track of cyclone Hudhud; (b) Hudhud (2014) replayed:
+    model wind at the assets, as size and colour; (c) the simulation chain from hazards to the loss
+    distribution."""
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import LinearSegmentedColormap, Normalize
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
     from analysis import case_studies as cs
@@ -1944,53 +1942,74 @@ def modelling_chain():
     links = data.supply_chain_links()
     sc = assets[assets.in_supply_chain]
     pos = assets.drop_duplicates("asset_id").set_index("asset_id")[["longitude", "latitude"]]
-    depth = data.flood_depths()
-    flooded = set(depth[(depth.scenario == "present") & (depth[100] > 0)].asset_id)
     tr = cs.track("hudhud")
+    lon0, lon1, lat0, lat1 = CASE_EXTENT_FIG2
 
     fig = plt.figure(figsize=(WIDTH, 7.6 * CM))
 
-    # ---------------------------------------------------------------- a: network and exposure
-    ax = fig.add_axes([0.0, 0.215, 0.35, 0.70])
+    # ---------------------------------------------------------------- a: network and the Hudhud track
+    ax = fig.add_axes([0.0, 0.215, 0.33, 0.70])
     base_map(ax)
     segments = links.join(pos, on="client").join(pos, on="supplier", rsuffix="_s").dropna()
     for s in segments.itertuples():
         ax.plot([s.longitude, s.longitude_s], [s.latitude, s.latitude_s], color=MID, alpha=0.18, lw=0.3, zorder=1)
     for kind, marker, size in [("mine", "s", 3.0), ("terminal", "D", 4.5), ("power", "o", 4.0)]:
         sub = sc[sc.type.eq(kind)]
-        wet = sub[sub.asset_id.isin(flooded)]
-        ax.scatter(wet.longitude, wet.latitude, s=size + 9, marker="o", facecolor="none", edgecolor=RED, lw=0.45,
-                   zorder=2)
         ax.scatter(sub.longitude, sub.latitude, s=size, marker=marker, color=ASSET_COLOUR[kind], edgecolor="white",
                    linewidth=0.2, zorder=3)
     ax.plot(tr.lon, tr.lat, color=TEXT, lw=0.7, zorder=4)
-    lon0, lon1, lat0, lat1 = CASE_EXTENT_FIG2
     ax.add_patch(Rectangle((lon0, lat0), lon1 - lon0, lat1 - lat0, fill=False, ec=GREY, lw=0.5, ls=(0, (2, 1.5)),
                            zorder=5))
-    ax.text(lon1 - 0.3, lat1 - 0.4, "c", fontsize=5.6, fontweight="bold", color=GREY, ha="right", va="top")
+    ax.text(lon1 - 0.3, lat1 - 0.4, "b", fontsize=5.6, fontweight="bold", color=GREY, ha="right", va="top")
     handles = [Line2D([], [], marker=m, ls="", ms=2.8, mfc=ASSET_COLOUR[k], mec="white", mew=0.3,
                       label=f"{ASSET_LABEL[k]} ({int((sc.type == k).sum())})")
                for k, m in [("power", "o"), ("mine", "s"), ("terminal", "D")]]
     handles += [Line2D([], [], color=MID, alpha=0.6, lw=0.6, label=f"Supplier-client link ({len(links)})"),
-                Line2D([], [], marker="o", ls="", ms=4.0, mfc="none", mec=RED, mew=0.5,
-                       label="100-year flood, present climate"),
-                Line2D([], [], color=TEXT, lw=0.7, label="Observed cyclone track")]
+                Line2D([], [], color=TEXT, lw=0.7, label="Observed track of cyclone Hudhud")]
     fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 0.0), ncol=2, fontsize=4.4,
                labelspacing=0.5, handletextpad=0.5, columnspacing=0.8)
-    fig.text(0.005, 0.965, "a  The coal supply chain and its exposure", fontsize=6.2, fontweight="bold", color=TEXT,
-             va="top")
+    fig.text(0.005, 0.965, "a  The coal supply chain", fontsize=6.2, fontweight="bold", color=TEXT, va="top")
 
-    # ---------------------------------------------------------------- b: simulation chain
-    bx = fig.add_axes([0.37, 0.30, 0.29, 0.60])
+    # ---------------------------------------------------------------- b: Hudhud replayed, wind as size and colour
+    t = r["assets"]
+    t = t[t.in_supply_chain.astype(bool)]
+    cx = fig.add_axes([0.35, 0.215, 0.32, 0.70])
+    base_map(cx)
+    cx.set_xlim(lon0, lon1)
+    cx.set_ylim(lat0, lat1)
+    cmap = LinearSegmentedColormap.from_list("wind", ["#F6D7A8", "#E8894A", "#C0392B", "#5A0F0B"])
+    norm = Normalize(vmin=17.5, vmax=max(55.0, float(t.wind.max())))
+    inside = tr[tr.lon.between(lon0 - 2, lon1 + 2) & tr.lat.between(lat0 - 2, lat1 + 2)]
+    cx.plot(inside.lon, inside.lat, color=TEXT, lw=0.7, zorder=3)
+    calm = t[~t.hit]
+    for kind, marker in [("mine", "s"), ("terminal", "D"), ("power", "o")]:
+        sub = calm[calm.type == kind]
+        cx.scatter(sub.longitude, sub.latitude, s=2.5, marker=marker, color="#B9BEC6", lw=0, zorder=2)
+        hit = t[t.hit & (t.type == kind)].sort_values("wind")
+        cx.scatter(hit.longitude, hit.latitude, s=6 + 1.1 * (hit.wind - 17.5), marker=marker, c=hit.wind, cmap=cmap,
+                   norm=norm, edgecolor=TEXT, lw=0.25, zorder=4)
+    for ids, text, offset in [(["L100000102068"], "Simhadri", (-30, 12)), (["T1177"], "Visakhapatnam port", (-58, -14))]:
+        rows = t[t.asset_id.isin(ids)]
+        cx.annotate(text, (rows.longitude.mean(), rows.latitude.mean()), xytext=offset, textcoords="offset points",
+                    fontsize=4.4, color=TEXT, va="center", zorder=6,
+                    arrowprops=dict(arrowstyle="-", color=GREY, lw=0.4, shrinkA=0, shrinkB=1.5))
+    cbar_ax = fig.add_axes([0.385, 0.135, 0.25, 0.02])
+    cbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), cax=cbar_ax, orientation="horizontal")
+    cbar.set_label("Modelled wind at the asset (m/s); grey: below 17.5 m/s", fontsize=4.4, labelpad=1.5)
+    cbar.ax.tick_params(labelsize=4.4, length=1.5, width=0.3)
+    cbar.outline.set_linewidth(0.3)
+    fig.text(0.355, 0.965, "b  Cyclone Hudhud (2014) replayed", fontsize=6.2, fontweight="bold", color=TEXT, va="top")
+
+    # ---------------------------------------------------------------- c: simulation chain
+    bx = fig.add_axes([0.70, 0.30, 0.295, 0.60])
     bx.set_xlim(0, 1)
     bx.set_ylim(0, 1)
     bx.axis("off")
     steps = [
-        ("Hazards, daily", "River floods (GIRI), coastal floods (Aqueduct),\ncyclones (IBTrACS 1980-2025 event set)"),
+        ("Hazards, daily", "River and coastal floods, cyclones\n(IBTrACS event set 1980-2025)"),
         ("Asset impact", "Capital damage (Hazus, Emanuel 2011),\ndowntime (Hazus restoration times)"),
-        ("Agent-based supply chain", f"{len(sc)} assets, {len(links)} links: orders, coal stocks,\n"
-                                     "rerouting, rail transit"),
-        ("Valuation", "Loss in net present value: capital damage,\nown downtime, supply chain"),
+        ("Agent-based supply chain", f"{len(sc)} assets, {len(links)} links: orders,\nstocks, rerouting, rail transit"),
+        ("Valuation", "Net present value of capital damage,\nown downtime and supply-chain loss"),
     ]
     h, gap = 0.205, 0.058
     for i, (title, text) in enumerate(steps):
@@ -2003,9 +2022,9 @@ def modelling_chain():
         if i < len(steps) - 1:
             bx.add_patch(FancyArrowPatch((0.5, y - 0.004), (0.5, y - gap + 0.004), arrowstyle="-|>",
                                          mutation_scale=4, color=GREY, lw=0.6))
-    fig.text(0.375, 0.965, "b  Simulation chain", fontsize=6.2, fontweight="bold", color=TEXT, va="top")
+    fig.text(0.705, 0.965, "c  Simulation chain", fontsize=6.2, fontweight="bold", color=TEXT, va="top")
 
-    hx = fig.add_axes([0.40, 0.115, 0.25, 0.125])
+    hx = fig.add_axes([0.735, 0.115, 0.235, 0.125])
     loss = -data.portfolio(base).loss
     style.ygrid(hx)
     hx.hist(loss, bins=40, color=LIGHT, lw=0)
@@ -2018,54 +2037,14 @@ def modelling_chain():
     hx.set_xlabel(f"Portfolio loss (% of value): SSP5-8.5, 25-year protection,\n{len(loss):,} Monte Carlo runs",
                   fontsize=4.6, labelpad=1.5)
     hx.tick_params(labelsize=4.6)
-
-    # ---------------------------------------------------------------- c: Hudhud replayed
-    t = r["assets"]
-    t = t[t.in_supply_chain.astype(bool)]
-    cx = fig.add_axes([0.68, 0.40, 0.32, 0.52])
-    base_map(cx)
-    cx.set_xlim(lon0, lon1)
-    cx.set_ylim(lat0, lat1)
-    calm = t[~t.hit]
-    for kind, marker in [("mine", "s"), ("terminal", "D"), ("power", "o")]:
-        sub = calm[calm.type == kind]
-        cx.scatter(sub.longitude, sub.latitude, s=2.5, marker=marker, color="#B9BEC6", lw=0, zorder=2)
-        for lo, hi, colour, _ in WIND_BINS:
-            hit = t[(t.wind >= lo) & (t.wind < hi) & (t.type == kind)]
-            cx.scatter(hit.longitude, hit.latitude, s=8, marker=marker, color=colour, edgecolor=TEXT, lw=0.25,
-                       zorder=4)
-    inside = tr[tr.lon.between(lon0 - 2, lon1 + 2) & tr.lat.between(lat0 - 2, lat1 + 2)]
-    cx.plot(inside.lon, inside.lat, color=TEXT, lw=0.7, zorder=3)
-    for ids, text, offset in [(["L100000102068"], "Simhadri", (-30, 12)), (["T1177"], "Visakhapatnam port", (-58, -14))]:
-        rows = t[t.asset_id.isin(ids)]
-        cx.annotate(text, (rows.longitude.mean(), rows.latitude.mean()), xytext=offset, textcoords="offset points",
-                    fontsize=4.4, color=TEXT, va="center", zorder=6,
-                    arrowprops=dict(arrowstyle="-", color=GREY, lw=0.4, shrinkA=0, shrinkB=1.5))
-    handles = [Line2D([], [], marker="o", ls="", ms=2.6, mfc=c, mec="white", mew=0.3, label=lab.split(":")[0])
-               for _, _, c, lab in WIND_BINS]
-    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.68, 0.30), ncol=3, fontsize=4.2,
-               title="Model wind at the asset", title_fontsize=4.4, handletextpad=0.2, columnspacing=0.6,
-               alignment="left")
-    fig.text(0.685, 0.965, "c  Hudhud (2014) replayed", fontsize=6.2, fontweight="bold", color=TEXT, va="top")
-
-    comp = cs.comparison("hudhud").set_index("item")
-    rows = [("Simhadri: shutdown", "Simhadri shutdown", "days", 0), ("Simhadri: generation lost",
-             "Simhadri output lost", "GWh", 0), ("Simhadri: repair cost", "Simhadri repairs", "USD m", 1),
-            ("Visakhapatnam port: closed", "Port closure", "days", 0)]
-    y0 = 0.235
-    fig.text(0.88, y0, "Reported", fontsize=4.6, color=GREY, ha="right", fontweight="bold")
-    fig.text(0.97, y0, "Model", fontsize=4.6, color=NAVY, ha="right", fontweight="bold")
-    for k, (item, text, unit, digits) in enumerate(rows):
-        y = y0 - 0.045 * (k + 1)
-        fig.text(0.685, y, f"{text} ({unit})", fontsize=4.6, color=TEXT)
-        fig.text(0.88, y, f"{comp.loc[item, 'reported']:.{digits}f}", fontsize=4.6, color=GREY, ha="right")
-        fig.text(0.97, y, f"{comp.loc[item, 'model']:.{digits}f}", fontsize=4.6, color=NAVY, ha="right")
-    fig.text(0.685, y0 - 0.045 * 5.2, f"Model: mean of {cs.N_SEEDS} paired runs; Simhadri 500 MW in the network",
-             fontsize=4.0, color=GREY)
     save(fig, "modelling_chain")
 
 
-CASE_EXTENT_FIG2 = (78.0, 88.5, 14.0, 24.5)  # panel c of modelling_chain (Hudhud landfall region)
+CASE_EXTENT_FIG2 = (78.0, 88.5, 14.0, 24.5)  # panel b of modelling_chain (Hudhud landfall region)
+
+
+
+style.setup()  # house style also when a figure function is called directly
 
 
 FIGURES = {f.__name__: f for f in [

@@ -1,0 +1,485 @@
+\documentclass[pdflatex,sn-nature]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{xcolor}%
+\usepackage{booktabs}%
+\usepackage{longtable}%
+\usepackage{pdflscape}%
+\usepackage{array}%
+\usepackage{makecell}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{amsthm}%
+
+\graphicspath{{figures/}{../results/figures/}}
+
+% Numbers generated from the simulation results (make tables).
+\input{../results/tables/numbers.tex}
+\input{../results/tables/calibration.tex}
+\input{../results/tables/case_studies.tex}
+\input{../results/tables/coverage.tex}
+
+% ---------------------------------------------------------------- revision TODO labels
+\newif\ifshowtodos\showtodostrue
+\newcommand{\revtodo}[2][]{\ifshowtodos\par\smallskip\noindent\fcolorbox{red!70!black}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{
+                TODO
+            }\if\relax\detokenize{#1}\relax\else\ \textbf{[#1]}\fi:
+            #2}}\par\smallskip\fi}
+% ----------------------------------------------------------------
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\ES}{ES$_{1\%}$}
+% Table rows from results/tables: primitive \input (expandable), so rules may follow inside a tabular.
+\makeatletter\newcommand{\tablerows}[1]{\@@input ../results/tables/#1.tex
+}\makeatother
+
+% One table per group of variants: loss and supply-chain share (rows from results/tables).
+\newcommand{\grouptable}[2]{%
+    \begin{table}[h]
+        \caption{#2: loss and supply-chain share under each variant.}\label{tab:si-behaviour-#1}
+        \footnotesize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{@{}L{5.6cm}rrrcrr@{}}
+            \toprule Variant & Mean loss & SC loss & SC share & 90\% CI & Worst 5\% & Labels \\
+            \midrule \tablerows{tableS_behaviour_#1} \botrule
+        \end{tabular}
+    \end{table}}
+
+\raggedbottom
+
+\begin{document}
+
+\title{Supplementary Information 2: Robustness checks}
+
+\author[1,2]{\fnm{Ruben} \sur{Kerkhofs}}
+\author[1]{\fnm{Gregory} \sur{van Kruijsdijk}}
+\author[2,3]{\fnm{Abhinav} \sur{Jindal}}
+\author[2,4]{\fnm{Mark} \sur{Bernhofen}}
+\author[1]{\fnm{Jan} \sur{De Spiegeleer}}
+\author[1]{\fnm{Wim} \sur{Schoutens}}
+\author[2]{\fnm{Gireesh} \sur{Shrimali}}
+
+\affil[1]{\orgdiv{Statistics and Risk}, \orgname{KU Leuven}}
+\affil[2]{\orgdiv{Smith School of Enterprise and the Environment},
+    \orgname{Oxford University}}
+\affil[3]{\orgname{NTPC Power Management Institute}}
+\affil[4]{\orgdiv{Grantham Research Institute on Climate Change and the
+        Environment},
+    \orgname{London School of Economics}}
+
+\abstract{This document contains the robustness checks of the main text: the
+    conclusions under each model variant, the loss under each variant, the
+    sensitivity of the loss level, the alternative supply-chain networks, and
+    the assets protected by each strategy. The data, model details, calibration
+    and validation are in Supplementary Information 1. All tables and figures
+    are generated from the simulation results by the scripts in the code
+    repository.}
+
+\maketitle
+
+\renewcommand{\thesection}{R\arabic{section}}
+\renewcommand{\thetable}{R\arabic{table}}
+\renewcommand{\thefigure}{R\arabic{figure}}
+\renewcommand{\theequation}{R\arabic{equation}}
+
+\section{Design}
+
+The robustness checks test the conclusions of the main text rather than the
+absolute size of the losses. Each check changes one assumption of the base case
+(a variant). Every variant is run with 10,000 Monte Carlo runs and with paired
+twins on 2,000 of the same seeds: the variant without supply-chain links, with
+100-year flood protection (with and without links), with 100 assets protected by
+highest exposure and by highest network degree, and with twice the observed coal
+stocks. Paired runs share the hazard events and all other random draws, so each
+comparison is made run by run.
+
+Each conclusion is tested with one statistic (Table
+\ref{tab:si-conclusion-defs}). A conclusion holds if the 90\% paired bootstrap
+interval (500 resamples) lies on the side of the threshold that supports it,
+fails if it lies on the other side, and is inconclusive otherwise.
+
+The tables below should not be interpreted as significance tests. Up to five
+conclusions are tested in each of the \concVariants{} variants, so several
+hundred intervals are evaluated, and we do not correct for multiple comparisons.
+The variants are also not independent because each changes one assumption of the
+base case and shares the hazard events with it, so errors are correlated rather
+than independent. We therefore consider the pattern across variants, and the
+counts of variants in which a conclusion holds are descriptive. We do not base
+any conclusion on a single verdict, and a conclusion that fails in a variant is
+traced to the assumption that variant changes (Section \ref{si-verdicts}).
+
+\begin{table}[h]
+    \caption{
+        Conclusions and the statistics that test them. C4 and C5 compare 100
+        protected assets.
+    }\label{tab:si-conclusion-defs}
+    \footnotesize
+    \begin{tabular}{@{}lL{5.4cm}L{5.4cm}l@{}}
+        \toprule    & Conclusion                                                  & Statistic                                                     & Holds if \\
+        \midrule C1 & Supply chains are a material part of the loss               & Supply-chain share of the mean loss                           & $> 10\%$ \\
+        C2          & Their share is larger in the tail                           & Share in the worst 5\% of runs minus share over all runs (pp) & $> 0$    \\
+        C3          & Their share rises with protection                           & Share at 100-year minus share at 5-year protection (pp)       & $> 0$    \\
+        C4          & Network-informed protection beats exposure-based protection & \ES, exposure minus degree ranking (pp of value)              & $> 0$    \\
+        C5          & Coal stocks are no substitute for targeted protection       & \ES, twice the stocks minus degree ranking (pp of value)      & $> 0$    \\
+        \botrule
+    \end{tabular}
+\end{table}
+
+\section{Conclusions under each variant}
+\label{si-verdicts}
+
+Table \ref{tab:si-conclusions} reports the statistic of each conclusion under
+\concVariants{} variants, grouped by the assumption they change. C1 holds in
+\concMaterialHolds{} of \concMaterialTested{} variants, C2 in \concTailHolds{}
+of \concTailTested, C3 in \concProtectionHolds{} of \concProtectionTested, C4 in
+\concAdaptationHolds{} of \concAdaptationTested, and C5 in \concStocksHolds{} of
+\concStocksTested. The paragraphs after the table explain each group: what the
+base case assumes, which variants change it, and why. Each group has its own
+table with the mean loss (\% of value), the supply-chain (SC) loss in percentage
+points of value, the SC share of the mean loss with its 90\% interval, the SC
+share in the worst 5\% of runs, and the share attributed by the model's own
+labels (upstream and downstream disruption) rather than by the counterfactual
+(SSP5-8.5, 5-year protection unless stated; 10,000 runs). The SC share ranges
+from 14\% (flexible behaviour; open coal market) to 65\% (a fifth of the
+observed coal stocks).
+
+\begin{landscape}
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{longtable}{@{}L{2.8cm}L{7.0cm}rrrrrrr@{}}
+        \caption{Conclusions under each robustness variant: statistic (Table \ref{tab:si-conclusion-defs}) and verdict (\checkmark{} holds, $\times$ fails, ? inconclusive, -- not tested). Mean and \ES{} are the loss of the variant in \% of value. Base case 10,000 runs, variants 2,000 runs.}\label{tab:si-conclusions}                                                                \\
+        \toprule Group                                                                                                                                                                                                                                                                                                        & Variant & C1 (\%) & C2 (pp) & C3 (pp) & C4 & C5 & Mean & \ES \\
+        \midrule \endfirsthead \toprule Group                                                                                                                                                                                                                                                                                 & Variant & C1 (\%) & C2 (pp) & C3 (pp) & C4 & C5 & Mean & \ES \\
+        \midrule \endhead \botrule \endfoot \tablerows{tableS_conclusions}
+    \end{longtable}
+\end{landscape}
+
+\paragraph{Base case.} The base case is the 5-year protection level under
+SSP5-8.5. The present-climate variant checks that the conclusions do not depend
+on the climate scenario.
+
+\grouptable{base_case}{Base case}
+
+\paragraph{Orders.} In the base case, a client splits its orders over its
+suppliers by their available capacity. In the first variant, each supplier
+delivers at most its contracted share and no order is rerouted. In the second,
+orders go in equal shares to the suppliers that are not disrupted. They test how
+much of the supply-chain loss depends on how easily clients can shift orders.
+
+\grouptable{orders}{Orders}
+
+\paragraph{New suppliers.} After 14 days with an input stock below half of the
+target, a plant orders from the five nearest unlinked suppliers within 1,000 km,
+with 3 extra days of delivery. The variants remove this option, limit it to
+300 km, or make it start after 3 days. They test how much replacement
+suppliers limit the propagation of a disruption.
+
+\grouptable{new_suppliers}{New suppliers}
+
+\paragraph{Coal grades.} In the base case, all domestic coal is one input and
+imports are a separate one. In the first variant, every coal label of the plant
+data is a separate input needed in fixed proportion. In the second, all coal,
+imports included, is substitutable. They test how much the loss depends on how
+easily plants can switch between coal grades.
+
+\grouptable{coal_grades}{Coal grades}
+
+\paragraph{Mines losing a client.} In the base case, a mine whose client is
+disrupted sells half of the lost offtake elsewhere, limited by rail. The
+variants set this share to zero and to all of it. The share determines how much
+of a client's loss reaches the mine.
+
+\grouptable{mines_losing_a_client}{Mines losing a client}
+
+\paragraph{Recovery of flooded mines.} The base case assumes that a flooded mine
+produces nothing for half of its downtime (dewatering) and recovers linearly
+afterwards. The variants use a linear recovery from the impact, and no output
+until the mine is fully restored.
+
+\grouptable{recovery_of_flooded_mines}{Recovery of flooded mines}
+
+\paragraph{Downtime.} These variants change the downtime of flooded assets. The
+first uses a linear curve (365 days from 1.05 m of flood depth above
+protection). The next four change the depth at which assets stop: plants and
+terminals and mines at any depth, Hazus restoration times from 0.3 m at
+terminals and mines without an access outage, and terminals and mines stopping
+from 1.22 m as plants do. The last two cap the downtime at 180 and at 90 days,
+which shortens the longest outages. The downtime curves are estimated from
+limited data, and the threshold depths are taken from engineering guidance, so
+the conclusions should not depend on them.
+
+\grouptable{downtime}{Downtime}
+
+\paragraph{Catch-up output.} In the base case, extra output of a mine or a
+terminal after a client restocks is not counted as a gain. The variant counts it,
+which reduces the loss of mines and terminals.
+
+\grouptable{catch_up_output}{Catch-up output}
+
+\paragraph{Recovery of plants and terminals.} The base case assumes no output
+until the asset is restored. The variant lets capacity recover linearly from the
+impact.
+
+\grouptable{recovery_of_plants_and_terminals}{Recovery of plants and terminals}
+
+\paragraph{Bundles.} These variants combine behavioural assumptions at the two
+ends of the plausible range. The rigid bundle has supply contracts, separate
+coal grades, no new suppliers and no sales elsewhere. The flexible bundle has
+all coal substitutable, new suppliers after 3 days and all lost offtake sold
+elsewhere. The third bundle has separate coal grades, an equal split over
+undisrupted suppliers, no new suppliers, no sales elsewhere, equal input weights
+and no seasons. They test whether the conclusions depend on one rule or on the
+set of rules.
+
+\grouptable{bundles}{Bundles}
+
+\paragraph{Seasons.} In the base case, final demand follows the monthly coal
+consumption and mine output is capped in June--September to monthly production.
+The variants remove both, and remove only the monsoon cap on mines.
+
+\grouptable{seasons}{Seasons}
+
+\paragraph{Input weights.} In the base case, the modelled network is the whole
+market: each supplier sells its whole output to its modelled clients. In the
+first variant, part of a supplier's output goes to buyers outside the network.
+In the second, a plant splits its needs equally over its suppliers and there are
+no seasons. They test how the way coal needs are divided over suppliers changes
+the loss.
+
+\grouptable{input_weights}{Input weights}
+
+\paragraph{Mines' stocks.} Mines produce to sales plus a seasonal pithead stock.
+The variants cap dispatch at production in the monsoon, and remove pithead stocks
+altogether, so that mines produce to order.
+
+\grouptable{mines_stocks}{Mines' stocks}
+
+\paragraph{Cyclone closures.} In the base case, ports close under cyclone
+warnings and rail lines close after cyclones. The variants remove either
+closure, which gives the contribution of transport closures to the cyclone loss.
+
+\grouptable{cyclone_closures}{Cyclone closures}
+
+\paragraph{Coal stocks.} Plant stocks are the main buffer in the model and the
+main alternative to protection (C5). The variants use a fifth of the observed
+stocks, twice the observed stocks, a constant norm of 25 days at full load for
+all plants (the CEA norm), and the observed seasonal pattern without differences
+between plants.
+
+\grouptable{coal_stocks}{Coal stocks}
+
+\paragraph{Cyclones and floods.} These variants change the hazard model. The two
+coupling variants change the prior strength used to estimate the dependence
+between cyclones and river floods. The Knutson variants use the 5th/10th and the
+90th/95th percentile of the projected change in cyclone intensity. The last
+variant scales cyclone damage by 0.03, which matches the reported repair cost at
+NTPC Simhadri after Cyclone Hudhud (Section S4 of Supplementary Information 1).
+
+\grouptable{cyclones_and_floods}{Cyclones and floods}
+
+\paragraph{Upper bound.} This variant combines the assumptions that raise the
+supply-chain loss most: rigid contracts and separate coal grades, a fifth of the
+stocks, no spare capacity and step recovery. It shows how large the supply-chain
+share could be under the least resilient assumptions we consider plausible.
+
+\grouptable{upper_bound}{Upper bound}
+
+\paragraph{Rail network.} The first variants change the rail closures after
+floods: no closures, protection of the lines to 25 or 100 years instead of 50,
+and closures of 5 or 30 days instead of 10. The last two remove the seasonal
+rail lag from congestion, and the transit time of coal on rail links. The
+closure parameters are based on a few documented events, and the transit time is
+approximate.
+
+\grouptable{rail_network}{Rail network}
+
+\paragraph{Coastal floods.} The variants remove coastal floods (storm surge), and
+divide the coastline in segments of 100 km instead of 200 km, which changes how
+many assets are flooded together.
+
+\grouptable{coastal_floods}{Coastal floods}
+
+\paragraph{Network topology.} The supplier--client links are partly
+reconstructed. The variants rewire them while keeping the degrees, coal grades
+and distance bands (also with coarser bands), remove a quarter of the links, and
+add a quarter more links. Section \ref{si-networks} tests many alternative
+networks.
+
+\grouptable{network_topology}{Network topology}
+
+\paragraph{Flood depth at the asset.} The base case takes the maximum flood
+depth within 1.1 km of the asset. The variants take the mean within 1 km (in
+both climates) and the depth at the asset's own pixel. They test whether the
+conclusions depend on the spatial resolution of the flood maps, which matters
+most for the ranking of the protection strategies (C4 and C5).
+
+\grouptable{flood_depth_at_the_asset}{Flood depth at the asset}
+
+\paragraph{Where conclusions fail.} C2 fails with flexible supply-chain
+behaviour, with an open coal market and with a fifth of the observed coal
+stocks. C3 fails in 10 variants: no new suppliers, new suppliers within 300 km,
+all lost offtake sold elsewhere, the rigid and the fixed-rules bundles, twice the
+observed stocks, the constant CEA norm, observed seasons without differences
+between plants, no rail transit time, rewiring over coarse distance bands. C4
+fails when the flood depth at an asset is the mean within 1 km instead of the
+maximum within 0.01$^ \circ$ (both climates) and is inconclusive with the depth
+at the asset's own pixel. C5 fails with the 1 km mean depth in the present
+climate.
+
+
+\section{Alternative networks}
+\label{si-networks}
+
+The supply-chain links are partly reconstructed. Four ensembles of 100
+alternative networks each keep the assets fixed and change the links: (i)
+rewiring that preserves every asset's in- and out-degree, the coal grade of each
+link and its distance band; (ii) the same with coarse distance bands; (iii) 25\%
+of the links removed at random; (iv) 25\% more links, drawn along the observed
+distribution of link lengths. Run $k$ uses network $k \bmod 100$ of the
+ensemble, so each network is used in 100 of the 10,000 runs.
+
+The supply-chain share is 26--27\% on every ensemble against 28\% on the
+observed network (Table \ref{tab:si-network}, Fig. \ref{fig:si-network}). The
+ranking of the protection strategies is the same on every ensemble (Table
+\ref{tab:si-network-adaptation}).
+
+\begin{sidewaystable}
+    \caption{
+        Alternative networks: link statistics and supply-chain share (SSP5-8.5,
+        5-year protection, 10,000 runs). The range across networks includes
+        Monte Carlo noise (100 runs per network).
+    }\label{tab:si-network}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}L{2.6cm}rrrrrlrr@{}}
+        \toprule Network                             & \makecell{Links shared\\with observed} & \makecell{Median\\length (km)} & \makecell{Links\\$<$25 km} & \makecell{Max.\\out-degree} & \makecell{Mean\\loss} & \makecell{SC share\\{[90\% CI]}} & \makecell{SC share,\\worst 5\%} & \makecell{SC share across\\networks (5--95\%)} \\
+        \midrule \tablerows{tableS_network} \botrule
+    \end{tabular}
+\end{sidewaystable}
+
+\begin{sidewaystable}
+    \caption{
+        Protection of 100 assets on the alternative networks: mean loss and
+        \ES{} (\% of value, losses positive) per strategy, and the share of the
+        networks on which degree-based protection beats exposure-based
+        protection (mean loss; mean of the worst 10\% of runs per network).
+    }\label{tab:si-network-adaptation}
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \setlength{\tabcolsep}{3pt}\begin{tabular}{@{}L{3.2cm}rrrrrrrrrr@{}}
+        \toprule Network                                        & \multicolumn{2}{c}{None} & \multicolumn{2}{c}{Random} & \multicolumn{2}{c}{Exposure} & \multicolumn{2}{c}{Degree} & \multicolumn{2}{c}{Degree beats exposure} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+                                                                & Mean & \ES & Mean & \ES & Mean & \ES & Mean & \ES & Mean & Worst 10\% \\
+        \midrule \tablerows{tableS_network_adaptation} \botrule
+    \end{tabular}
+\end{sidewaystable}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{network_robustness_paper.pdf}
+    \caption{
+        Alternative networks. (a) Supply-chain share per network of each
+        ensemble. (b) Loss with 100 assets protected by each strategy.
+    }\label{fig:si-network}
+\end{figure}
+
+\section{Sensitivity of the loss level}
+
+The loss level depends on assumptions that the conclusions do not, and these
+assumptions are uncertain. The loss levels in the main text should therefore not
+be interpreted in isolation, but only relative to each other: between scenarios,
+protection levels and strategies, and with and without supply-chain links. The
+variants below show how much the level moves while the comparisons stay the same.
+
+Table \ref{tab:si-sensitivity} reports variants that change the loss level
+without testing a conclusion directly. Capping flood downtime at 180 or 90 days
+lowers the SSP5-8.5 mean loss by 30\% and 37\%. The cyclone--flood coupling
+prior and the Knutson et al.\ (2020) percentiles change the mean loss by at most
+2\%.
+
+\begin{table}[h]
+    \caption{
+        Sensitivity of the mean loss and \ES{} (\% of value; 10,000 runs).
+    }\label{tab:si-sensitivity}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}L{1.8cm}L{1.7cm}L{2.0cm}rrrrrr@{}}
+        \toprule Parameter                               & Variant & Scenario & \multicolumn{3}{c}{Mean loss} & \multicolumn{3}{c}{\ES} \\
+        \cmidrule(lr){4-6}\cmidrule(l){7-9}
+                                                         &         &          & Base & Variant & Change & Base & Variant & Change \\
+        \midrule \tablerows{tableS_sensitivity} \botrule
+    \end{tabular}
+\end{table}
+
+Replacement values set the capital damage, which is the same with and without
+links. Scaling them changes the total loss but not the supply-chain loss (Table
+\ref{tab:si-replacement}).
+
+\begin{table}[h]
+    \caption{
+        Replacement values as a multiple of the benchmark values (SSP5-8.5,
+        5-year protection, 10,000 runs).
+    }
+    \label{tab:si-replacement}
+    \footnotesize
+    \begin{tabular}{@{}rrrrrr@{}}
+                                               \toprule Factor & Mean loss & Capital damage share & SC loss & SC share & SC share, worst 5\% \\
+        \midrule \tablerows{tableS_replacement_value} \botrule
+    \end{tabular}
+\end{table}
+
+\section{Assets protected by each strategy}
+
+Table \ref{tab:si-adaptation} gives the loss by strategy and number of assets
+protected (Fig. 4 of the main text).
+
+\begin{table}[h]
+    \caption{
+        Portfolio loss by adaptation strategy and number of assets protected
+        (SSP5-8.5, 5-year protection; \% of value, losses negative; 10,000 runs
+        per row).
+    }
+    \label{tab:si-adaptation}
+    \scriptsize\setlength{\tabcolsep}{1.6pt}
+    \begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{1.75cm}cccccccc}
+        \toprule \textbf{Strategy}\footnotemark[1]      & \textbf{Assets}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
+        \midrule \tablerows{table3_adaptation} \botrule
+    \end{tabular*}
+    \footnotetext[1]{Random: flood-exposed assets drawn at random in every run.
+        Highest exposure: assets ranked by their 1,000-year flood depth (river
+        or coastal). Highest degree: assets ranked by their number of
+        supply-chain links.}
+    \footnotetext[2]{A protected asset has full flood and cyclone protection.
+        Only assets with a positive 1,000-year flood depth are eligible; from
+        200 assets on, all eligible assets are protected under every strategy.
+        The network has 445 assets. Q5 and Q1: 5th and 1st percentiles of the
+        runs; ES1: mean of the worst 1\% of runs; CI: 90\% bootstrap interval.}
+\end{table}
+
+Protection costs are outside the scope of the study. Table \ref{tab:si-adapted}
+shows which assets each strategy protects (100 assets, SSP5-8.5) and the loss
+avoided per USD of replacement value protected, a proxy for cost-effectiveness
+if protection costs scale with asset value. Protection by degree avoids 6.0
+percentage points of loss, against 5.4 (exposure) and 4.8 (random). Per USD of
+replacement value protected, exposure-based protection avoids the most loss
+(29\%, against 16--17\% for the other strategies).
+
+\begin{sidewaystable}
+    \caption{
+        Assets protected by each strategy (100 assets, SSP5-8.5, 5-year
+        protection; averages over runs for the random strategy). Flood depth:
+        1,000-year flood, SSP5-8.5. Loss avoided in percentage points of value;
+        per USD: loss avoided (USD) per USD of replacement value protected, in
+        \%.
+    }\label{tab:si-adapted}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}\begin{tabular}{@{}L{3.2cm}rrrrrrrrrrr@{}}
+        \toprule Strategy                                    & Plants & Mines & Terminals & \makecell{Mean plant\\size (MW)} & \makecell{Replacement\\value (bn USD)} & \makecell{Flood\\depth (m)} & Degree & \makecell{Coal India\\assets} & \makecell{NTPC\\assets} & \makecell{Loss\\avoided} & \makecell{Per USD\\(\%)} \\
+        \midrule \tablerows{tableS_adapted_profile} \botrule
+    \end{tabular}
+\end{sidewaystable}
+
+\end{document}

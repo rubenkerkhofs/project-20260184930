@@ -10,6 +10,7 @@ Usage::
     python -m analysis.tables
 """
 
+import re
 import sys
 
 import numpy as np
@@ -75,7 +76,7 @@ BEHAVIOUR = [
      "ssp585_low_protection_mine_recovery_linear_isolated", "RecoveryLinear"),
     ("Recovery of flooded mines", "No output until restored", "ssp585_low_protection_mine_recovery_step",
      "ssp585_low_protection_mine_recovery_step_isolated", "RecoveryStep"),
-    ("Downtime", "Submitted downtime curve (365 days from 1.05 m)", "ssp585_low_protection_downtime_submitted",
+    ("Downtime", "Linear downtime curve (365 days from 1.05 m)", "ssp585_low_protection_downtime_submitted",
      "ssp585_low_protection_downtime_submitted_isolated", "DowntimeSubmitted"),
     ("Downtime", "Plants stop at any depth (no 1.22 m threshold)", "ssp585_low_protection_no_threshold",
      "ssp585_low_protection_no_threshold_isolated", "NoThreshold"),
@@ -98,7 +99,7 @@ BEHAVIOUR = [
      ISO, "Rigid"),
     ("Bundles", "Flexible: all coal, new suppliers after 3 days, all sold", "ssp585_low_protection_behaviour_flexible",
      ISO, "Flexible"),
-    ("Bundles", "As submitted: fixed rules, equal weights, no seasons", "ssp585_low_protection_behaviour_submitted",
+    ("Bundles", "Fixed rules, equal weights, no seasons", "ssp585_low_protection_behaviour_submitted",
      "ssp585_low_protection_behaviour_submitted_isolated", "Submitted"),
     ("Seasons", "No seasons", "ssp585_low_protection_seasonality_none",
      "ssp585_low_protection_seasonality_none_isolated", "SeasonNone"),
@@ -106,7 +107,7 @@ BEHAVIOUR = [
      "ssp585_low_protection_seasonality_demand", "ssp585_low_protection_seasonality_demand_isolated", "SeasonDemand"),
     ("Input weights", "Open market: other buyers outside the network", "ssp585_low_protection_input_weights_open",
      ISO, "WeightsOpen"),
-    ("Input weights", "Equal weights, as submitted (no seasons)", "ssp585_low_protection_input_weights_uniform",
+    ("Input weights", "Equal weights (no seasons)", "ssp585_low_protection_input_weights_uniform",
      "ssp585_low_protection_seasonality_none_isolated", "WeightsUniform"),
     ("Mines' stocks", "Tight monsoon: dispatch capped at production", "ssp585_low_protection_dispatch_100",
      "ssp585_low_protection_dispatch_100_isolated", "DispatchTight"),
@@ -418,6 +419,24 @@ def tex_behaviour(t: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def group_slug(group: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")
+
+
+def tex_behaviour_group(t: pd.DataFrame) -> str:
+    """Rows of one group of `tableS_behaviour` (variant column first, no group column)."""
+    return "\n".join(f"{esc(r.variant)} & {f(r.mean)} & {f(r.effect)} & {f(100 * r.share, 0)}\\% & "
+                     f"{ci(100 * r.share_lo, 100 * r.share_hi, 0)} & {f(100 * r.share_tail, 0)}\\% & "
+                     f"{f(100 * r.label_share, 0)}\\% \\\\" for r in t.itertuples()) + "\n"
+
+
+def write_behaviour_groups(t: pd.DataFrame) -> None:
+    """One file per group (tableS_behaviour_<group>.tex), for the robustness supplement."""
+    for group in dict.fromkeys(t.group):
+        (paths.TABLES / f"tableS_behaviour_{group_slug(group)}.tex").write_text(
+            tex_behaviour_group(t[t.group == group]))
+
+
 def tex_replacement_value(t: pd.DataFrame) -> str:
     return "\n".join(f"{r.factor:g} & {f(r.mean)} & {f(100 * r.capital_share, 0)}\\% & {f(r.effect)} & "
                      f"{f(100 * r.share, 0)}\\% & {f(100 * r.share_tail, 0)}\\% \\\\" for r in t.itertuples()) + "\n"
@@ -708,6 +727,8 @@ def build(only=None) -> dict:
             continue
         table.to_csv(paths.TABLES / f"{name}.csv", index=False)
         (paths.TABLES / f"{name}.tex").write_text(tex(table))
+        if name == "tableS_behaviour":
+            write_behaviour_groups(table)
         if name in SLIDE_TEX:
             (paths.TABLES / f"{name}_slide.tex").write_text(SLIDE_TEX[name](table))
         seeds = table.n_seeds.unique()

@@ -16,12 +16,16 @@
 
 % Table rows generated from the simulation results (make tables). Primitive \input (expandable),
 % so that rules may follow the rows inside a tabular.
-\makeatletter\newcommand{\tablerows}[1]{\@@input ../results/tables/#1.tex }\makeatother
+\makeatletter\newcommand{\tablerows}[1]{\@@input ../results/tables/#1.tex
+}\makeatother
 
 % ---------------------------------------------------------------- revision TODO labels
 % \revtodo[referee point or tag]{what has to change}. Set \showtodosfalse to hide all.
 \newif\ifshowtodos\showtodostrue
-\newcommand{\revtodo}[2][]{\ifshowtodos\par\smallskip\noindent\fcolorbox{red!70!black}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{TODO}\if\relax\detokenize{#1}\relax\else\ \textbf{[#1]}\fi: #2}}\par\smallskip\fi}
+\newcommand{\revtodo}[2][]{\ifshowtodos\par\smallskip\noindent\fcolorbox{red!70!black}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{
+                TODO
+            }\if\relax\detokenize{#1}\relax\else\ \textbf{[#1]}\fi:
+            #2}}\par\smallskip\fi}
 % ----------------------------------------------------------------
 
 \raggedbottom
@@ -36,7 +40,9 @@
 
 \begin{document}
 
-\title[The criticality of supply chains in modelling impact and adaptation mechanisms for extreme weather events]{The criticality of supply chains in modelling impact and adaptation mechanisms for extreme weather events}
+\title[The criticality of supply chains in modelling impact and adaptation mechanisms for extreme weather events]{The
+    criticality of supply chains in modelling impact and adaptation mechanisms
+    for extreme weather events}
 
 \author[1,2]{\fnm{Ruben} \sur{Kerkhofs}}\email{ruben.kerkhofs@kuleuven.be}
 
@@ -52,220 +58,723 @@
 
 \author[2]{\fnm{Gireesh} \sur{Shrimali}}
 
-
 \affil[1]{\orgdiv{Statistics and Risk}, \orgname{KU Leuven}}
 
-\affil[2]{\orgdiv{Smith School of Enterprise and the Environment}, \orgname{Oxford University}}
+\affil[2]{\orgdiv{Smith School of Enterprise and the Environment},
+    \orgname{Oxford University}}
 
 \affil[3]{\orgname{NTPC Power Management Institute}}
 
-
-\affil[4]{\orgdiv{Grantham Research Institute on Climate Change and the Environment}, \orgname{London School of Economics}}
-
+\affil[4]{\orgdiv{Grantham Research Institute on Climate Change and the
+        Environment},
+    \orgname{London School of Economics}}
 
 \abstract{
-Extreme weather events disrupt infrastructure and trigger cascading impacts across supply chains, yet most risk assessments quantify only direct damages. Here we develop a stochastic, agent-based model of India’s coal and power supply chain that links simulated floods and tropical cyclones to daily operations and asset cash flows. Supply chain disruptions, measured against simulations without links, account for \decScShareSspFiveMedium\% of losses under SSP5-8.5 and \decScSharePresentMedium\% in the present climate at current flood protection, and for slightly more of the worst losses. Raising protection to the 100-year standard lowers mean losses from \loss{\meanPresentMedium}\% to \loss{\meanPresentHigh}\% of value in the present climate, but only from \loss{\meanSspFiveMedium}\% to \loss{\meanSspFiveHigh}\% under SSP5-8.5. Protecting exposed assets that are central to the network reduces extreme losses more than random or exposure-based protection, whereas coal stocks beyond observed levels add little. Climate resilience in India's coal and power sector therefore requires network-aware adaptation.
+    Extreme weather events disrupt infrastructure and trigger cascading impacts
+    across supply chains, yet most risk assessments quantify only direct
+    damages. Here we develop a stochastic, agent-based model of India's coal and
+    power supply chain that links simulated floods and tropical cyclones to
+    daily operations and asset cash flows. Supply chain disruptions, measured
+    against simulations without links, account for \decScShareSspFiveMedium\% of
+    losses under SSP5-8.5 and \decScSharePresentMedium\% in the present climate
+    at current flood protection, and for slightly more of the worst losses.
+    Raising protection to the 100-year standard lowers mean losses from
+    \loss{\meanPresentMedium}\% to \loss{\meanPresentHigh}\% of value in the
+    present climate, but only from \loss{\meanSspFiveMedium}\% to
+    \loss{\meanSspFiveHigh}\% under SSP5-8.5. Protecting exposed assets that are
+    central to the network reduces extreme losses more than random or
+    exposure-based protection, whereas coal stocks beyond observed levels add
+    little. Climate resilience in India's coal and power sector therefore
+    requires network-aware adaptation.
 }
 
-
 \maketitle
-\revtodo[GLOBAL]{Open: (1) R2.9: final proofread. (2) Response letter: \texttt{reviews/response\_round1.md}. Nature Climate Change limits: main text 3,000 words, abstract 150, 6 display items, about 50 references.}
-\revtodo[C1--C5]{Check that the title still fits the final conclusions: with medium protection the supply-chain share is \decScShareSspFiveMedium\% of the mean loss under SSP5-8.5 and \decScSharePresentMedium\% in the present climate.}
-\revtodo[Authors]{Check affiliations and add ORCIDs (REVISION\_NOTES s7).}
-A growing body of research has investigated how extreme weather events cause cascading impacts through interconnected supply chains. Empirical studies increasingly show that local physical shocks can spill over to other regions and sectors via trade and production linkages \cite{araujo_supply_2025}. For example, climate disasters that disrupt critical infrastructure, such as ports, have been shown to reduce exports and output in the economies of trading partners \cite{feng_we_2025}. Input--output, general equilibrium and agent-based models have shown how disruptions in a few sectors can spread across interconnected economies \cite{pichler_simultaneous_2022, inoue_economic_2021, carvalho_supply_2021}. Infrastructure systems, including energy systems, are exposed to extreme weather and play an important role in these networks: their failures carry climate impacts to dependent industries and communities \cite{kumar_novel_2021}, and targeted adaptation investments in critical infrastructure can generate positive cross-border spillovers \cite{feng_we_2025}.
+A growing body of research has investigated how extreme weather events cause
+cascading impacts through interconnected supply chains. Empirical studies
+increasingly show that local physical shocks can spill over to other regions and
+sectors via trade and production linkages \cite{araujo_supply_2025}. For
+example, climate disasters that disrupt critical infrastructure, such as ports,
+have been shown to reduce exports and output in the economies of trading
+partners \cite{feng_we_2025}. Input-output, general equilibrium and agent-based
+models have been used to show how disruptions in a few sectors can spread across
+interconnected economies \cite{pichler_simultaneous_2022, inoue_economic_2021,
+carvalho_supply_2021}. Infrastructure systems, including energy systems, are
+particularly exposed to extreme weather and play an important role in these
+networks. A failure in any of these systems can have far-reaching consequences,
+as they are often connected to many parts of the broader economy. Their failures
+therefore carry climate impacts to dependent industries and communities
+\cite{kumar_novel_2021}, and targeted adaptation investments in critical
+infrastructure can generate positive cross-border spillovers
+\cite{feng_we_2025}.
 
-Whether such disruptions propagate depends on how easily firms can replace an affected supplier. Firm-level evidence shows that disasters at suppliers reduce the sales of their customers, especially when the inputs are specific \cite{barrot_input_2016}; after the 2011 T{\=o}hoku earthquake, the output of Japanese affiliates in the United States fell almost one-for-one with their imported inputs \cite{boehm_input_2019}; and after Hurricane Sandy, damaged firms affected their partners in the United States but not their partners abroad, which could substitute more easily \cite{kashiwagi_propagation_2021}. In simulated supply networks, rerouting orders to other suppliers helps less than inventories when few alternative suppliers exist \cite{ledwoch_moderating_2018}.
+Whether such disruptions propagate depends on how easily firms can replace an
+affected supplier. Firm-level evidence shows that disasters at suppliers reduce
+the sales of their customers, especially when the inputs are specific
+\cite{barrot_input_2016}; after the 2011 T{\=o}hoku earthquake, the output of
+Japanese affiliates in the United States fell almost one-for-one with their
+imported inputs \cite{boehm_input_2019}; and after Hurricane Sandy, damaged
+firms affected their partners in the United States but not their partners
+abroad, which could substitute more easily \cite{kashiwagi_propagation_2021}. In
+simulated supply networks, rerouting orders to other suppliers helps less than
+inventories when few alternative suppliers exist \cite{ledwoch_moderating_2018}.
 
-Despite these advances, many existing studies are only capable of providing insights at the national or sector-level and fail to capture the asset-level heterogeneity needed to study specific supply chains \cite{hallegatte_disasters_2019}. A notable exception is the model of Inoue and Todo (2019), which simulated the direct and indirect effects of the 2011 Great East Japan earthquake across firms \cite{inoue_firm-level_2019}. However, the model relies on post-event estimates of direct damages which makes it less useful for the purpose of scenario analysis and adaptation planning as it does not allow probabilistic simulation of future hazard realizations or adaptation responses.
+Despite these advances, many existing studies are only capable of providing
+insights at the national or sector-level and fail to capture the asset-level
+heterogeneity needed to study specific supply chains
+\cite{hallegatte_disasters_2019}. A notable exception is the model of Inoue and
+Todo (2019), which simulated the direct and indirect effects of the 2011 Great
+East Japan earthquake across firms \cite{inoue_firm-level_2019}. However, the
+model relies on post-event estimates of direct damages which makes it less
+useful for the purpose of scenario analysis and adaptation planning as it does
+not allow probabilistic simulation of future hazard realizations or adaptation
+responses.
 
-India faces significant challenges due to frequent extreme events \cite{kumar_novel_2021} linked to its exposure to floods and tropical cyclones. Furthermore, the Indian power industry is largely coal-based and therefore faces the dual challenge of increasing its resilience to extreme weather events, and transitioning to renewable technologies \cite{jindal_differentiated_2025}. Its coal and power supply chain has seen such disruptions. In October 2021, after heavy rains in the coalfields constrained dispatches, coal stocks at power plants fell to 7.2 Mt, about four days of requirement \cite{ministry_of_coal_coal_2021}. In August 2017, floods cut the railway through the Katihar division, which carries the rail traffic to the Northeast; goods trains resumed on 29 August and passenger trains on 3 September \cite{pti_most_2017}.
+India in particular faces significant challenges due to frequent extreme events
+\cite{kumar_novel_2021} linked to its exposure to floods and tropical cyclones.
+Furthermore, the Indian power industry is largely coal-based and therefore faces
+the dual challenge of increasing its resilience to extreme weather events, and
+transitioning to renewable technologies \cite{jindal_differentiated_2025}. Its
+coal and power supply chain has already experienced disruptions caused by
+extreme weather events. In September 2019, floods in the coalfields cut Coal
+India's output by 24\% year on year to its lowest level on record
+\cite{bloomberg_coal_2019}. In September 2021, flooded mines and waterlogged
+roads slowed dispatches, and about 121 GW of generation capacity was left with a
+week or less of coal stock \cite{bloomberg_stockpiles_2021}.
 
-Here we ask how much of the financial risk that floods and tropical cyclones pose to India's coal and power sector arises from the propagation of disruptions through its supply chain, how this share changes in the tail of the loss distribution and with better flood protection, and whether supply-chain information helps to target adaptation. We develop a high-resolution agent-based model of India’s coal and power-generating supply chain, linked to a stochastic simulation framework for extreme weather events and financial impacts (Fig.~\ref{fig:supply-chain}). The model includes 445 coal power plants, coal mines, and coal terminals, representing \covPlantShare\% of India's operating coal power capacity, \covMineShare\% of its operating coal mine capacity and \covTerminalShare\% of its operating coal terminal capacity. River floods, coastal floods and tropical cyclones damage assets and interrupt their production and rail deliveries, in the present climate and under SSP1-2.6 and SSP5-8.5; the resulting shortages propagate through daily orders, coal stocks and deliveries, and the losses are valued with discounted cash flows based on Indian tariff and cost benchmarks. We measure the supply-chain loss as the difference between Monte Carlo runs with and without supply-chain links on the same hazard events, and we test whether our conclusions hold across \concVariants{} variants of the model's assumptions and on alternative supply-chain networks. The analysis covers one sector rather than the economy as a whole, and supply chains within one industry are usually better coordinated than supply chains across industries. Our quantitative results are therefore specific to India's coal and power network, while the framework can be applied to other critical infrastructure systems.
+In this paper, we ask how much of the financial risk that floods and tropical
+cyclones pose to India's coal and power sector arises from the propagation of
+disruptions through its supply chain, how this share changes in the tail of the
+loss distribution and with better flood protection, and whether supply-chain
+information helps to target adaptation. We develop a high-resolution agent-based
+model of India's coal and power-generating supply chain, linked to a stochastic
+simulation framework for extreme weather events and financial impacts
+(Fig.~\ref{fig:supply-chain}). The model includes 445 coal power plants, coal
+mines, and coal terminals, representing \covPlantShare\% of India's operating
+coal power capacity, \covMineShare\% of its operating coal mine capacity and
+\covTerminalShare\% of its operating coal terminal capacity.
 
+River floods, coastal floods and tropical cyclones damage assets and interrupt
+their production and rail deliveries, in the present climate and under SSP1-2.6
+and SSP5-8.5. The resulting shortages propagate through daily order mechanisms,
+coal stocks and deliveries, and the losses are valued with discounted cash flows
+based on Indian tariff and cost benchmarks. We measure the supply-chain loss as
+the difference between Monte Carlo runs with and without supply-chain links on
+the same hazard events, and we test whether our conclusions hold across
+\concVariants{} variants of the model's assumptions and on alternative
+supply-chain networks. The analysis covers one sector rather than the economy as
+a whole, and supply chains within one industry are usually better coordinated
+than supply chains across industries. Our quantitative results are therefore
+specific to India's coal and power network, while the framework can be applied
+to other network systems.
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=\linewidth]{modelling_chain.pdf}
-    \caption{Overview of the modelling chain. (a) The 445 assets of the coal supply chain and their 903 supplier--client links; red rings mark assets with a positive 100-year river flood depth in the present climate; black: observed track of cyclone Hudhud (2014); dashed box: extent of panel c. (b) Simulation chain from daily hazard events to the loss distribution; histogram: portfolio loss in 10,000 Monte Carlo runs (SSP5-8.5, 25-year protection) with its mean and the mean of the worst 1\% of runs. (c) Hudhud replayed through the model (present climate, no other hazards; mean of 200 runs, each paired with a run without the storm): model wind at the assets of the supply chain (grey: below 17.5 m/s) and modelled against reported impacts at NTPC Simhadri and Visakhapatnam port. Simhadri is one 500 MW unit in the network; the station has 2,000 MW.}
+    \caption{
+        Overview of the modelling chain. (a) The 445 assets of the coal supply
+        chain and their 903 supplier--client links; black: observed track of
+        cyclone Hudhud (2014); dashed box: extent of panel b. (b) Hudhud replayed
+        through the model (present climate, no other hazards): modelled wind at
+        the assets of the supply chain, shown by the colour and size of the
+        symbols (grey: below 17.5 m/s). (c) Simulation chain from daily hazard
+        events to the loss distribution; histogram: portfolio loss in 10,000
+        Monte Carlo runs (SSP5-8.5, 25-year protection) with its mean and the
+        mean of the worst 1\% of runs.
+    }
     \label{fig:supply-chain}
 \end{figure}
 
-\section{Supply chains contribute to financial tail risks caused by extreme weather events}
+\section{
+    Supply chains contribute materially to financial tail risks caused by extreme
+    weather events
+}
 
 \begin{sidewaystable}[p]
-    \caption{Portfolio loss by flood protection level and climate scenario (\% of value, losses negative; 10,000 runs per row).}
+    \caption{
+        Portfolio loss by flood protection level and climate scenario (\% of
+        value, losses negative; 10,000 runs per row).
+    }
     \label{tab2}
     \begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccccc}
-    \toprule
-    \textbf{Protection}\footnotemark[1] & \textbf{Scenario}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
-    \midrule
-    \tablerows{table1_protection_scenario}
-    \botrule
+        \toprule \textbf{Protection}\footnotemark[1]             & \textbf{Scenario}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
+        \midrule \tablerows{table1_protection_scenario} \botrule
     \end{tabular*}
-    \footnotetext[1]{Low, medium and high protection levels correspond to flood protections able to withstand 5-year, 25-year, and 100-year flood events. The medium protection scenario corresponds to the current average protection levels in India, whereas the 100-year flood protection scenario corresponds to its policy ambitions \cite{scussolini_flopros_2016}. The 5-year level is a lower bound.}
-    \footnotetext[2]{Present: current flood maps and cyclone frequencies. SSP1-2.6 and SSP5-8.5: GIRI flood maps for 2051--2100 and cyclone frequencies per Saffir-Simpson category scaled to 2075 following Knutson et al.\ (2020) \cite{knutson_tropical_2020}. Coastal flood depths: Aqueduct RCP4.5 (SSP1-2.6; Aqueduct has no RCP2.6) and RCP8.5 (SSP5-8.5) for 2080. All scenarios are stationary. Q5 and Q1: 5th and 1st percentiles of the runs; ES1: mean of the worst 1\% of runs; CI: 90\% bootstrap interval.}
+    \footnotetext[1]{Low, medium and high protection levels correspond to flood
+        protections able to withstand 5-year, 25-year, and 100-year flood
+        events. The medium protection scenario corresponds to the current
+        average protection levels in India, whereas the 100-year flood
+        protection scenario corresponds to its policy ambitions
+        \cite{scussolini_flopros_2016}. The 5-year level is a lower bound.}
+    \footnotetext[2]{Present: current flood maps and cyclone frequencies.
+        SSP1-2.6 and SSP5-8.5: GIRI flood maps for 2051--2100 and cyclone
+        frequencies per Saffir-Simpson category scaled to 2075 following Knutson
+        et al.\ (2020) \cite{knutson_tropical_2020}. Coastal flood depths:
+        Aqueduct RCP4.5 (SSP1-2.6; Aqueduct has no RCP2.6) and RCP8.5 (SSP5-8.5)
+        for 2080. All scenarios are stationary. Q5 and Q1: 5th and 1st
+        percentiles of the runs; ES1: mean of the worst 1\% of runs; CI: 90\%
+        bootstrap interval.}
 \end{sidewaystable}
 
 \begin{sidewaystable}[p]
-    \caption{Decomposition of the loss over all runs and over the worst 5\% of runs (\% of value, losses positive; 10,000 runs per row).}
+    \caption{
+        Decomposition of the loss over all runs and over the worst 5\% of runs
+        (\% of value, losses positive; 10,000 runs per row).
+    }
     \label{tab1}
     \scriptsize\setlength{\tabcolsep}{1.1pt}
     \begin{tabular*}{\textwidth}{@{\extracolsep\fill}llcccccccccccc}
-    \toprule
-    \textbf{Protection}\footnotemark[1] & \textbf{Scenario}\footnotemark[2] & \multicolumn{6}{c}{\textbf{All runs}} & \multicolumn{6}{c}{\textbf{Worst 5\% of runs}} \\
-    \cmidrule(lr){3-8}\cmidrule(l){9-14}
-     & & Capital & Downtime & SC: links & SC: rail & Total & SC share & Capital & Downtime & SC: links & SC: rail & Total & SC share \\
-    \midrule
-    \tablerows{table2b_decomposition}
-    \botrule
+        \toprule \textbf{Protection}\footnotemark[1]        & \textbf{Scenario}\footnotemark[2] &            \multicolumn{6}{c}{\textbf{All runs}}             &        \multicolumn{6}{c}{\textbf{Worst 5\% of runs}}        \\
+        \cmidrule(lr){3-8}\cmidrule(l){9-14}
+                                                            &                                   & Capital & Downtime & SC: links & SC: rail & Total & SC share & Capital & Downtime & SC: links & SC: rail & Total & SC share \\
+        \midrule \tablerows{table2b_decomposition} \botrule
     \end{tabular*}
-    \footnotetext[1]{Low, medium and high protection levels correspond to flood protections able to withstand 5-year, 25-year, and 100-year flood events. The medium protection scenario corresponds to the current average protection levels in India, whereas the 100-year flood protection scenario corresponds to its policy ambitions \cite{scussolini_flopros_2016}. The 5-year level is a lower bound.}
-    \footnotetext[2]{Present: current flood maps and cyclone frequencies. SSP1-2.6 and SSP5-8.5: GIRI flood maps for 2051--2100 and cyclone frequencies per Saffir-Simpson category scaled to 2075 following Knutson et al.\ (2020) \cite{knutson_tropical_2020}. All scenarios are stationary. Capital: capital damage. Downtime: lost output of the assets hit, from a run without supply-chain links on the same seeds. SC: supply-chain loss, the loss with links minus the loss without links on the same seeds, split into commercial links and rail closures (runs without rail closures). SC share: supply-chain loss over the total.}
+    \footnotetext[1]{Low, medium and high protection levels correspond to flood
+        protections able to withstand 5-year, 25-year, and 100-year flood
+        events. The medium protection scenario corresponds to the current
+        average protection levels in India, whereas the 100-year flood
+        protection scenario corresponds to its policy ambitions
+        \cite{scussolini_flopros_2016}. The 5-year level is a lower bound.}
+    \footnotetext[2]{Present: current flood maps and cyclone frequencies.
+        SSP1-2.6 and SSP5-8.5: GIRI flood maps for 2051--2100 and cyclone
+        frequencies per Saffir-Simpson category scaled to 2075 following Knutson
+        et al.\ (2020) \cite{knutson_tropical_2020}. All scenarios are
+        stationary. Capital: capital damage. Downtime: lost output of the assets
+        hit, from a run without supply-chain links on the same seeds. SC:
+        supply-chain loss, the loss with links minus the loss without links on
+        the same seeds, split into commercial links and rail closures (runs
+        without rail closures). SC share: supply-chain loss over the total.}
 \end{sidewaystable}
 
-Extreme weather events can cause substantial losses across India's power sector, even under current climate conditions. Table \ref{tab2} summarises the aggregated net-present-value (NPV) losses of the 445 assets of the network (USD 101 bn; Supplementary Section S1) across climate pathways and protection scenarios. The protection levels follow Scussolini et al. (2016) \cite{scussolini_flopros_2016}, who derived India-specific flood-protection standards from empirical data and policy ambitions. The medium protection level reflects current empirically derived protections, the high level represents India's policy ambition, and the low level provides a lower-bound protection estimate.
+Extreme weather events can cause substantial losses across India's power sector,
+even under current climate conditions. Table \ref{tab2} summarises the
+aggregated net-present-value (NPV) losses of the 445 assets of the network
+(Supplementary Section S1) across climate pathways and protection scenarios. The
+protection levels follow Scussolini et al. (2016)
+\cite{scussolini_flopros_2016}, who derived India-specific flood-protection
+standards from empirical data and policy ambitions. The medium protection level
+reflects current empirically derived protections, the high level represents
+India's policy ambition, and the low level provides a lower-bound protection
+estimate \cite{jindal_differentiated_2025}.
 
-We report medium protection, the current average in India, as the reference case. Mean portfolio losses then reach \loss{\meanPresentMedium}\% under the current climate and \loss{\meanSspOneMedium}\% and \loss{\meanSspFiveMedium}\% under SSP1-2.6 and SSP5-8.5 (Table \ref{tab2}). This increase relative to the present climate indicates that stronger and more frequent extreme events substantially impact firm value; SSP1-2.6 lies close to SSP5-8.5 at every protection level, so most of the increase already appears in the lower-emission scenario. The lower quantiles reveal that the most damaging events are even more severe: the mean of the 1\% worst outcomes equals \loss{\esOnePresentMedium}\% for the current climate and \loss{\esOneSspFiveMedium}\% under SSP5-8.5. The widening gap between the mean and the lower tails indicates a fat-tailed loss distribution. All scenarios include \decNormalPresentMedium\% of value lost in years without floods or cyclones, when plants run short of coal in the monsoon.
+We report medium protection, the current average in India, as the reference
+case. Mean portfolio losses then reach \loss{\meanPresentMedium}\% under the
+current climate and \loss{\meanSspOneMedium}\% and \loss{\meanSspFiveMedium}\%
+under SSP1-2.6 and SSP5-8.5 (Table \ref{tab2}). This increase relative to the
+present climate indicates that stronger and more frequent extreme events
+substantially impact firm value. SSP1-2.6 lies close to SSP5-8.5 at every
+protection level, so most of the increase already appears in the lower-emission
+scenario. The estimated tail risk for the 1\% worst outcomes equals
+\loss{\esOnePresentMedium}\% for the current climate and
+\loss{\esOneSspFiveMedium}\% under SSP5-8.5. The increasing gap between the mean
+and the lower tails indicates an increasingly fat-tailed loss distribution.
 
-Protection levels change both expected and extreme losses. With only 5-year protection, mean losses in the current climate rise to \loss{\meanPresentLow}\%; raising protection to the 100-year policy ambition lowers them to \loss{\meanPresentHigh}\%, indicating that improved flood defences substantially mitigate physical exposure. The 1\% worst outcomes (\loss{\esOnePresentLow}\% and \loss{\esOnePresentHigh}\%) follow the same pattern, so absolute tail risk is largely managed once high protection measures are implemented. Under SSP5-8.5, high protection lowers the mean loss only from \loss{\meanSspFiveMedium}\% to \loss{\meanSspFiveHigh}\%, because protection is set at present-climate flood depths. In the current climate, the composition of the residual losses shifts: as direct impacts get smaller, a growing share of the remaining losses originates from supply chain propagation rather than direct damage (Fig.~\ref{fig:tail_component}). Upstream disruptions can impact production and revenues at undamaged assets, showing that inter-firm dependencies become an increasingly important mechanism for transmitting extreme weather impacts.
+Protection levels change both expected and extreme losses. With only 5-year
+protection, mean losses in the current climate rise to \loss{\meanPresentLow}\%;
+raising protection to the 100-year policy ambition lowers them to
+\loss{\meanPresentHigh}\%, indicating that improved flood defences substantially
+mitigate physical exposure. Similarly, the 1\% worst outcomes fall from
+\loss{\esOnePresentLow}\% to \loss{\esOnePresentHigh}\%. Under SSP5-8.5, high
+protection lowers the mean loss only from \loss{\meanSspFiveMedium}\% to
+\loss{\meanSspFiveHigh}\%. In the current climate, direct impacts get smaller, a
+growing share of the remaining losses originates from supply chain propagation
+rather than direct damage (Fig.~\ref{fig:tail_component}).
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=\linewidth]{tail_composition.pdf}
-    \caption{Direct and supply-chain loss along the loss distribution. Runs are grouped by percentile of the portfolio loss (worst runs on the right). Direct: loss without supply-chain links; supply chain: loss with minus loss without links on the same seeds. Labels: supply-chain share of the loss. (a) Present climate, 25-year protection; (b) SSP5-8.5, 25-year protection; (c) SSP5-8.5, 100-year protection. 10,000 runs per panel.}
+    \caption{
+        Direct and supply-chain loss along the loss distribution. Runs are
+        grouped by percentile of the portfolio loss (worst runs on the right).
+        Direct: loss without supply-chain links; supply chain: loss with minus
+        loss without links on the same seeds. Labels: supply-chain share of the
+        loss. (a) Present climate, 25-year protection; (b) SSP5-8.5, 25-year
+        protection; (c) SSP5-8.5, 100-year protection. 10,000 runs per panel.
+    }
     \label{fig:tail_component}
 \end{figure}
 
-While Table \ref{tab2} describes overall losses, Table \ref{tab1} disaggregates them into capital damage, the downtime of the assets hit and the supply chain component, measured as the difference between runs with and without supply-chain links on the same hazard events. Under SSP5-8.5 with medium protection, the supply chain component is \decScShareSspFiveMedium\% of the total; in the current climate it is \decScSharePresentMedium\%, of which \decRailSharePresentMedium\% runs through rail transport. This table shows a key difference between protection scenarios. As protection levels increase, there is a shift in the composition of tail risks. Under low protection, tail risks are primarily driven by direct impacts, whereas at medium and high protection in the current climate, the dominant driver becomes the supply chain impact; under the future scenarios, direct impacts remain the larger part at every protection level.
+While Table \ref{tab2} describes overall losses, Table \ref{tab1} disaggregates
+them into capital damage, the downtime of the assets hit, and the supply chain
+component, measured as the difference between runs with and without supply-chain
+links on the same hazard events. Under SSP5-8.5 with medium protection, the
+supply chain component is \decScShareSspFiveMedium\% of the total, whereas in
+the current climate it is \decScSharePresentMedium\%. As protection levels
+increase, the composition of tail risks changes. Under low protection, tail risks
+are primarily driven by direct impacts, whereas at medium and high protection in
+the current climate, the dominant driver becomes the supply chain impact. Under
+the future scenarios, direct impacts remain the larger part at every protection
+level.
 
-Figure~\ref{fig:tail_component} and Table~\ref{tab1} further quantify this relationship. The share of total losses attributable to the supply chain component is slightly larger in the tail of the distribution: \decTailScSharePresentMedium\% in the worst 5\% of runs in the current climate, against \decScSharePresentMedium\% on average (\decTailScShareSspFiveMedium\% and \decScShareSspFiveMedium\% under SSP5-8.5), confirming that supply chain effects are an important driver of financial tail risks in the Indian power sector. The supply chain component is more concentrated in bad runs than the direct component: under SSP5-8.5, its mean over the worst 5\% of runs is \tailRatioScMedium{} times its mean, against \tailRatioDirectMedium{} for direct losses. The suppliers with the most clients, the \suppliersHub{} mines of the Singrauli coalfield, are not exposed to floods, so the tail is driven by many concurrent disruptions rather than by a few hubs. These compound shocks show that, as physical protections improve in the current climate, systemic exposure shifts from local asset damage to network-driven amplification, which should be a core focus of future risk assessments. The supply chain share exceeds 10\% in all \concVariants{} robustness variants, is larger in the tail in \concTailHolds{} and rises with protection in \concProtectionHolds{} of them (robustness checks at 5-year protection; Supplementary Section S5).
+Figure \ref{fig:tail_component} and Table \ref{tab1} further quantify this
+relationship. The share of total losses attributable to the supply chain
+component is slightly larger in the tail of the distribution, i.e.,
+\decTailScSharePresentMedium\% in the worst 5\% of runs in the current climate,
+against \decScSharePresentMedium\% on average (\decTailScShareSspFiveMedium\%
+and \decScShareSspFiveMedium\% under SSP5-8.5), confirming that supply chain
+effects are an important driver of financial tail risks in the Indian power
+sector. The supply chain component is more concentrated in bad runs than the
+direct component. Under SSP5-8.5, its mean over the worst 5\% of runs is
+\tailRatioScMedium{} times its mean, against \tailRatioDirectMedium{} for direct
+losses. Interestingly, this increase in the supply chain share in the tail is
+not driven by a few highly connected hubs. The suppliers with the most clients,
+the \suppliersHub{} mines of the Singrauli coalfield, are not exposed to floods,
+so the tail is driven by many concurrent disruptions rather than by a few hubs.
+These compound shocks show that, as physical protections improve in the current
+climate, systemic exposure shifts from local asset damage to network-driven
+amplification, which should be a core focus of future risk assessments. The
+supply chain share exceeds 10\% in all \concVariants{} robustness variants, is
+larger in the tail in \concTailHolds{} and rises with protection in
+\concProtectionHolds{} of them (robustness checks; Supplementary Information 2)
 
+\section{
+    Supply chain information potentially increases the efficiency of adaptation
+    implementations
+}
 
+Adaptation investments substantially reduce average and extreme losses, but
+their effectiveness depends on how they target different parts of the supply
+chain. We compare three strategies that differ in the information available to
+decision-makers (Fig.~\ref{fig:adaptation}), under SSP5-8.5 with 5-year
+protection, a stress case in which more assets flood than at the current
+average. Under random adaptation, exposed firms decide independently whether to
+invest. In this case, policymakers have little influence over firm behaviour.
+Under exposure-based adaptation, the assets with the highest flood depths adapt
+first. This corresponds to a case in which policymakers have information on the
+exposure of assets and can influence adaptation decisions. Network-informed
+adaptation prioritises exposed assets with the most supply-chain links, which
+requires insight into the inter-firm dependencies of India's coal-to-power
+network. In the main text, we assume that the cost of protecting each asset is
+identical, so the number of assets protected measures the budget, and the
+results illustrate the systemic leverage of protection rather than an optimal
+cost-weighted strategy. In robustness checks, per USD of replacement value
+protected, exposure-based protection avoids the most loss (\perUsdExposure\%,
+against \perUsdOthersMin-\perUsdOthersMax\% for the other strategies;
+Supplementary Section R5).
 
-\section{Supply chain information potentially increases the efficiency of adaptation implementations}
-
-
-Adaptation investments substantially reduce average and extreme losses, but their effectiveness depends on how they are targeted across the supply chain. We compare three strategies that differ in the information available to decision-makers (Fig.~\ref{fig:adaptation}), under SSP5-8.5 with 5-year protection, a stress case in which more assets flood than at the current average. Under random adaptation, exposed firms decide independently whether to invest, a setting in which policymakers have little influence over firm behaviour. Under exposure-based adaptation, the assets with the highest flood depths adapt first, as when policymakers can steer adaptation with exposure data. Network-informed adaptation prioritises exposed assets with the most supply-chain links, which requires insight into the inter-firm dependencies of India's coal-to-power network. We assume that the cost of protecting each asset is identical, so the number of assets protected measures the budget, and the results illustrate the systemic leverage of protection rather than an optimal cost-weighted strategy. Per USD of replacement value protected, exposure-based protection avoids the most loss (\perUsdExposure\%, against \perUsdOthersMin--\perUsdOthersMax\% for the other strategies; Supplementary Section S5.6).
-
-When adaptation is implemented randomly, loss reductions are modest. Upgrading 50 assets under this random strategy lowers mean portfolio losses from \loss{\adaptRandomZero}\% to \loss{\adaptRandomFifty}\%, while the 1\% tail improves from \loss{\adaptEsOneRandomZero}\% to \loss{\adaptEsOneRandomFifty}\%. By contrast, prioritising assets with high network centrality produces greater benefits. The same investment (50 assets) reduces the 1\% tail to \loss{\adaptEsOneExposureFifty}\% under the exposure-based strategy and to \loss{\adaptEsOneDegreeFifty}\% under the network-informed strategy (Supplementary Table S15). From 200 assets on, all flood-exposed assets are protected under every strategy and the strategies converge. With 50 assets protected, supply chain information thus more than doubles the reduction of the 1\% tail relative to random allocation, whereas exposure information alone adds little at this budget.
+When adaptation is implemented randomly, loss reductions are small. Upgrading 50
+assets, out of 450, under this random strategy lowers mean portfolio losses from
+\loss{\adaptRandomZero}\% to \loss{\adaptRandomFifty}\%, while the 1\% tail
+improves from \loss{\adaptEsOneRandomZero}\% to \loss{\adaptEsOneRandomFifty}\%.
+By contrast, prioritising assets with high network centrality reduces the 1\%
+tail to \loss{\adaptEsOneExposureFifty}\% under the exposure-based strategy and
+to \loss{\adaptEsOneDegreeFifty}\% under the network-informed strategy
+(Supplementary Table R28). From 200 assets on, all flood-exposed assets are
+protected under every strategy and the strategies converge. With 50 assets
+protected, supply chain information thus more than doubles the reduction of the
+1\% tail relative to random allocation, whereas exposure information alone adds
+less.
 
 \begin{figure}
     \centering
     \includegraphics[width=\linewidth]{adaptation_paper.pdf}
-    \caption{Portfolio loss by number of flood-exposed assets protected, per strategy (SSP5-8.5, 5-year protection). (a) Mean loss; (b) mean of the worst 1\% of runs. Bands: 90\% bootstrap intervals. Random: flood-exposed assets drawn at random in every run; highest exposure: assets ranked by their 1,000-year flood depth; highest degree: assets ranked by their number of supply-chain links. A protected asset has full flood and cyclone protection; only assets with a positive 1,000-year flood depth are eligible. Supplementary Table S15 lists the values.}
+    \caption{
+        Portfolio loss by number of flood-exposed assets protected, per strategy
+        (SSP5-8.5, 5-year protection). (a) Mean loss; (b) mean of the worst 1\%
+        of runs. Bands: 90\% bootstrap intervals. Random: flood-exposed assets
+        drawn at random in every run; highest exposure: assets ranked by their
+        1,000-year flood depth; highest degree: assets ranked by their number of
+        supply-chain links. A protected asset has full flood and cyclone
+        protection; only assets with a positive 1,000-year flood depth are
+        eligible. Supplementary Table R28 lists the values.
+    }
     \label{fig:adaptation}
 \end{figure}
 
-The higher efficiency arises because targeted adaptation protects exposed assets that many others depend on, which reduces cascading failures. Protecting these coal suppliers, terminals, and power plants prevents the bottlenecks that would otherwise cause supply chain shocks. Network-informed adaptation beats exposure-based adaptation in \concAdaptationHolds{} of \concAdaptationTested{} robustness variants and on \netWinsRewiredCoarse--\netWinsRewired\% of the alternative networks (Supplementary Section S5.5).
-
-
+The higher efficiency happens because targeted adaptation protects exposed
+assets that many others depend on, which reduces cascading failures. Protecting
+these coal suppliers, terminals, and power plants prevents the bottlenecks that
+would otherwise cause supply chain shocks. Network-informed adaptation beats
+exposure-based adaptation in \concAdaptationHolds{} of \concAdaptationTested{}
+robustness variants and on \netWinsRewiredCoarse-\netWinsRewired\% of the
+alternative networks (Supplementary Section R3).
 
 \section{Inventory as a short-term buffer, but not an adaptation mechanism}
 
 \begin{sidewaystable}[p]
-    \caption{Portfolio loss by plant coal stocks and protection level (SSP5-8.5; \% of value, losses negative; 10,000 runs per row).}
+    \caption{
+        Portfolio loss by plant coal stocks and protection level (SSP5-8.5; \%
+        of value, losses negative; 10,000 runs per row).
+    }
     \label{tab4}
     \begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccccc}
-    \toprule
-    \textbf{Coal stocks}\footnotemark[1] & \textbf{Protection}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
-    \midrule
-    \tablerows{table4_inventory}
-    \botrule
+        \toprule \textbf{Coal stocks}\footnotemark[1]  & \textbf{Protection}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
+        \midrule \tablerows{table4_inventory} \botrule
     \end{tabular*}
-    \footnotetext[1]{Plant coal stocks observed in the daily coal stock reports of the Central Electricity Authority, scaled by 0.2, 1 and 2.}
-    \footnotetext[2]{Low, medium and high protection levels correspond to flood protections able to withstand 5-year, 25-year, and 100-year flood events. The medium protection scenario corresponds to the current average protection levels in India, whereas the 100-year flood protection scenario corresponds to its policy ambitions \cite{scussolini_flopros_2016}. The 5-year level is a lower bound. Q5 and Q1: 5th and 1st percentiles of the runs; ES1: mean of the worst 1\% of runs; CI: 90\% bootstrap interval.}
+    \footnotetext[1]{Plant coal stocks observed in the daily coal stock reports
+        of the Central Electricity Authority, scaled by 0.2, 1 and 2.}
+    \footnotetext[2]{Low, medium and high protection levels correspond to flood
+        protections able to withstand 5-year, 25-year, and 100-year flood
+        events. The medium protection scenario corresponds to the current
+        average protection levels in India, whereas the 100-year flood
+        protection scenario corresponds to its policy ambitions
+        \cite{scussolini_flopros_2016}. The 5-year level is a lower bound. Q5
+        and Q1: 5th and 1st percentiles of the runs; ES1: mean of the worst 1\%
+        of runs; CI: 90\% bootstrap interval.}
 \end{sidewaystable}
 
-Increasing inventories reduces short-term operational risk but does not mitigate the financial tail risks associated with long-lasting extreme weather events in the Indian power sector. Table \ref{tab4} scales the plant coal stocks observed in the daily coal stock reports of the Central Electricity Authority, which also sets the stock norms for Indian power producers \cite{authority_revised_nodate}, by a fifth and by two.
+Increasing inventories reduces short-term operational risk but does not mitigate
+the financial tail risks associated with long-lasting extreme weather events in
+the Indian power sector. Table \ref{tab4} scales the plant coal stocks observed
+in the daily coal stock reports of the Central Electricity Authority, which also
+sets the stock norms for Indian power producers \cite{authority_revised_nodate},
+by a fifth and by two. This is an important insight as inventory levels are a
+key policy lever of the Indian coal and power sector.
 
-With medium protection under SSP5-8.5, doubling the coal stocks lowers mean portfolio losses by \stockTwiceMeanCutMedium\% (from \loss{\stockObservedMedium}\% to \loss{\stockTwiceMedium}\%), indicating that higher stock levels buffer against short interruptions in coal supply. However, the upper tail of the loss distribution remains virtually unchanged: the 1\% worst outcomes fall from \loss{\stockEsOneObservedMedium}\% to \loss{\stockEsOneTwiceMedium}\%. With 5-year protection, doubling the stocks lowers the 1\% worst outcomes to \loss{\stockEsOneTwiceLow}\%, against \loss{\adaptEsOneDegreeHundred}\% when 100 assets are protected by network centrality, and this holds in \concStocksHolds{} of \concStocksTested{} robustness variants. Reducing the stocks to a fifth, in contrast, raises the mean loss to \loss{\stockFifthMedium}\%: plants then run short in the monsoon of every year. The limited gain from more stocks reflects a temporal mismatch: the extreme weather events considered here can disrupt operations for several months, far beyond feasible inventory horizons, and inventories deplete rapidly when multiple upstream suppliers are affected simultaneously. Inventory management therefore acts as an operational resilience measure rather than a systemic adaptation mechanism.
+With medium protection under SSP5-8.5, doubling the coal stocks lowers mean
+portfolio losses by \stockTwiceMeanCutMedium\% (from
+\loss{\stockObservedMedium}\% to \loss{\stockTwiceMedium}\%), indicating that
+higher stock levels buffer against short interruptions in coal supply. However,
+the upper tail of the loss distribution remains similar, i.e., the 1\% worst
+outcomes fall from \loss{\stockEsOneObservedMedium}\% to
+\loss{\stockEsOneTwiceMedium}\%. With 5-year protection, doubling the inventory
+lowers the 1\% worst outcomes to \loss{\stockEsOneTwiceLow}\% and this holds in
+\concStocksHolds{} of \concStocksTested{} robustness variants. Reducing the
+stocks to a fifth raises the mean loss to \loss{\stockFifthMedium}\%. Plants
+then run short in the monsoon of every year. The limited benefits from higher
+inventory levels is because the extreme weather events considered in our study
+can disrupt operations for long time periods. Inventory management therefore
+acts as an operational resilience measure rather than a systemic adaptation
+mechanism.
 
-\section{Discussion}\label{sec12}
-The findings of this study highlight the importance of moving beyond asset-level assessments toward a system-wide understanding of climate risk in the Indian power sector. By linking asset-level hazard impacts with operational dynamics in a production network, our results show that indirect impacts transmitted through supply chains are substantial and take a larger share of the losses in the worst outcomes. This challenges climate risk assessments that focus on the exposure and vulnerability of individual facilities rather than on the system.
+\section{Discussion}
+\label{sec12}
 
-Our simulations show a shift in the drivers of risk as physical protections improve in the present climate. As flood protection strengthens, the probability of severe damage at individual facilities decreases, while the relative importance of supply chain dependencies rises: better physical defences reduce local fragility but cannot prevent the propagation of shocks through the network. Under SSP5-8.5 the shift is small, because protection is set at present-climate flood depths; the rise holds in \concProtectionHolds{} of \concProtectionTested{} robustness variants (from 5- to 100-year protection). The adaptation analysis builds further on this point. Random or uncoordinated investment decisions show only modest reductions in extreme losses, exposure-based prioritisation performs better, and network-informed adaptation, i.e., focusing on assets that are both exposed and central, reduces tail losses further. This holds in \concAdaptationHolds{} of \concAdaptationTested{} robustness variants and on \netWinsRewiredCoarse--\netWinsRewired\% of the alternative networks, but not when the flood depth at an asset is measured as the mean within 1 km. Firms acting independently may lack the incentive and information to make system-efficient decisions. Coal stocks, in contrast, are not a substitute for systemic resilience: plants depend on the stocks they hold today, but more stocks barely change the worst outcomes.
+The findings of this study highlight the importance of moving beyond asset-level
+assessments toward a system-wide understanding of climate risk in the Indian
+power sector. By linking asset-level hazard impacts with operational dynamics in
+a production network, our results show that indirect impacts transmitted through
+supply chains are substantial and take a larger share of the losses in the worst
+outcomes. This challenges climate risk assessments that focus on the exposure
+and vulnerability of individual facilities rather than on the system.
 
-Several limitations should be acknowledged. Uncertainty in future flood and tropical cyclone intensities affects tail estimates. Incomplete supply chain data required partial reconstruction of supplier–customer links; on four ensembles of 100 alternative networks, the supply chain share is \netScAltMin--\netScAltMax\% (\netScObserved\% on the observed network) and the ranking of the protection strategies is unchanged (Supplementary Section S5.5). The behavioural rules (orders shifted to suppliers with spare capacity, backup suppliers, substitution between domestic coal grades) simplify adaptive decision-making; across variants from rigid contracts to a flexible coal market, the supply chain share ranges from \scVariantMin\% to \scVariantMax\% (Supplementary Section S5.3). Equal protection costs across assets simplify the analysis, as cost heterogeneity would influence optimal protection planning. The disruption-day estimates rely on limited empirical case studies (Supplementary Section S3), and wider availability of post-event outage datasets would refine them. The compiled plant capacities hold one unit per station (for example 500 of the 2,000 MW at NTPC Simhadri), and all terminals are valued at a common throughput. The cyclone damage curve overstates the damage at Simhadri during cyclone Hudhud about \csSimhadriDamageRatio-fold; scaling it to match leaves all conclusions unchanged (Supplementary Section S4). The analysis includes rail transport but not transmission or distribution networks. Their failures would add a further pathway, by which undamaged plants cannot deliver power, and would raise the losses, whereas an interconnected grid could shift generation to unaffected plants. However, the qualitative patterns we identify are robust: supply chains account for more than 10\% of the losses in all \concVariants{} robustness variants, and the other conclusions hold in \concProtectionHolds--\concAdaptationHolds{} of the variants in which they are tested (Supplementary Section S5.2).
+Our simulations show a change in the drivers of risk as physical protections
+improve in the present climate. As flood protection strengthens, the probability
+of severe damage at individual facilities decreases, while the relative
+importance of supply chain dependencies increases. Under SSP5-8.5 the shift is
+small, because protection is set at present protection levels; the increase
+however holds in \concProtectionHolds{} of \concProtectionTested{} robustness
+checks (from 5- to 100-year protection). The adaptation analysis continues this
+analysis. Random or uncoordinated investment decisions show only modest
+reductions in extreme losses, exposure-based prioritisation performs better, and
+network-informed adaptation, i.e., focusing on assets that are both exposed and
+central, reduces tail losses further. This holds in \concAdaptationHolds{} of
+\concAdaptationTested{} robustness variants and on
+\netWinsRewiredCoarse-\netWinsRewired\% of the alternative networks. Coal
+inventories, in contrast, are not a substitute for systemic resilience.
 
-Overall, our results reveal a gap between the nature of climate-induced disruptions and the design of adaptation strategies in India's coal and power sector. Regulatory approaches in India, such as setting protection standards or prescribing minimum inventory levels, primarily strengthen individual assets. However, a material part of the financial losses, and a larger part of the worst losses, arises from how disruptions spread through supply chains. A coordinated strategy that identifies systemically important assets, aligns investment across firms and ministries, and recognises the interdependence between coal and power infrastructure could reduce climate-induced financial tail risks more efficiently than isolated, asset-by-asset measures. By providing quantitative evidence of where such coordination shows the greatest benefits, our framework supports policymakers and investors in designing adaptation pathways.
+Several limitations should be acknowledged. Uncertainty in future flood and
+tropical cyclone intensities affects tail estimates. Incomplete supply chain
+data required partial reconstruction of supplier–customer links; on four
+ensembles of 100 alternative networks, the supply chain share is
+\netScAltMin--\netScAltMax\% (\netScObserved\% on the observed network) and the
+ranking of the protection strategies is unchanged (Supplementary Section R3).
+The behavioural rules (orders shifted to suppliers with spare capacity, backup
+suppliers, substitution between domestic coal grades) simplify adaptive
+decision-making; across variants from rigid contracts to a flexible coal market,
+the supply chain share ranges from \scVariantMin\% to \scVariantMax\%
+(Supplementary Section R2). Equal protection costs across assets simplify the
+analysis, as cost heterogeneity would influence optimal protection planning. The
+disruption-day estimates rely on limited empirical case studies (Supplementary
+Section S3), and wider availability of post-event outage datasets would refine
+them. The cyclone damage curve overstates the damage at Simhadri during cyclone
+Hudhud about \csSimhadriDamageRatio-fold; scaling it to match leaves all
+conclusions unchanged (Supplementary Section S4). The analysis includes rail
+transport but not transmission or distribution networks. Their failures would
+add another pathway, by which undamaged plants cannot deliver power, and would
+raise the losses, whereas an interconnected grid could shift generation to
+unaffected plants. However, the qualitative patterns we identify are robust:
+supply chains account for more than 10\% of the losses in all \concVariants{}
+robustness variants, and the other conclusions hold in
+\concProtectionHolds-\concAdaptationHolds{} of the variants in which they are
+tested (Supplementary Section R2).
 
+Overall, our results reveal a gap between the nature of climate-induced
+disruptions and the design of adaptation strategies in India's coal and power
+sector. Regulatory approaches in India, such as setting protection standards or
+prescribing minimum inventory levels, primarily strengthen individual assets.
+However, a material part of the financial losses, and a larger part of the worst
+losses, arises from how disruptions spread through supply chains. A coordinated
+strategy that identifies systemically important assets, aligns investment across
+firms and ministries, and recognises the interdependence between coal and power
+infrastructure could reduce climate-induced financial tail risks more
+efficiently than isolated, asset-by-asset measures. By providing quantitative
+evidence of where such coordination shows the greatest benefits, our framework
+supports policymakers and investors in designing adaptation pathways.
 
-\section{Methods}\label{sec11}
-We develop an agent-based model (ABM) to simulate the coal and power production supply chain in India, allowing for a detailed asset-level assessment of physical climate risks and their amplification through supply chains. The framework translates physical shocks from extreme weather events, i.e. floods and tropical cyclones, into financial tail risks at the asset level, which are then aggregated to the firm and portfolio levels.
+\section{Methods}
+\label{sec11}
 
-This paper builds on the Monte Carlo framework introduced in Kerkhofs et al. (2025) \cite{kerkhofs_asset-level_2025}, which assessed asset-level flood risks to financial portfolios. We extend this framework in two major ways. First, we incorporate tropical cyclones as an additional physical hazard, modelling both direct wind damage and indirect disruptions to infrastructure. Second, we introduce a supply chain modelling layer, which captures operational dependencies between coal extraction, transport, and power generating assets. This allows simulating cascading disruptions and resilience within and across firms. Because the simulation of supply chain disruptions is performed with a daily time scale, as opposed to the yearly time scale of discounted cash flows in Kerkhofs et al. (2025), we also provide contributions to the simulation methodology for extreme weather events.
+We develop an agent-based model (ABM) to simulate the coal and power production
+supply chain in India, allowing for a detailed asset-level assessment of
+physical climate risks and their amplification through supply chains. The
+framework translates physical shocks from extreme weather events, i.e., floods
+and tropical cyclones, into financial tail risks at the asset level, which are
+then aggregated to the firm and portfolio levels.
 
-The following sections detail the methodological components of the model. First, we discuss the simulation of extreme weather hazards, i.e. floods and tropical cyclones, and the interactions between both. Second, we briefly discuss the asset-level financial impact model from Kerkhofs et al. (2025) and how we extended it. Third, we provide a description of the behavioural rules and interactions between agents in the supply chain network; and finally, we discuss the data sources and calibration strategy.
+This paper builds on the Monte Carlo framework introduced in Kerkhofs et al.
+(2025) \cite{kerkhofs_asset-level_2025}, which assessed asset-level flood risks
+to financial portfolios. We extend this framework in two major ways. First, we
+incorporate tropical cyclones as an additional physical hazard, modelling both
+direct wind damage and indirect disruptions to infrastructure. Second, we
+introduce a supply chain modelling layer, which captures operational
+dependencies between coal extraction, transport, and power generating assets.
+This allows simulating cascading disruptions and resilience within and across
+firms. Because the simulation of supply chain disruptions is performed with a
+daily time scale, as opposed to the yearly time scale of discounted cash flows
+in Kerkhofs et al. (2025), we also provide contributions to the simulation
+methodology for extreme weather events.
 
-This modelling framework is designed to support forward-looking risk analysis, scenario testing, and policy evaluation in the context of climate resilience and system design. To ensure transparency and reproducibility, we provide an ODD description of the ABM in Supplementary Section S2. The code and data are made publicly available (see code availability statement).
-The main text reports medium (25-year) flood protection, the current average in India, as the reference case; the adaptation experiments and the robustness checks use 5-year protection, under which more assets flood. Every experiment consists of 10,000 Monte Carlo runs of 10 years; experiments that are compared share their random seeds, so the comparisons are made run by run on the same hazard events. All tables and figures are generated from the simulation results by the scripts in the code repository.
+The following sections detail the methodological components of the model. First,
+we discuss the simulation of extreme weather hazards, i.e. floods and tropical
+cyclones, and the interactions between both. Second, we briefly discuss the
+asset-level financial impact model from Kerkhofs et al. (2025) and how we
+extended it. Third, we provide a description of the behavioural rules and
+interactions between agents in the supply chain network; and finally, we discuss
+the data sources and calibration strategy.
+
+This modelling framework is designed to support forward-looking risk analysis,
+scenario testing, and policy evaluation in the context of climate resilience and
+system design. To ensure transparency and reproducibility, we provide an ODD
+description of the ABM in Supplementary Section S2. The code and data are made
+publicly available (see code availability statement). The main text reports
+medium (25-year) flood protection, the current average in India, as the
+reference case; the adaptation experiments and the robustness checks use 5-year
+protection, under which more assets flood. Every experiment consists of 10,000
+Monte Carlo runs of 10 years; experiments that are compared share their random
+seeds, so the comparisons are made run by run on the same hazard events. All
+tables and figures are generated from the simulation results by the scripts in
+the code repository.
 
 \subsection{Simulation of extreme weather hazards}
 \label{ch-sim-extr}
-We adopt a stochastic simulation approach to model the occurrence and severity of extreme weather events. The model includes both flood events and tropical cyclones, as well as their joint occurrences, which are modelled using stochastic processes. All hazards are simulated under three climate scenarios: a historical baseline (representing the current climate), a moderate-emissions scenario (SSP1-2.6), and a high-emissions scenario (SSP5-8.5).
 
-River floods are simulated per river basin (HydroBASINS level 6) and return-period bin, with the flood depth at each asset taken from the GIRI hazard maps \cite{alfieri_giri_2023} and daily rates that follow the basin's seasonal discharge; basins flood independently. Coastal floods use the Aqueduct depths \cite{ward_aqueduct_2020} per coastal segment. Tropical cyclones are drawn from an event set of the 455 North Indian Ocean storms of 1980--2025 in IBTrACS \cite{knapp_international_2010}, each with 10 synthetic tracks, at the observed annual rates per category; the future scenarios scale these rates to 2075 following Knutson et al.\ (2020) \cite{knutson_tropical_2020}. The storm counts of 1980--2025 show no significant trend ($p = 0.17$). For five days after a cyclone enters a river basin, its flood rate is raised by a factor estimated from observed flood onsets. Flood protection removes the depth up to the present-climate depth of the protection return period. Capital damage follows the Hazus power-plant curve for floods \cite{fema_hazus_2011} and Emanuel (2011) for cyclones \cite{emanuel_global_2011}. An asset stops for the Hazus restoration time once the depth above protection exceeds its functionality threshold \cite{fema_hazus_2022}, and cyclone downtime follows a curve fitted to Indian case studies. Supplementary Section S3 gives the details.
+We adopt a stochastic simulation approach to model the occurrence and severity
+of extreme weather events. The model includes both flood events and tropical
+cyclones, as well as their joint occurrences, which are modelled using
+stochastic processes. All hazards are simulated under three climate scenarios: a
+historical baseline (representing the current climate), a moderate-emissions
+scenario (SSP1-2.6), and a high-emissions scenario (SSP5-8.5).
+
+River floods are simulated per river basin (HydroBASINS level 6) and
+return-period, with the flood depth at each asset taken from the GIRI hazard
+maps \cite{alfieri_giri_2023} and daily rates that follow the basin's seasonal
+discharge; basins flood independently. Coastal floods use the Aqueduct depths
+\cite{ward_aqueduct_2020} per coastal segment. Tropical cyclones are drawn from
+an event set of the 455 North Indian Ocean storms of 1980-2025 in IBTrACS
+\cite{knapp_international_2010}, each with 10 synthetic tracks, at the observed
+annual rates per category; the future scenarios scale these rates to 2075
+following Knutson et al.\ (2020) \cite{knutson_tropical_2020}. The storm counts
+of 1980--2025 show no significant trend ($p = 0.17$). For five days after a
+cyclone enters a river basin, its flood rate is raised by a factor estimated
+from observed flood onsets. Flood protection removes the depth up to the
+present-climate depth of the protection return period. Capital damage follows
+the Hazus power-plant curve for floods \cite{fema_hazus_2011} and Emanuel (2011)
+for cyclones \cite{emanuel_global_2011}. An asset stops for the Hazus
+restoration time once the depth above protection exceeds its functionality
+threshold \cite{fema_hazus_2022}, and cyclone downtime follows a curve fitted to
+Indian case studies. Supplementary Section S3 gives the details.
 
 \subsection{Asset-level financial impact}
-We build on the discounted cash flow (DCF) methodology introduced in Kerkhofs et al. (2025), which models asset-level financial risk under physical climate hazards. In this framework, each asset is linked to a financial profile and exposed to probabilistic hazard intensities. Physical impacts are translated into direct capital damages and production disruptions using damage functions, which convert hazard intensity into a proportional production loss.
 
-In this paper, we preserve this base layer, but extend the model to capture a second major channel of disruption: production interdependencies via the supply chain. That is, an asset’s output may also decline due to upstream input shortages or downstream demand failures, even without direct damage.
+We build on the discounted cash flow (DCF) methodology introduced in Kerkhofs et
+al. (2025), which models asset-level financial risk under physical climate
+hazards. Physical impacts are translated into direct capital damages and
+production disruptions using damage functions.
 
-To model this, we embed each asset within a directed supply chain network (Section~\ref{ch-abm-description}), where firms act as agents transforming intermediate goods (e.g., coal into power). We compute realized production $\hat{P}_i(t)$ as:
+In this paper, we preserve this base layer, but extend the model to capture a
+second major channel of disruption: production interdependencies via the supply
+chain. That is, an asset's output may also decline due to upstream input
+shortages or downstream demand failures, even without direct damage.
+
+To model this, we embed each asset within a directed supply chain network
+(Section~\ref{ch-abm-description}), where firms act as agents transforming
+intermediate goods (e.g., coal into power). We compute realized production
+$\hat{P}_i(t)$ as:
 
 \begin{equation}
     \label{eq-realized-production}
     \hat{P}_i(t) = \min\left\{ R_i(t), S_i(t), C_i(t) \right\} \cdot P_i^0
 \end{equation}
 
-where $P_i^0$ is the normal output of asset $i$, $R_i(t)$ is the capacity left after direct hazard impacts, $S_i(t)$ is the input sufficiency ratio, which captures supply shortages caused by supplier disruptions, $C_i(t)$ is the demand sufficiency ratio, which captures reduced demand due to client disruptions.
+where $P_i^0$ is the normal output of asset $i$, $R_i(t)$ is the capacity left
+after direct hazard impacts, $S_i(t)$ is the input sufficiency ratio, which
+captures supply shortages caused by supplier disruptions, $C_i(t)$ is the demand
+sufficiency ratio, which captures reduced demand due to client disruptions.
 
-This formulation allows for cascading production losses to emerge as assets fail to receive inputs or face downstream bottlenecks.
+This formulation allows for cascading production losses to emerge as assets fail
+to receive inputs or face downstream bottlenecks.
 
-Each asset's value is its discounted EBITDA over a 10-year horizon plus a perpetuity of its undisrupted cash flow, at a 10\% nominal discount rate. Revenue follows from the asset's capacity and Indian benchmarks for FY2023-24 (tariffs, coal prices and load factors). Capital damage costs the damage fraction times the replacement value (INR 8.34 crore per MW for plants and INR 244 crore per Mt/yr for mines), and each day of lost output costs its contribution margin, the revenue minus the avoided variable costs. The loss of a run is the change in the value of the 445 assets, in percent of their value without disruptions (USD 101 bn). Insurance is not modelled. Supplementary Section S1.4 gives the formulas and parameters.
+Each asset's value is its discounted EBITDA over a 10-year horizon plus a
+perpetuity of its undisrupted cash flow, at a 10\% nominal discount rate.
+Revenue follows from the asset's capacity and Indian benchmarks for FY2023-24
+(tariffs, coal prices and load factors). Capital damage costs the damage
+fraction times the replacement value (INR 8.34 crore per MW for plants and INR
+244 crore per Mt/yr for mines), and each day of lost output costs its
+contribution margin, the revenue minus the avoided variable costs. The loss of a
+run is the change in the value of the 445 assets, in percent of their value
+without disruptions (USD 101 bn). Insurance is not modelled. Supplementary
+Section S1.4 gives the formulas and parameters.
 
-All realized production losses are then translated into cash flow adjustments. We compute the resulting adjusted net present value (NPV) of the asset using a forward-looking DCF approach with time-dependent cash flows. To compute firm- and sector-level tail risks, a Monte Carlo simulation of extreme weather events and subsequent supply chain disruptions is performed.
+All realized production losses are then translated into cash flow adjustments.
+We compute the resulting adjusted net present value (NPV) of the asset using a
+forward-looking DCF approach with time-dependent cash flows. To compute firm-
+and sector-level tail risks, a Monte Carlo simulation of extreme weather events
+and subsequent supply chain disruptions is performed.
 
-We measure the supply-chain loss as a counterfactual. Each experiment is repeated on the same random seeds, and therefore with the same hazard events, without supply-chain links: every asset then sells its whole output to final demand and needs no deliveries. The supply-chain loss is the loss with links minus the loss without links. A third run with links but without rail closures and the monsoon rail lag separates the part that runs through rail transport (Supplementary Section S2.6).
+We measure the supply-chain loss as a counterfactual. Each experiment is
+repeated on the same random seeds, and therefore with the same hazard events,
+without supply-chain links. Every asset then sells its whole output to final
+demand and needs no deliveries. The supply-chain loss is the loss with links
+minus the loss without links. A third run with links but without rail closures
+separates the part that runs through rail transport (Supplementary Section
+S2.6).
 
-\subsection{Agent interactions in the supply chain network} \label{ch-abm-description}
-To capture the cascading and non-linear dynamics of weather shock propagation in  supply networks, we developed an agent-based model (ABM) of asset-level supply chain interactions. Such models have been used to simulate how localized disruptions (e.g. a flood or tropical cyclone) can spread through supplier–customer networks and cause indirect effects \cite{inoue_firm-level_2019, otto_modeling_2017}. ABMs have been growing in importance within the fields of economics and finance, and are increasingly used to drive policy decisions \cite{axtell_agent-based_2025, carro_agent-based_2025}.
+\subsection{Agent interactions in the supply chain network}
+\label{ch-abm-description}
 
-In our ABM, each agent represents a physical asset in India’s coal or power sector (e.g. a coal mine, power plant, or coal terminal) with its own operational rules, production capacity, inventory management, and decision-making logic. Agents interact by placing orders for inputs and delivering outputs along supply chain links, creating a dynamic production network. This bottom-up representation captures the heterogeneity of assets and their interactions; for example, each facility agent has unique parameters (capacity limits, inventory targets, etc.) and exchanges goods with specific upstream suppliers and downstream customers. Through these interactions, the network can amplify shocks (as delays or shortfalls ripple through multiple tiers of suppliers) or, in some cases, buffer them (if alternative routes or inventories compensate), consistent with real-world observations \cite{inoue_propagation_2019}.
+To capture the cascading and non-linear dynamics of weather shock propagation in
+supply networks, we developed an agent-based model (ABM) of asset-level supply
+chain interactions. Such models have been used to simulate how localized
+disruptions (e.g., a flood or tropical cyclone) can spread through
+supplier-customer networks and cause indirect effects
+\cite{inoue_firm-level_2019, otto_modeling_2017}. ABMs have been growing in
+importance within the fields of economics and finance, and are increasingly used
+to drive policy decisions \cite{axtell_agent-based_2025,
+carro_agent-based_2025}.
 
-Supply chain dependencies are modelled as directed links between producing and consuming agents. At each time step, an asset’s production is constrained by three main factors: (1) any direct impact from physical climate shocks, (2) upstream bottlenecks due to missing input deliveries, and (3) downstream demand reductions from disrupted customers (equation \ref{eq-realized-production}). This structure captures both supply-side and demand-side disruption mechanisms within the network, in line with established production-network theory \cite{otto_modeling_2017}. For example, a damaged supplier can cause input shortages that force its customers to reduce output, while a downstream facility’s disruption will reduce orders to its own suppliers, decreasing their production. Empirically, indirect production losses due to network propagation often far exceed the initial direct losses \cite{inoue_firm-level_2019} showing the importance of modelling both upstream and downstream transmission of shocks.
+In our ABM, each agent represents a physical asset in India's coal or power
+sector (e.g., a coal mine, power plant, or coal terminal) with its own
+operational rules, production capacity, inventory management, and
+decision-making logic. Agents interact by placing orders for inputs and
+delivering outputs along supply chain links, creating a dynamic production
+network. This bottom-up representation captures the heterogeneity of assets and
+their interactions. For example, each facility agent has unique parameters
+(capacity limits, inventory targets, etc.) and exchanges goods with specific
+upstream suppliers and downstream customers. Through these interactions, the
+network can amplify shocks (as delays or shortfalls ripple through multiple
+tiers of suppliers) or, in some cases, buffer them (if alternative routes or
+inventories compensate), consistent with real-world observations
+\cite{inoue_propagation_2019}.
 
-Each producing agent, i.e. power facility or coal mine, has a production capacity and input inventory for required materials. The agent’s production recipe, modelled via a Leontief-type production function, specifies the fixed input requirements per unit output \cite{battiston_credit_2007}. Leontief production constraints are applied, meaning actual production in any period is limited by the scarcest input relative to the recipe. The input recipes are defined at the product level (domestic coal, imported coal and power) meaning that firms can still reroute demand to existing suppliers. The use of product-level input recipes, instead of asset, or sector-level recipes, provides a balance between data availability and the problems of input specificity \cite{battiston_credit_2007} and contingent rerouting \cite{ledwoch_moderating_2018}, whilst staying consistent with previous literature \cite{otto_modeling_2017, inoue_propagation_2019, battiston_credit_2007, hallegatte_adaptive_2008}. In our case study, we only differentiate between domestic and imported coal for defining input recipes due to a lack of data on the specific coal grades required by each asset. The source of the coal is therefore used as a proxy for input specificity which, for Indian power plants and coal mines, is indirectly linked to the required grade of coal. Domestic coal has low calorific values (13--17 MJ/kg) whereas imported coal typically has higher values (23--25 MJ/kg) \cite{nagarkatti_life_2021, raaj_characterization_2016}.
+Supply chain dependencies are modelled as directed links between producing and
+consuming agents. At each time step, an asset's production is constrained by
+three main factors: (1) any direct impact from physical climate shocks, (2)
+upstream bottlenecks due to missing input deliveries, and (3) downstream demand
+reductions from disrupted customers (equation \ref{eq-realized-production}).
+This structure captures both supply-side and demand-side disruption mechanisms
+within the network, in line with established production-network theory
+\cite{otto_modeling_2017}. For example, a damaged supplier can cause input
+shortages that force its customers to reduce output, while a downstream
+facility's disruption will reduce orders to its own suppliers, decreasing their
+production. Empirically, indirect production losses due to network propagation
+often far exceed the initial direct losses \cite{inoue_firm-level_2019} showing
+the importance of modelling both upstream and downstream transmission of shocks.
 
-Supply-chain links are weighted in tonnes. The technical coefficients matrix $A$ ($445 \times 445$, one non-zero entry per link) splits each supplier's output over its clients in proportion to their coal need, and plants order from their suppliers in these shares (Supplementary Section S1.3).
+Each producing agent, i.e., power facility or coal mine, has a production
+capacity and input inventory for required materials. The agent's production
+recipe, modelled via a Leontief-type production function, specifies the fixed
+input requirements per unit output \cite{battiston_credit_2007}. Leontief
+production constraints are applied, meaning actual production in any period is
+limited by the scarcest input relative to the recipe. The input recipes are
+defined at the product level (domestic coal, imported coal and power) meaning
+that firms can still reroute demand to existing suppliers. The use of
+product-level input recipes, instead of asset, or sector-level recipes, provides
+a balance between data availability and the problems of input specificity
+\cite{battiston_credit_2007} and contingent rerouting
+\cite{ledwoch_moderating_2018}, whilst staying consistent with previous
+literature \cite{otto_modeling_2017, inoue_propagation_2019,
+battiston_credit_2007, hallegatte_adaptive_2008}. In our case study, we only
+differentiate between domestic and imported coal for defining input recipes due
+to a lack of data on the specific coal grades required by each asset. The source
+of the coal is therefore used as a proxy for input specificity which, for Indian
+power plants and coal mines, is indirectly linked to the required grade of coal.
+Domestic coal has low calorific values (13-17 MJ/kg) whereas imported coal
+typically has higher values (23-25 MJ/kg) \cite{nagarkatti_life_2021,
+raaj_characterization_2016}.
 
-Three rules let plants adjust when a supplier fails. Orders are split by each supplier's available capacity, so plants shift their orders to the suppliers that can still deliver; domestic coal grades substitute for each other; and a plant whose stock stays below half its target for 14 days adds up to five backup mines or terminals within 1,000 km. Plants hold the seasonal coal stocks observed in the daily coal stock reports of the Central Electricity Authority. Each rule is varied in the robustness checks, from rigid contracts without rerouting to a flexible coal market (Supplementary Section S5). Supplementary Section S2 lists the behavioural rules of the base case with their sources (orders, substitution, backup suppliers, coal stocks, pithead stocks, seasons, rail transit and closures) and the recovery after a shock.
+Supply-chain links are weighted in tonnes. The technical coefficients matrix $A$
+($445 \times 445$, one non-zero entry per link) splits each supplier's output
+over its clients in proportion to their coal need, and plants order from their
+suppliers in these shares (Supplementary Section S1.3).
+
+Three rules let plants adjust when a supplier fails. Orders are split by each
+supplier's available capacity, so plants shift their orders to the suppliers
+that can still deliver. Domestic coal grades substitute for each other and a
+plant whose stock stays below half its target for 14 days adds up to five backup
+mines or terminals within 1,000 km. Plants hold the seasonal coal stocks
+observed in the daily coal stock reports of the Central Electricity Authority.
+Each rule is varied in the robustness checks, from rigid contracts without
+rerouting to a flexible coal market (Supplementary Information 2). Supplementary
+Section S2 lists the behavioural rules of the base case with their sources
+(orders, substitution, backup suppliers, coal stocks, pithead stocks, seasons,
+rail transit and closures) and the recovery after a shock.
 
 \subsection{Data sources}
-The 445 assets, their locations, capacities and owners come from the Global Energy Monitor trackers of coal plants, coal mines and coal terminals. A link is a supplier--client pair, a mine or terminal that delivers coal to a plant, compiled from public reports, company disclosures and the fuel supply agreements of the Coal India subsidiaries; the data contain no quantities. The network has \netLinks{} links, 673 of them by mainline rail. The base case treats the network as the whole market, so each supplier sells its whole output to its modelled clients; a robustness variant keeps the buyers outside the network. Asset values follow from the capacities and the Indian benchmarks described above. Supplementary Section S1 describes the assets and their coverage, the supply-chain links, the input shares and the valuation.
+
+The 445 assets, their locations, capacities and owners come from the Global
+Energy Monitor trackers of coal plants, coal mines and coal terminals. A link is
+a supplier-client pair, a mine or terminal that delivers coal to a plant,
+compiled from public reports, company disclosures and the fuel supply agreements
+of the Coal India subsidiaries. The network has \netLinks{} links, 673 of them
+by mainline rail. The base case treats the network as the whole market, so each
+supplier sells its whole output to its modelled clients; a robustness variant
+keeps the buyers outside the network. Asset values follow from the capacities
+and the Indian benchmarks described above. Supplementary Section S1 describes
+the assets and their coverage, the supply-chain links, the input shares and the
+valuation.
 
 \subsection{Model validation}
-Supplementary Section S4 compares the model with observations: coal burn and mine output by month, plant coal stocks (CEA), flood timing (EM-DAT), cyclone rates (IBTrACS), the split between capital damage and lost output, cyclone downtime, and the cyclones Hudhud (2014) and Fani (2019). Only the plant stock targets are fitted to observations: the simulated monthly median stock matches the CEA reports within 2.4\% (\calStockSep{} days of requirement in September). The other comparisons are checks. Mine output peaks in March at \calMinesMarModel{} times the annual mean (observed \calMinesMarObs); \calFloodMonsoonSim\% of the simulated floods start in June--September, against \calFloodMonsoonObs\% of the floods in India recorded in EM-DAT; and with medium protection lost output is \decLostOutputShareSspFiveMedium--\decLostOutputSharePresentMedium\% of the mean loss, against 49--64\% in documented floods in Thailand (2011) and Kerala (2018). Replayed through the model, cyclone Hudhud (2014) overstates the capital damage at NTPC Simhadri about \csSimhadriDamageRatio-fold; scaling the cyclone damage to match leaves all conclusions unchanged.
 
+Supplementary Section S4 compares the model with observations: coal burn and
+mine output by month, plant coal stocks (CEA), flood timing (EM-DAT), cyclone
+rates (IBTrACS), the split between capital damage and lost output, cyclone
+downtime. Only the plant stock
+targets are fitted to observations, i.e., the simulated monthly median stock
+matches the CEA reports within 2.4\% (\calStockSep{} days of requirement in
+September). The other comparisons are checks. Mine output peaks in March at
+\calMinesMarModel{} times the annual mean (observed \calMinesMarObs);
+\calFloodMonsoonSim\% of the simulated floods start in June-September, against
+\calFloodMonsoonObs\% of the floods in India recorded in EM-DAT; and with medium
+protection lost output is
+\decLostOutputShareSspFiveMedium-\decLostOutputSharePresentMedium\% of the mean
+loss, against 49-64\% in documented floods in Thailand (2011) and Kerala (2018).
+Replayed through the model, cyclone Hudhud (2014) overstates the capital damage
+at NTPC Simhadri about \csSimhadriDamageRatio-fold; scaling the cyclone damage
+to match leaves all conclusions unchanged.
 
 \backmatter
 
 \bmhead{Supplementary information}
-The Supplementary Information describes the data and valuation (S1), the model following the ODD protocol (S2), the hazards, damage and downtime, including the cyclone trend test and the derivation of cyclone downtime (S3), the calibration and the case studies of cyclones Hudhud and Fani (S4), and the robustness checks of the conclusions under \concVariants{} model variants and on alternative supply-chain networks (S5).
-
-
-\bmhead{Acknowledgements}
-\revtodo[Back matter]{Acknowledgements (data providers, e.g.\ the climate scientist who provided the flood depths).}
-
+Supplementary Information 1 describes the data and valuation (S1), the model
+following the ODD protocol (S2), the hazards, damage and downtime, including the
+cyclone trend test and the derivation of cyclone downtime (S3), and the
+calibration and validation (S4). Supplementary Information 2 contains the
+robustness checks of the conclusions under \concVariants{} model variants and on
+alternative supply-chain networks (R1--R6).
 
 \section*{Declarations}
 
 \begin{itemize}
-\item Funding: [anonymized]
-\item The authors declare no conflict of interest.
-\item Data availability: all data, materials and code is publicly available and can be accessed [link to be provided upon acceptance]
-\revtodo[Back matter]{Data and code availability: Zenodo DOI and repository; licences of GEM, GIRI, Aqueduct, IBTrACS, CEA data.}
-\item Author contribution: [anonymized]
+    \item Funding: [anonymized]
+    \item The authors declare no conflict of interest.
+    \item Data availability: all input data are publicly available from the
+          sources cited in the paper: the Global Energy Monitor trackers of coal
+          plants, mines and terminals, the GIRI river flood hazard maps, the
+          Aqueduct coastal flood maps, the IBTrACS tropical cyclone tracks, the
+          GloFAS-ERA5 river discharge reanalysis, the Hazus restoration times,
+          EM-DAT, and the coal stock reports of the Central Electricity
+          Authority. The supply-chain network (including the supplier--client
+          links), the flood depths at the assets, the cyclone event set and the
+          simulation results that the figures and tables are based on are
+          deposited in a public repository [link to be provided upon
+          acceptance]. Data from third parties remain under their own licences,
+          and the repository lists the source and licence of each file.
+    \item Code availability: the code of the model, the configuration of every
+          experiment, and the scripts that generate all tables and figures are
+          available under the MIT licence in the same repository, together with
+          the software environment (Python 3.12) needed to reproduce the results
+          [link to be provided upon acceptance].
+    \item Author contribution: [anonymized]
 \end{itemize}
 
 \newpage

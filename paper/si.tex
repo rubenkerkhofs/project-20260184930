@@ -24,19 +24,23 @@
 
 % ---------------------------------------------------------------- revision TODO labels
 \newif\ifshowtodos\showtodostrue
-\newcommand{\revtodo}[2][]{\ifshowtodos\par\smallskip\noindent\fcolorbox{red!70!black}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{TODO}\if\relax\detokenize{#1}\relax\else\ \textbf{[#1]}\fi: #2}}\par\smallskip\fi}
+\newcommand{\revtodo}[2][]{\ifshowtodos\par\smallskip\noindent\fcolorbox{red!70!black}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{
+                TODO
+            }\if\relax\detokenize{#1}\relax\else\ \textbf{[#1]}\fi:
+            #2}}\par\smallskip\fi}
 % ----------------------------------------------------------------
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\ES}{ES$_{1\%}$}
 % Table rows from results/tables: primitive \input (expandable), so rules may follow inside a tabular.
-\makeatletter\newcommand{\tablerows}[1]{\@@input ../results/tables/#1.tex }\makeatother
+\makeatletter\newcommand{\tablerows}[1]{\@@input ../results/tables/#1.tex
+}\makeatother
 
 \raggedbottom
 
 \begin{document}
 
-\title{Supplementary Information: The criticality of supply chains in modelling impact and adaptation mechanisms for extreme weather events}
+\title{Supplementary Information 1: data and methods}
 
 \author[1,2]{\fnm{Ruben} \sur{Kerkhofs}}
 \author[1]{\fnm{Gregory} \sur{van Kruijsdijk}}
@@ -47,12 +51,17 @@
 \author[2]{\fnm{Gireesh} \sur{Shrimali}}
 
 \affil[1]{\orgdiv{Statistics and Risk}, \orgname{KU Leuven}}
-\affil[2]{\orgdiv{Smith School of Enterprise and the Environment}, \orgname{Oxford University}}
+\affil[2]{\orgdiv{Smith School of Enterprise and the Environment},
+    \orgname{Oxford University}}
 \affil[3]{\orgname{NTPC Power Management Institute}}
-\affil[4]{\orgdiv{Grantham Research Institute on Climate Change and the Environment}, \orgname{London School of Economics}}
+\affil[4]{\orgdiv{Grantham Research Institute on Climate Change and the
+        Environment},
+    \orgname{London School of Economics}}
 
-\abstract{This document contains the data, model details, calibration and robustness checks that support the main
-text. All tables and figures are generated from the simulation results by the scripts in the code repository.}
+\abstract{This document contains the data, model details, calibration and
+    validation that support the main text. The robustness checks are in
+    Supplementary Information 2. All tables and figures are generated from the
+    simulation results by the scripts in the code repository.}
 
 \maketitle
 
@@ -61,413 +70,575 @@ text. All tables and figures are generated from the simulation results by the sc
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\section*{Conventions}
-Losses are changes in the net present value of the modelled assets, in percent of their value without extreme weather
-events (negative numbers are losses). The main text reports medium (25-year) protection as its reference case. Mean is the mean over Monte Carlo runs; \ES{} is the expected shortfall at 1\%, the
-mean of the worst 1\% of runs. The base case of the robustness checks and the adaptation experiments is SSP5-8.5, 5-year flood protection, observed plant coal stocks and the base
-behavioural rules (Section~\ref{si-model}). The supply-chain loss is the mean difference between runs with and without
-supply-chain links on the same random seeds; the supply-chain share is this difference divided by the mean loss.
-Intervals are 90\% paired percentile-bootstrap intervals.
-
 % ======================================================================== S1 DATA
-\section{Data}\label{si-data}
+\section{Data}
+\label{si-data}
 
 \subsection{Assets and coverage}
-The network contains 445 assets: 150 coal power plants, 274 coal mines and 21 coal terminals
-(Fig.~\ref{fig:si-network-map}). Locations, capacities and owners come from the Global Energy Monitor trackers (Global
-Coal Plant Tracker, Global Coal Mine Tracker, Global Coal Terminals Tracker; CC BY 4.0). Of the 847 assets in the
-compiled data, only the 445 assets with at least one supply-chain link are simulated.
 
-Coverage in capacity, against the operating assets in India in the trackers (Global Coal Plant Tracker, January 2025;
-Global Coal Mine Tracker, April 2024; Global Coal Terminals Tracker, December 2024):
+The network contains 445 assets: 150 coal power plants, 274 coal mines and 21
+coal terminals (Fig. \ref{fig:si-network-map}). Locations, capacities and owners
+come from the Global Energy Monitor trackers (Global Coal Plant Tracker, Global
+Coal Mine Tracker, Global Coal Terminals Tracker; CC BY 4.0). Of the 847 assets
+in the compiled data, only the 445 assets with at least one supply-chain link
+are simulated.
+
+Coverage in capacity, against the operating assets in India in the trackers
+(Global Coal Plant Tracker, January 2025; Global Coal Mine Tracker, April 2024;
+Global Coal Terminals Tracker, December 2024):
 \begin{itemize}
-\item the 150 plants are \covPlantStations{} of the \covPlantStationsAll{} operating stations, with \covPlantUnits{} of
-the \covPlantUnitsAll{} operating units: \covPlantGw{} of \covPlantGwAll{} GW (\covPlantShareExact\%);
-\item the 274 mines include \covMineRecords{} of the \covMineRecordsAll{} operating mine records: \covMineMt{} of
-\covMineMtAll{} Mt/yr of capacity (\covMineShareExact\%; \covMineNoCapacity{} operating records report no capacity);
-\item the 21 terminals include \covTerminalRecords{} of the \covTerminalRecordsAll{} operating terminal records:
-\covTerminalMt{} of \covTerminalMtAll{} Mt/yr (\covTerminalShareExact\%).
+    \item the 150 plants are \covPlantStations{} of the \covPlantStationsAll{}
+          operating stations, with \covPlantUnits{} of the \covPlantUnitsAll{}
+          operating units: \covPlantGw{} of \covPlantGwAll{} GW
+          (\covPlantShareExact\%);
+    \item the 274 mines include \covMineRecords{} of the \covMineRecordsAll{}
+          operating mine records: \covMineMt{} of \covMineMtAll{} Mt/yr of
+          capacity (\covMineShareExact\%; \covMineNoCapacity{} operating records
+          report no capacity);
+    \item the 21 terminals include \covTerminalRecords{} of the
+          \covTerminalRecordsAll{} operating terminal records: \covTerminalMt{}
+          of \covTerminalMtAll{} Mt/yr (\covTerminalShareExact\%).
 \end{itemize}
-Plants were matched to the trackers by coordinates and name, mines and terminals by name; all 445 assets match.
-The compiled data hold one unit per plant; the tonnages below use these capacities.
-
-Coverage in tonnes of coal per year:
-\begin{itemize}
-\item the 150 plants burn \calBurn{} Mt/yr (capacity $\times$ 68\% load factor $\times$ 0.68 t/MWh), \calBurnShare\% of the
-\calBurnNational{} Mt burnt by Indian power plants;
-\item the 274 mines produce \calMines{} Mt/yr (capacity $\times$ 51\% utilisation), \calMinesShare\% of the national
-output of \calMinesNational{} Mt;
-\item the 21 terminals handle \calTerminals{} Mt/yr, \calTerminalsShare\% of the \calTerminalsNational{} Mt handled at
-Indian coal terminals.
-\end{itemize}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{network_map.pdf}
-\caption{Assets and supplier--client links of the modelled coal supply chain. Marker size: number of links.}
-\label{fig:si-network-map}
-\end{figure}
+Plants were matched to the trackers by coordinates and name, mines and terminals
+by name; all 445 assets match. The compiled data hold one unit per plant; the
+tonnages below use these capacities.
 
 \subsection{Supply-chain links}
-A link is a supplier--client pair: a mine or terminal that delivers coal to a plant. The data contain no quantities
-or prices. The links were compiled from public reports, company disclosures and the \textit{Details of FSAs/Bridge
-Linkages} published by the Coal Consumers' Association of India (fuel supply agreements of the Coal India
-subsidiaries). Linkages reported at firm or coalfield level were assigned to the assets of that firm or coalfield
-within 1,000 km of the plant.
 
-\revtodo[R1.2]{Authors: list the number of links per source and the share assigned from firm- or coalfield-level linkages.}
+A link is a supplier-client pair, i.e., a mine or terminal that delivers coal to
+a plant. The data contain no quantities or prices. The links were compiled from
+public reports, company disclosures and the \textit{Details of FSAs/Bridge
+Linkages} published by the Coal Consumers' Association of India (fuel supply
+agreements of the Coal India subsidiaries). Linkages reported at firm or
+coalfield level were assigned to the assets of that firm or coalfield within
+1,000 km of the plant.
 
-The network has \netLinks{} links: 222 local links shorter than 25 km (pithead conveyors, merry-go-round rail, road),
-8 with an asset more than 25 km from the rail network, and 673 by mainline rail (median haul 385 km). Each plant has
-1--11 suppliers; 48 plants have a single supplier. Each supplier has 1--17 clients (median 2).
-
-Truncation: the modelled plants burn \calBurnShare\% of the power sector's coal, and their mines also sell to plants,
-industries and traders outside the network. The base case treats the modelled network as the whole market
-(Section~\ref{si-model}): each supplier sells its whole output to its modelled clients. A robustness variant keeps
-the outside buyers (``open market'', Table~\ref{tab:si-behaviour}).
+The network has \netLinks{} links, 222 local links shorter than 25 km (so we
+model no rail transport), 8 with an asset more than 25 km from the rail network,
+and 673 by mainline rail (median rail line distance 385 km). Each plant has 1-11
+suppliers; 48 plants have a single supplier. Each supplier has 1-17 clients
+(median 2).
 
 \subsection{Input shares}
-The technical coefficients matrix $A$ is $445 \times 445$ with 903 non-zero entries, one per link. Entries are built
-from tonnes. A supplier's output is split over its clients in proportion to their coal need (capacity $\times$ load
-factor $\times$ specific coal consumption). A plant's coal mix is what its suppliers deliver, 816 Mt/yr in total. The
-supplier shares within a plant's input have median 0.08 (10th--90th percentile 0.01--0.37). The largest supplier
-delivers a median 43\% of a plant's coal (10th--90th percentile 24--100\%). Plants order from their suppliers in
-proportion to these shares. An asset's final demand is its output minus its deliveries to modelled clients, which is zero
-for suppliers in the base case. The two-step Leontief calibration of the submitted version (final demand
-$f = (I-A)x$, negative entries set to zero, output recomputed as $x' = (I-A)^{-1}f'$) is used only in the variant with the
-submitted equal input weights.
+
+The technical coefficients matrix $A$ is $445 \times 445$ with 903 non-zero
+entries, one per link. A supplier's output is split over its clients in
+proportion to their coal need (capacity $\times$ load factor $\times$ specific
+coal consumption). A plant's coal mix is what its suppliers deliver, 816 Mt/yr
+in total. The supplier shares within a plant's input have median 0.08 (10th-90th
+percentile 0.01-0.37). The largest supplier delivers a median 43\% of a plant's
+coal (10th-90th percentile 24-100\%). Plants order from their suppliers in
+proportion to these shares. An asset's final demand is its output minus its
+deliveries to modelled clients, which is zero for suppliers in the base case.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{flows_map.pdf}
-\caption{Modelled coal flows per link (Mt/yr).}
-\label{fig:si-flows}
+    \centering
+    \includegraphics[width=0.5\linewidth]{flows_map.pdf}
+    \caption{Modelled coal flows per link (Mt/yr).}
+    \label{fig:si-flows}
 \end{figure}
 
-\subsection{Valuation}\label{si-valuation}
-Asset values do not depend on the simulation units. Revenue follows from capacity and Indian benchmarks for
-FY2023-24 (Table~\ref{tab:si-valuation}). An asset's value is its discounted EBITDA over 10 years plus a perpetuity,
-at a 10\% nominal discount rate. A day of lost output costs the contribution margin, which is revenue minus avoided
-variable cost. Capital damage is the damage fraction times the replacement value. The loss of a run is capital damage
-plus lost contribution margin over the 10-year horizon, discounted, in percent of the summed value of the 445 assets
-(USD 101 bn).
+\subsection{Valuation}
+\label{si-valuation}
 
-For asset $i$ with annual revenue $R_i$, EBITDA margin $m_i$, contribution margin $c_i$, replacement value $V_i$ and
-discount rate $r$, the cash flow in year $t = 0, \dots, T-1$ ($T = 10$) is
+Asset values do not depend on the simulation units. Revenue follows from
+capacity and Indian benchmarks for FY2023-24 (Table \ref{tab:si-valuation}). An
+asset's value is its discounted EBITDA over 10 years plus a perpetuity, at a
+10\% nominal discount rate. A day of lost output costs the contribution margin,
+which is revenue minus avoided variable cost. Capital damage is the damage
+fraction times the replacement value. The loss of a run is capital damage plus
+lost contribution margin over the 10-year horizon, discounted, in percent of the
+summed value of the 445 assets (USD 101 bn).
+
+For asset $i$ with annual revenue $R_i$, EBITDA margin $m_i$, contribution
+margin $c_i$, replacement value $V_i$ and discount rate $r$, the cash flow in
+year $t = 0, \dots, T - 1$ ($T = 10$) is
 \begin{equation}
-CF_{i,t} = m_i R_i - V_i \sum_{e \in t} d_{i,e} - c_i \frac{R_i}{Q_i} \sum_{\tau \in t} \max\{0,\, \bar{q}_{i,\tau} - q_{i,\tau}\},
+    CF_{i,t}
+    = m_i R_i
+      - V_i \sum_{e \in t} d_{i,e}
+      - c_i \frac{R_i}{Q_i} \sum_{\tau \in t} \max\{0,\, \bar{q}_{i,\tau} - q_{i,\tau}\},
 \end{equation}
-where $d_{i,e}$ is the damage fraction of hazard event $e$, $q_{i,\tau}$ the output on day $\tau$, $\bar{q}_{i,\tau}$ the
-seasonal normal output and $Q_i$ the normal annual output. Output above normal, for example after a client restocks,
-does not reduce the loss. The value is
+where $d_{i,e}$ is the damage fraction of hazard event $e$, $q_{i,\tau}$ the
+output on day $\tau$, $\bar{q}_{i,\tau}$ the seasonal normal output and $Q_i$
+the normal annual output. Output above normal, for example after a client
+restocks, does not reduce the loss. The value is
 \begin{equation}
-NPV_i = \sum_{t=0}^{T-1} \frac{CF_{i,t}}{(1+r)^{t}} + \frac{1}{(1+r)^{T-1}} \frac{m_i R_i}{r},
+    NPV_i = \sum_{t=0}^{T-1} \frac{CF_{i,t}}{(1 + r)^{t}}
+            + \frac{1}{(1 + r)^{T-1}} \frac{m_i R_i}{r},
 \end{equation}
-so climate costs enter only the explicit horizon. Without hazards and shortages, $NPV_i^0 = m_i R_i (1+r)/r$. The loss
-of a run is $\sum_i (NPV_i - NPV_i^0) / \sum_i NPV_i^0$. Insurance is not modelled.
+so climate costs enter only the explicit horizon. Without hazards and shortages,
+$NPV_i^0 = m_i R_i (1 + r)/r$. The loss of a run is
+$\sum_i (NPV_i - NPV_i^0) / \sum_i NPV_i^0$. Insurance is not modelled.
 
 \begin{table}[h]
-\caption{Valuation parameters (INR 83 per USD).}\label{tab:si-valuation}
-\footnotesize
-\begin{tabular}{@{}L{2.6cm}L{4.4cm}L{4.4cm}@{}}
-\toprule
- & Value & Basis \\
-\midrule
-Power plants & MW $\times$ 68\% load $\times$ 8,760 h $\times$ INR 4.6/kWh; EBITDA 27\%; contribution margin 40\% & Two-part tariff: capacity charge lost, fuel cost avoided \\
-Coal mines & Mt/yr $\times$ 51\% $\times$ INR 1,540/t; EBITDA 30\%; contribution margin 60\% & National output over modelled capacity; Coal India \\
-Coal terminals & 7 Mt/yr $\times$ INR 187/t; EBITDA 55\%; contribution margin 80\% & No terminal capacities in the data \\
-Discount rate & 10\% nominal & CERC financing norms \\
-Replacement value, plants & INR 8.34 crore/MW & National Electricity Plan (2021-22 prices) \\
-Replacement value, mines & INR 244 crore per Mt/yr & Coal India sanctions, FY2023-24 \\
-\botrule
-\end{tabular}
+    \caption{Valuation parameters (INR 83 per USD).}\label{tab:si-valuation}
+    \footnotesize
+    \begin{tabular}{@{}L{2.6cm}L{4.4cm}L{4.4cm}@{}}
+        \toprule                  & Value                                                                                              & Basis                                                    \\
+        \midrule Power plants     & MW $\times$ 68\% load $\times$ 8,760 h $\times$ INR 4.6/kWh; EBITDA 27\%; contribution margin 40\% & Two-part tariff: capacity charge lost, fuel cost avoided \\
+        Coal mines                & Mt/yr $\times$ 51\% $\times$ INR 1,540/t; EBITDA 30\%; contribution margin 60\%                    & National output over modelled capacity; Coal India       \\
+        Coal terminals            & 7 Mt/yr $\times$ INR 187/t; EBITDA 55\%; contribution margin 80\%                                  & No terminal capacities in the data                       \\
+        Discount rate             & 10\% nominal                                                                                       & CERC financing norms                                     \\
+        Replacement value, plants & INR 8.34 crore/MW                                                                                  & National Electricity Plan (2021-22 prices)               \\
+        Replacement value, mines  & INR 244 crore per Mt/yr                                                                            & Coal India sanctions, FY2023-24                          \\
+        \botrule
+    \end{tabular}
 \end{table}
 
 % ======================================================================== S2 MODEL
-\section{Model details}\label{si-model}
+\section{Model details}
+\label{si-model}
 
-This section follows the ODD protocol (Overview, Design concepts, Details) \cite{grimm_odd_2010}.
+This section follows the ODD protocol (Overview, Design concepts, Details)
+\cite{grimm_odd_2010}.
 
 \subsection{Purpose and entities}
-The model quantifies how floods and tropical cyclones turn into production losses and changes in asset value across
-India's coal and power supply chain, directly and through supplier--client links. The agents are the 445 assets. Each
-asset has a capacity, an input stock (plants), an output stock (mines and terminals), a production pipeline, open
-orders, a list of suppliers and clients, and active shocks. The time step is one day and each run covers 10 years. Assets
-are georeferenced; hazards reach them through their flood depths, the wind field at their location and the river
-basins their rail routes cross.
-Figure~\ref{fig:si-schematic} gives a schematic overview.
+
+The model quantifies how floods and tropical cyclones turn into production
+losses and changes in asset value across India's coal and power supply chain,
+directly and through supplier--client links. The agents are the 445 assets. Each
+asset has a capacity, an input stock (plants), an output stock (mines and
+terminals), a production pipeline, open orders, a list of suppliers and clients,
+and active shocks. The time step is one day and each run covers 10 years. Assets
+are georeferenced; hazards reach them through their flood depths, the wind field
+at their location and the river basins their rail routes cross. Figure
+\ref{fig:si-schematic} gives a schematic overview.
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.9\linewidth]{supply-chain-schema.png}
-    \caption{A schematic overview of the agent-based model. The full arrows indicate product flows whereas the dashed arrows indicate a flow of information.}
-\revtodo[Figure]{Redraw the schematic: rail links, rerouting/backup suppliers, seasonality, counterfactual (no-links) measurement.}
+    \caption{
+        A schematic overview of the agent-based model. The full arrows indicate
+        product flows whereas the dashed arrows indicate a flow of information.
+    }
     \label{fig:si-schematic}
 \end{figure}
 
 \subsection{Process overview and scheduling}
+
 Each day, in this order:
 \begin{enumerate}
-\item each asset forecasts its demand by exponential smoothing of the last 10 days;
-\item shipments whose transport time has elapsed are received;
-\item each asset sets its production from the forecast, its stock target, its backlog and its capacity, net of
-active shocks;
-\item plants use coal and order new coal up to their stock target, split over their suppliers by contracted share
-and available capacity;
-\item production enters a pipeline (mines 1--3 days, terminals 1 day, plants none);
-\item finished output is put to stock;
-\item orders and final demand are fulfilled first come, first served; unfilled parts stay on order;
-\item shocks recover;
-\item orders not fulfilled within 5 days are cancelled;
-\item lost output is booked against the seasonal normal output.
+    \item each asset forecasts its demand by exponential smoothing of the last
+          10 days;
+    \item shipments whose transport time has elapsed are received;
+    \item each asset sets its production from the forecast, its stock target,
+          its backlog and its capacity, net of active shocks;
+    \item plants use coal and order new coal up to their stock target, split
+          over their suppliers by contracted share and available capacity;
+    \item production enters a pipeline (mines 1--3 days, terminals 1 day, plants
+          none);
+    \item finished output is put to stock;
+    \item orders and final demand are fulfilled first come, first served;
+          unfilled parts stay on order;
+    \item shocks recover;
+    \item orders not fulfilled within 5 days are cancelled;
+    \item lost output is booked against the seasonal normal output.
 \end{enumerate}
 Hazard events are drawn before the run and delivered to the assets on their day.
 
 \subsection{Behavioural rules}
-Table~\ref{tab:si-rules} lists the rules of the base case and their sources. Each rule is varied in the robustness
-checks (Section~\ref{si-robustness}).
+
+Table \ref{tab:si-rules} lists the rules of the base case and their sources.
+Each rule is varied in the robustness checks (Supplementary Information 2).
 
 \begin{table}[h]
-\caption{Behavioural rules of the base case.}\label{tab:si-rules}
-\scriptsize
-\begin{tabular}{@{}L{2.3cm}L{5.4cm}L{4.0cm}@{}}
-\toprule
-Rule & Base case & Source \\
-\midrule
-Orders & Split over suppliers by contracted share times available capacity & Fuel supply agreements \\
-Substitution & Domestic grades substitute for each other; imported coal is a separate input & -- \\
-Backup suppliers & After 14 days with on-site stock below half the on-site target: up to 5 nearest unlinked mines or terminals within 1,000 km, 3 extra days of transport & Coal swaps, e-auctions \\
-Lost offtake & A mine sells half the offtake of a disrupted client elsewhere & E-auctions, other buyers \\
-Catch-up output & Output above normal after a client restocks is no gain & -- \\
-Spare capacity & 20\% above normal output; mines up to 45\% to build pithead stocks & Mines: March peak of monthly output, Ministry of Coal \\
-Minimum load & Plants produce nothing below 55\% of capacity & CEA flexible operation regulations \\
-Partial deliveries & The rest stays on order; cancelled after 5 days & -- \\
-Plant coal stocks & Seasonal targets for pithead and other plants with a persistent offset per plant, calibrated to observed stocks (Section~\ref{si-calibration}) & CEA Daily Coal Stock Reports, July 2024--October 2026 \\
-Pithead stocks & Mines produce to sales plus a seasonal stock target (at least 35 days); monsoon dispatch at most 1.10 times production & Ministry of Coal; Coal India offtake, Aug--Sep 2023 \\
-Seasons & Demand follows monthly coal consumption (0.88--1.11 of the annual mean); mine output in June--September capped at monthly production (0.79--0.92) & Ministry of Coal, Energy Cell Annual Report 2023-24 \\
-Rail transit & ceil(route km / (23.8 km/h $\times$ 24 h)) days on OpenStreetMap routes; links under 25 km local & Standing Committee on Railways (2024-25) \\
-Monsoon rail lag & 0--4.4 extra days by month & CEA reports: receipts at rail-fed vs pithead plants \\
-Rail closures & 10 days when a basin on the route has a flood of 50 years or more; 3 days when a cyclone of category 1+ enters it & RDSO bridge code para 4.2.2; documented closures 5--17 days \\
-\botrule
-\end{tabular}
+    \caption{Behavioural rules of the base case.}\label{tab:si-rules}
+    \scriptsize
+    \begin{tabular}{@{}L{2.3cm}L{5.4cm}L{4.0cm}@{}}
+        \toprule Rule      & Base case                                                                                                                                              & Source                                                      \\
+        \midrule Orders    & Split over suppliers by contracted share times available capacity                                                                                      & Fuel supply agreements                                      \\
+        Substitution       & Domestic grades substitute for each other; imported coal is a separate input                                                                           & --                                                          \\
+        Backup suppliers   & After 14 days with on-site stock below half the on-site target: up to 5 nearest unlinked mines or terminals within 1,000 km, 3 extra days of transport & Coal swaps, e-auctions                                      \\
+        Lost offtake       & A mine sells half the offtake of a disrupted client elsewhere                                                                                          & E-auctions, other buyers                                    \\
+        Catch-up output    & Output above normal after a client restocks is no gain                                                                                                 & --                                                          \\
+        Spare capacity     & 20\% above normal output; mines up to 45\% to build pithead stocks                                                                                     & Mines: March peak of monthly output, Ministry of Coal       \\
+        Minimum load       & Plants produce nothing below 55\% of capacity                                                                                                          & CEA flexible operation regulations                          \\
+        Partial deliveries & The rest stays on order; cancelled after 5 days                                                                                                        & --                                                          \\
+        Plant coal stocks  & Seasonal targets for pithead and other plants with a persistent offset per plant, calibrated to observed stocks (Section \ref{si-calibration})         & CEA Daily Coal Stock Reports, July 2024--October 2026       \\
+        Pithead stocks     & Mines produce to sales plus a seasonal stock target (at least 35 days); monsoon dispatch at most 1.10 times production                                 & Ministry of Coal; Coal India offtake, Aug--Sep 2023         \\
+        Seasons            & Demand follows monthly coal consumption (0.88--1.11 of the annual mean); mine output in June--September capped at monthly production (0.79--0.92)      & Ministry of Coal, Energy Cell Annual Report 2023-24         \\
+        Rail transit       & ceil(route km / (23.8 km/h $\times$ 24 h)) days on OpenStreetMap routes; links under 25 km local                                                       & Standing Committee on Railways (2024-25)                    \\
+        Monsoon rail lag   & 0--4.4 extra days by month                                                                                                                             & CEA reports: receipts at rail-fed vs pithead plants         \\
+        Rail closures      & 10 days when a basin on the route has a flood of 50 years or more; 3 days when a cyclone of category 1+ enters it                                      & RDSO bridge code para 4.2.2; documented closures 5--17 days \\
+        \botrule
+    \end{tabular}
 \end{table}
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=0.75\linewidth]{coal_seasonality.pdf}
-\caption{Monthly coal production and consumption relative to their annual mean (Ministry of Coal, FY2022-23 and
-FY2023-24), as used in the model.}
-\label{fig:si-seasons}
+    \centering
+    \includegraphics[width=0.55\linewidth]{coal_seasonality.pdf}
+    \caption{
+        Monthly coal production and consumption relative to their annual mean
+        (Ministry of Coal, FY2022-23 and FY2023-24), as used in the model.
+    }
+    \label{fig:si-seasons}
 \end{figure}
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=0.6\linewidth]{rail_routes.pdf}
-\caption{Rail routes of the supply-chain links (OpenStreetMap) and local links.}
-\label{fig:si-rail}
+    \centering
+    \includegraphics[width=0.45\linewidth]{rail_routes.pdf}
+    \caption{
+        Rail routes of the supply-chain links (OpenStreetMap) and local links.
+    }
+    \label{fig:si-rail}
 \end{figure}
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{rail_lag.pdf}
-\caption{Seasonal rail lag. (a) Coal received over coal burnt at rail-fed and pithead plants (CEA reports, July
-2024--October 2026). (b) Extra transit days on rail links in the model.}
-\label{fig:si-rail-lag}
+    \centering
+    \includegraphics[width=\linewidth]{rail_lag.pdf}
+    \caption{
+        Seasonal rail lag. (a) Coal received over coal burnt at rail-fed and
+        pithead plants (CEA reports, July 2024--October 2026). (b) Extra transit
+        days on rail links in the model.
+    }
+    \label{fig:si-rail-lag}
 \end{figure}
 
 \subsection{Design concepts}
-\textbf{Emergence:} supply-chain losses arise from shortages at plants whose suppliers are down, and from lost sales
-at mines and terminals whose clients are down. \textbf{Adaptation:} plants switch to backup suppliers when their stock
-runs low; mines sell part of a lost client's offtake elsewhere. \textbf{Sensing:} assets know their own stocks, orders
-and capacity, and whether a supplier can deliver. \textbf{Stochasticity:} hazard events, production and transport
-times, the monsoon rail lag and plant stock offsets are random. Each run has its own seed, and paired experiments share
-seeds. \textbf{Observation:} capital damage and lost output per asset and day, plant stocks, and the loss of the
-portfolio of 445 assets.
+
+\textbf{Emergence:} supply-chain losses arise from shortages at plants whose
+suppliers are down, and from lost sales at mines and terminals whose clients are
+down. \textbf{Adaptation:} plants switch to backup suppliers when their stock
+runs low; mines sell part of a lost client's offtake elsewhere.
+\textbf{Sensing:} assets know their own stocks, orders and capacity, and whether
+a supplier can deliver. \textbf{Stochasticity:} hazard events, production and
+transport times, the monsoon rail lag and plant stock offsets are random. Each
+run has its own seed, and paired experiments share seeds. \textbf{Observation:}
+capital damage and lost output per asset and day, plant stocks, and the loss of
+the portfolio of 445 assets.
 
 \subsection{Recovery}
-Plants and terminals produce nothing until restored. Mines produce nothing for half their downtime (dewatering) and
-then recover linearly (Fig.~\ref{fig:si-recovery}). A flood that hits an asset under repair adds damage only beyond
-the damage under repair.
+
+Plants and terminals produce nothing until restored. Mines produce nothing for
+half their downtime (dewatering) and then recover linearly (Fig.
+\ref{fig:si-recovery}). A flood that hits an asset under repair adds damage only
+beyond the damage under repair.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=0.6\linewidth]{recovery_profiles.pdf}
-\caption{Capacity after a flood: plants and terminals (step), mines (dewatering, then linear), and the submitted linear
-recovery.}
-\label{fig:si-recovery}
+    \centering
+    \includegraphics[width=0.55\linewidth]{recovery_profiles.pdf}
+    \caption{
+        Capacity after a flood: plants and terminals (step), mines (dewatering,
+        then linear).
+    }
+    \label{fig:si-recovery}
 \end{figure}
 
-\subsection{Measuring the supply-chain loss}\label{si-decomposition}
-The supply-chain loss is measured as a counterfactual. Each experiment is run three times on the same random seeds,
-so with the same hazard events and the same other random draws: with links ($L$); with links but without rail
-closures and the monsoon rail lag ($L^{\mathrm{norail}}$); and without links ($L^{\mathrm{iso}}$), where every asset sells
-its whole output to final demand and needs no deliveries. Per run, the loss is split into
+\subsection{Measuring the supply-chain loss}
+\label{si-decomposition}
+
+The supply-chain loss is measured as a counterfactual. Each experiment is run
+three times on the same random seeds, so with the same hazard events and the
+same other random draws: with links ($L$); with links but without rail closures
+and the monsoon rail lag ($L^{\mathrm{norail}}$); and without links
+($L^{\mathrm{iso}}$), where every asset sells its whole output to final demand
+and needs no deliveries. Per run, the loss is split into
 \begin{align}
-L^{\mathrm{cap}} &= \text{capital damage}, & L^{\mathrm{dir}} &= L^{\mathrm{iso}} - L^{\mathrm{cap}},\\
-L^{\mathrm{com}} &= L^{\mathrm{norail}} - L^{\mathrm{iso}}, & L^{\mathrm{rail}} &= L - L^{\mathrm{norail}}.
+    L^{\mathrm{cap}} & = \text{capital damage},                  & L^{\mathrm{dir}}  & = L^{\mathrm{iso}} - L^{\mathrm{cap}}, \\
+    L^{\mathrm{com}} & = L^{\mathrm{norail}} - L^{\mathrm{iso}}, & L^{\mathrm{rail}} & = L - L^{\mathrm{norail}}.
 \end{align}
-Capital damage is the same in all three runs. $L^{\mathrm{dir}}$ is the lost output of the assets hit;
-$L^{\mathrm{com}} + L^{\mathrm{rail}}$ is the supply-chain loss, through commercial links and through rail transport.
-The supply-chain share is the mean supply-chain loss over the mean loss, over all runs and over the worst 5\% of runs by
-total loss. The loss in years without floods or cyclones, when plants run short of coal in the monsoon, is measured on
-runs without hazards on the same seeds; it is part of the supply-chain loss, not added to it. The robustness checks
-use the same pairing for every comparison (Section~\ref{si-robustness}).
+Capital damage is the same in all three runs. $L^{\mathrm{dir}}$ is the lost
+output of the assets hit; $L^{\mathrm{com}} + L^{\mathrm{rail}}$ is the
+supply-chain loss, through commercial links and through rail transport. The
+supply-chain share is the mean supply-chain loss over the mean loss, over all
+runs and over the worst 5\% of runs by total loss. The loss in years without
+floods or cyclones, when plants run short of coal in the monsoon, is measured on
+runs without hazards on the same seeds; it is part of the supply-chain loss, not
+added to it. The robustness checks use the same pairing for every comparison
+(Supplementary Information 2).
 
 % ======================================================================== S3 HAZARDS
-\section{Hazards and vulnerability}\label{si-hazards}
+\section{Hazards and vulnerability}
+\label{si-hazards}
 
 \subsection{Climate scenarios}
-The present climate uses the present flood maps and the observed cyclone rates. SSP1-2.6 and SSP5-8.5 use the GIRI
-flood maps for 2051--2100 and the cyclone frequencies per category for 2075 from Knutson et al.\ (2020)
-\cite{knutson_tropical_2020}, converted to the 1980--2025 baseline following Jewson (2021) \cite{jewson_interpretation_2022}.
-Rate multipliers: SSP1-2.6, categories 0--3 $\times$ 0.98 and 4--5 $\times$ 1.02; SSP5-8.5, categories 0--3
-$\times$ 0.93 and 4--5 $\times$ 1.07; tropical depressions unchanged. The 10th and 90th percentiles of the Knutson
-projections are robustness variants. Coastal floods use Aqueduct (Ward et al.\ 2020): RCP8.5 2080 for SSP5-8.5 and
-RCP4.5 2080 for SSP1-2.6 (Aqueduct has no RCP2.6). All scenarios are stationary.
+
+The present climate uses the present flood maps and the observed cyclone rates.
+SSP1-2.6 and SSP5-8.5 use the GIRI flood maps for 2051--2100 and the cyclone
+frequencies per category for 2075 from Knutson et al.\ (2020)
+\cite{knutson_tropical_2020}, converted to the 1980--2025 baseline following
+Jewson (2021) \cite{jewson_interpretation_2022}. Rate multipliers: SSP1-2.6,
+categories 0--3 $\times$ 0.98 and 4--5 $\times$ 1.02; SSP5-8.5, categories 0--3
+$\times$ 0.93 and 4--5 $\times$ 1.07; tropical depressions unchanged. The 10th
+and 90th percentiles of the Knutson projections are robustness variants. Coastal
+floods use Aqueduct (Ward et al.\ 2020): RCP8.5 2080 for SSP5-8.5 and RCP4.5
+2080 for SSP1-2.6 (Aqueduct has no RCP2.6). All scenarios are stationary.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{climate_scenarios.pdf}
-\caption{Climate scenarios. (a) River flood depths at the assets by return period (GIRI). (b) Change in cyclone
-frequency by category (Knutson et al.\ 2020, 2075).}
-\label{fig:si-scenarios}
+    \centering
+    \includegraphics[width=\linewidth]{climate_scenarios.pdf}
+    \caption{
+        Climate scenarios. (a) River flood depths at the assets by return period
+        (GIRI). (b) Change in cyclone frequency by category (Knutson et
+        al.\ 2020, 2075).
+    }
+    \label{fig:si-scenarios}
 \end{figure}
 
 \subsection{Floods}
-\textbf{Depths.} River flood depths at each asset are the maximum of the GIRI pixels within 0.01$^\circ$, for return
-periods of 5 to 1,000 years. This is the statistic of Kerkhofs et al.\ (2025) \cite{kerkhofs_asset-level_2025}. The
-mean within 1 km and the asset's own pixel are robustness variants. Coastal depths come from Aqueduct and use the same
-statistic. Protection is the present-climate depth at the protection return period. An event affects an asset only
-through the depth above protection.
 
-\textbf{Events.} Floods are simulated per river basin (HydroBASINS level 6) and return-period bin
-$[T_k, T_{k+1})$, at annual rate $1/T_k - 1/T_{k+1}$ and with the depth of $T_k$. Daily rates follow the
-basin's seasonal discharge profile (GloFAS-ERA5, 1979--2015, shifted by 20 days). For 5 days after a cyclone enters a
-basin, its flood rate is multiplied by $\alpha_b \geq 1$; the background rate is lowered so that the annual rate
-stays $1/T$. $\alpha_b$ is the ratio of flood onsets observed in cyclone windows to those expected from the
-month-specific rate on other days (171 storms, 1980--2015), shrunk towards 1 with a Gamma(2,2) prior. Across the
-437 basins, $\alpha_b$ has mean 1.22 and maximum 3.31. Basins flood independently of each other. Coastal floods are
-simulated per coastal segment of at most 200 km, timed by the monthly cyclone genesis of the Bay of Bengal or the
-Arabian Sea.
+\textbf{Depths.} River flood depths at each asset are the maximum of the GIRI
+pixels within 0.01$^ \circ$, for return periods of 5 to 1,000 years. This is the
+statistic of Kerkhofs et al.\ (2025) \cite{kerkhofs_asset-level_2025}. The mean
+within 1 km and the asset's own pixel are robustness variants. Coastal depths
+come from Aqueduct and use the same statistic. Protection is the present-climate
+depth at the protection return period. An event affects an asset only through
+the depth above protection.
 
-\revtodo[Figure]{Map of $\alpha_b$ by basin (\texttt{scripts/calibrate\_tc\_flood.py}).}
+\textbf{Events.} Floods are simulated per river basin (HydroBASINS level 6) and
+return-period bin $[T_k, T_{k+1})$, at annual rate $1/T_k - 1/T_{k+1}$ and with
+the depth of $T_k$. Daily rates follow the basin's seasonal discharge profile
+(GloFAS-ERA5, 1979--2015, shifted by 20 days). For 5 days after a cyclone enters
+a basin, its flood rate is multiplied by $\alpha_b \geq 1$; the background rate
+is lowered so that the annual rate stays $1/T$. $\alpha_b$ is the ratio of flood
+onsets observed in cyclone windows to those expected from the month-specific
+rate on other days (171 storms, 1980--2015), shrunk towards 1 with a Gamma(2,2)
+prior. Across the 437 basins, $\alpha_b$ has mean 1.22 and maximum 3.31. Basins
+flood independently of each other. Coastal floods are simulated per coastal
+segment of at most 200 km, timed by the monthly cyclone genesis of the Bay of
+Bengal or the Arabian Sea.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{hazard_exposure.pdf}
-\caption{Hazard exposure of the assets: 100-year river flood depth (present climate) and annual rate of winds above
-25.7 m/s.}
-\label{fig:si-exposure}
+    \centering
+    \includegraphics[width=0.65\linewidth]{hazard_exposure.pdf}
+    \caption{
+        Hazard exposure of the assets: 100-year river flood depth (present
+        climate) and annual rate of winds above 25.7 m/s.
+    }
+    \label{fig:si-exposure}
 \end{figure}
 
-\textbf{Damage and downtime.} Capital damage follows the Hazus power-plant curve for all assets (FEMA, Hazus-MH 2.1 Flood Technical Manual, Table 7.9): 8.2\% of
-replacement value at 1 m, 16.4\% at 2 m, and 30\% from 3.05 m. No published curve exists for coal mines or terminals
-(Fig.~\ref{fig:si-damage}). Downtime follows the Hazus restoration times by depth and occupancy class
-(FEMA 2022, Hazus Flood Model Technical Manual 5.1, Tables 6-7 and 6-14). Plants and terminals are COM4 (480, 630, 720 and 900 days for 0--4, 4--8, 8--12 and more than 12 ft) and
-mines are IND4 (540, 690, 780 and 900 days). Assets keep running below a functionality threshold above protection:
-1.22 m for plants (Hazus-MH 2.1, Table 7.9: switchgear assumed 3 ft above grade) and 0.3 m for terminals and mines (Pregnolato et al.\ 2017: roads
-impassable). Between 0.3 and 1.22 m, terminals and mines lose access for 7 days, rising linearly to 50 days
-(terminals; Krishnapatnam 2015) and 30 days (mines; Dipka 2019). Hazus times apply from 1.22 m.
+\textbf{Damage and downtime.} Capital damage follows the Hazus power-plant curve
+for all assets (FEMA, Hazus-MH 2.1 Flood Technical Manual, Table 7.9): 8.2\% of
+replacement value at 1 m, 16.4\% at 2 m, and 30\% from 3.05 m. No published
+curve exists for coal mines or terminals (Fig. \ref{fig:si-damage}). Downtime
+follows the Hazus restoration times by depth and occupancy class (FEMA 2022,
+Hazus Flood Model Technical Manual 5.1, Tables 6-7 and 6-14). Plants and
+terminals are COM4 (480, 630, 720 and 900 days for 0--4, 4--8, 8--12 and more
+than 12 ft) and mines are IND4 (540, 690, 780 and 900 days). Assets keep running
+below a functionality threshold above protection: 1.22 m for plants (Hazus-MH
+2.1, Table 7.9: switchgear assumed 3 ft above grade) and 0.3 m for terminals and
+mines (Pregnolato et al.\ 2017: roads impassable). Between 0.3 and 1.22 m,
+terminals and mines lose access for 7 days, rising linearly to 50 days
+(terminals; Krishnapatnam 2015) and 30 days (mines; Dipka 2019). Hazus times
+apply from 1.22 m.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{damage_curves.pdf}
-\caption{Capital damage curves. (a) Floods: Hazus power-plant curve (FEMA, Hazus-MH 2.1; used) and steeper published alternatives.
-(b) Cyclones: Emanuel (2011).}
-\label{fig:si-damage}
+    \centering
+    \includegraphics[width=0.6\linewidth]{damage_curves.pdf}
+    \caption{
+        Capital damage curves. (a) Floods: Hazus power-plant curve (FEMA,
+        Hazus-MH 2.1; used) and steeper published alternatives. (b) Cyclones:
+        Emanuel (2011).
+    }
+    \label{fig:si-damage}
 \end{figure}
 
 \subsection{Tropical cyclones}
-The event set is built from IBTrACS v04r01 (issued 30 October 2026): 455 North Indian Ocean storms of 1980--2025,
-each with 10 synthetic tracks from CLIMADA's random-walk perturbation (5,005 tracks, seed 54). Storms arrive as a
-Poisson process per Saffir-Simpson category at the observed annual rates (tropical depressions 4.98, tropical storms
-3.11, categories 1--5: 0.63, 0.50, 0.22, 0.39, 0.07). Wind at the assets follows the ER11 wind field of CLIMADA.
-Capital damage follows Emanuel (2011) with a threshold of 25.7 m/s and half damage at 74.7 m/s. Downtime follows the
-curve derived in Section~\ref{ap-disruption}. Terminals close for at least 4 days when the wind reaches 17.5 m/s (IMD
-cyclonic storm), as documented for Visakhapatnam (Hudhud), Paradip and Dhamra (Fani), and Mundra and Kandla
-(Biparjoy).
 
-\subsection{Trend in cyclone counts}\label{regression-tc}
-The cyclone arrival rates are estimated on 1980--2025, the satellite era. To check that this period has no trend in
-storm counts, the annual number of North Indian Ocean storms in IBTrACS ($Y_t$) is regressed on the centred year
-($X_t$): $Y_t = \beta_0 + \beta_1 X_t + \epsilon_t$ (OLS, 46 seasons). The trend is not significant: $\beta_1 = 0.052$
-storms per year (standard error 0.038, $p = 0.17$, 95\% interval $-0.024$ to $0.129$); $\beta_0 = 9.89$; $R^2 = 0.04$
-(Table~\ref{tab:regression-results}).
+The event set is built from IBTrACS v04r01 (issued 30 October 2026): 455 North
+Indian Ocean storms of 1980--2025, each with 10 synthetic tracks from CLIMADA's
+random-walk perturbation (5,005 tracks, seed 54). Storms arrive as a Poisson
+process per Saffir-Simpson category at the observed annual rates (tropical
+depressions 4.98, tropical storms 3.11, categories 1--5: 0.63, 0.50, 0.22, 0.39,
+0.07). Wind at the assets follows the ER11 wind field of CLIMADA. Capital damage
+follows Emanuel (2011) with a threshold of 25.7 m/s and half damage at 74.7 m/s.
+Downtime follows the curve derived in Section \ref{ap-disruption}. Terminals
+close for at least 4 days when the wind reaches 17.5 m/s (IMD cyclonic storm),
+as documented for Visakhapatnam (Hudhud), Paradip and Dhamra (Fani), and Mundra
+and Kandla (Biparjoy).
+
+\subsection{Trend in cyclone counts}
+\label{regression-tc}
+
+The cyclone arrival rates are estimated on 1980--2025, the satellite era. To
+check that this period has no trend in storm counts, the annual number of North
+Indian Ocean storms in IBTrACS ($Y_t$) is regressed on the centred year ($X_t$):
+$Y_t = \beta_0 + \beta_1 X_t + \epsilon_t$ (OLS, 46 seasons). The trend is not
+significant: $\beta_1 = 0.052$ storms per year (standard error 0.038,
+$p = 0.17$, 95\% interval $-0.024$ to $0.129$); $\beta_0 = 9.89$; $R^2 = 0.04$
+(Table \ref{tab:regression-results}).
 
 \begin{table}[h]
-\caption{Trend in annual North Indian Ocean storm counts, IBTrACS 1980--2025 (OLS).}\label{tab:regression-results}
-\footnotesize
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
- & Coefficient & Std.\ error & $t$ & $p$ & 95\% interval \\
-\midrule
-Intercept & 9.891 & 0.503 & 19.66 & $<$0.001 & [8.877, 10.905] \\
-Year (centred) & 0.052 & 0.038 & 1.38 & 0.174 & [$-$0.024, 0.129] \\
-\botrule
-\end{tabular}
+    \caption{
+        Trend in annual North Indian Ocean storm counts, IBTrACS 1980--2025
+        (OLS).
+    }\label{tab:regression-results}
+    \footnotesize
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule           & Coefficient & Std.\ error &   $t$ &      $p$ &     95\% interval \\
+        \midrule Intercept &       9.891 &       0.503 & 19.66 & $<$0.001 &   [8.877, 10.905] \\
+        Year (centred)     &       0.052 &       0.038 &  1.38 &    0.174 & [$-$0.024, 0.129] \\
+        \botrule
+    \end{tabular}
 \end{table}
 
-\subsection{Deriving realistic disruption days for tropical cyclone storms} \label{ap-disruption}
-\revtodo[R2.3]{Mocha (Myanmar) and Sitrang (Bangladesh source) are not Indian events: keep with a justification or drop and refit.}
-The damage curves by Emanuel (2011) are used to translate tropical cyclone wind speeds into asset damages; however, these cannot be used to translate these wind speeds into power disruptions. To the best of our knowledge, no such curves have been developed in the current literature that are readily applicable to the Indian power sector. As such, we are forced to derive such curves ourselves. This section describes how we calibrated a downtime curve on India-specific case studies.
+\subsection{Deriving realistic disruption days for tropical cyclone storms}
+\label{ap-disruption}
 
-Previous academic literature has mostly focused on the development of predictive models for the extent of power disruption following natural disasters. Some of this literature also provides summary statistics on the expected duration of tropical cyclone induced power disruption \cite{mo_daily_2025} or has developed datasets that could be used to calibrate such curves such as \cite{brelsford_dataset_2024} for the United States. Even though these studies are useful for our analysis by providing us with some baseline levels, there exist large differences in power disruption durations across regions. As a result, we cannot take these results directly and implement them into our model. 
+\revtodo[R2.3]{Mocha (Myanmar) and Sitrang (Bangladesh source) are not Indian
+    events: keep with a justification or drop and refit.}
+The damage curves by Emanuel (2011) are used to translate tropical cyclone wind
+speeds into asset damages; however, these cannot be used to translate these wind
+speeds into power disruptions. To the best of our knowledge, no such curves have
+been developed in the current literature that are readily applicable to the
+Indian power sector. As such, we are forced to derive such curves ourselves.
+This section describes how we calibrated a downtime curve on India-specific case
+studies.
 
-Therefore, we decide to base our estimates of power disruptions on historic case studies of tropical cyclone impacts in India. Instead of performing a comprehensive empirical estimation, we focus on deriving best effort estimates with uncertainty bounds.
+Previous academic literature has mostly focused on the development of predictive
+models for the extent of power disruption following natural disasters. Some of
+this literature also provides summary statistics on the expected duration of
+tropical cyclone induced power disruption \cite{mo_daily_2025} or has developed
+datasets that could be used to calibrate such curves such as
+\cite{brelsford_dataset_2024} for the United States. Even though these studies
+are useful for our analysis by providing us with some baseline levels, there
+exist large differences in power disruption durations across regions. As a
+result, we cannot take these results directly and implement them into our model.
+
+Therefore, we decide to base our estimates of power disruptions on historic case
+studies of tropical cyclone impacts in India. Instead of performing a
+comprehensive empirical estimation, we focus on deriving best effort estimates
+with uncertainty bounds.
 
 \subsubsection{Case Studies}
-The case studies are based on the most recent tropical cyclones in India. The list of cyclones, wind speeds and Saffir-Simpson categories are derived from \url{worlddata.info}. Please note that the categories are defined at the time of landfall. This can be different from the maximum category. For example, cyclone Amphan was at its peak a Category 5 cyclone; however, at the time of landfall it was reduced to a category 2 or 3 tropical cyclone. Therefore, it is included as a category 2/3 in the below case studies. Besides a direct estimate of the number of disruption days based on new articles, we also include a range which is subsequently used to construct the uncertainty bounds.
+
+The case studies are based on the most recent tropical cyclones in India. The
+list of cyclones, wind speeds and Saffir-Simpson categories are derived from
+\url{worlddata.info}. Please note that the categories are defined at the time of
+landfall. This can be different from the maximum category. For example, cyclone
+Amphan was at its peak a Category 5 cyclone; however, at the time of landfall it
+was reduced to a category 2 or 3 tropical cyclone. Therefore, it is included as
+a category 2/3 in the below case studies. Besides a direct estimate of the
+number of disruption days based on new articles, we also include a range which
+is subsequently used to construct the uncertainty bounds.
 
 \paragraph{Nilam - Tropical Storm [23.61 m/s]}
-The storm made landfall on October 31st, 2012. Already a day later, the Wall Street Journal and New York Times reported that power had been restored in many places with still some disruptions [\href{https://archive.nytimes.com/india.blogs.nytimes.com/2012/11/01/eight-dead-and-over-8000-hit-by-cyclone-nilam/}{source}, \href{https://www.wsj.com/articles/BL-IRTB-17112}{source}]. The Hindu reported the following day that power had been restored for the most part [\href{https://www.thehindu.com/news/cities/chennai/Post-cyclone-a-day-of-relief-from-power-cuts/article12063573.ece}{source}]. Therefore, we can assume a disruption duration of approximately 2 days (+/- 1 day).
+
+The storm made landfall on October 31st, 2012. Already a day later, the Wall
+Street Journal and New York Times reported that power had been restored in many
+places with still some disruptions
+[\href{https://archive.nytimes.com/india.blogs.nytimes.com/2012/11/01/eight-dead-and-over-8000-hit-by-cyclone-nilam/}{source},
+\href{https://www.wsj.com/articles/BL-IRTB-17112}{source}]. The Hindu reported
+the following day that power had been restored for the most part
+[\href{https://www.thehindu.com/news/cities/chennai/Post-cyclone-a-day-of-relief-from-power-cuts/article12063573.ece}{source}].
+Therefore, we can assume a disruption duration of approximately 2 days (+/- 1
+day).
 
 \paragraph{Sitrang - Tropical Storm [23.61 m/s]}
-The storm Sitrang made landfall on October 24th. The next day, the State Minister for Power, Energy, and Mineral Resources reported that all power will be restored by October 26th [\href{https://www.thedailystar.net/special-events/cyclone-sitrang/news/70-power-restored-coastal-areas-evening-nasrul-3151911}{source}]. Therefore, we assume a disruption duration of approximately 2 days (+/- 1 day).
+
+The storm Sitrang made landfall on October 24th. The next day, the State
+Minister for Power, Energy, and Mineral Resources reported that all power will
+be restored by October 26th
+[\href{https://www.thedailystar.net/special-events/cyclone-sitrang/news/70-power-restored-coastal-areas-evening-nasrul-3151911}{source}].
+Therefore, we assume a disruption duration of approximately 2 days (+/- 1 day).
 
 \paragraph{Yaas - Category 1 [41.2 m/s]}
-Yaas made landfall on May 26th, 2021. On June 1st, the Times of India reported that most of the power had been restored [\href{https://timesofindia.indiatimes.com/city/bhubaneswar/power-supply-restored-in-yaas-hit-areas/articleshow/83138130.cms}{source}]. Therefore, we can assume a disruption duration of approximately 5 days (+/- 2 days).
+
+Yaas made landfall on May 26th, 2021. On June 1st, the Times of India reported
+that most of the power had been restored
+[\href{https://timesofindia.indiatimes.com/city/bhubaneswar/power-supply-restored-in-yaas-hit-areas/articleshow/83138130.cms}{source}].
+Therefore, we can assume a disruption duration of approximately 5 days (+/- 2
+days).
 
 \paragraph{Amphan - Category 2/3 [51.29 m/s]}
-The storm made landfall on May 20th, 2020. On the 26th of May, the New Indian Express communicated that almost all power supply had been restored [\href{https://www.newindianexpress.com/cities/bhubaneswar/2020/May/26/cyclone-amphan-aftermath-power-supply-restored-in-affected-districts-2147961.html}{source}], resulting in an estimated disruption duration of approximately 6 days (+/- 2 days).
+
+The storm made landfall on May 20th, 2020. On the 26th of May, the New Indian
+Express communicated that almost all power supply had been restored
+[\href{https://www.newindianexpress.com/cities/bhubaneswar/2020/May/26/cyclone-amphan-aftermath-power-supply-restored-in-affected-districts-2147961.html}{source}],
+resulting in an estimated disruption duration of approximately 6 days (+/- 2
+days).
 
 \paragraph{Biparjoy - Category 3 [54 m/s]}
-The tropical cyclone made landfall on June 16, 2023. On June 23rd, the Times of India reported that power was back in most of the cyclone-hit villages [\href{https://timesofindia.indiatimes.com/city/ahmedabad/power-back-in-most-of-cyclone-hit-villages/articleshow/101204239.cms}{source}]. Therefore, we can assume a disruption duration of approximately 7 days (+/- 2 days).
+
+The tropical cyclone made landfall on June 16, 2023. On June 23rd, the Times of
+India reported that power was back in most of the cyclone-hit villages
+[\href{https://timesofindia.indiatimes.com/city/ahmedabad/power-back-in-most-of-cyclone-hit-villages/articleshow/101204239.cms}{source}].
+Therefore, we can assume a disruption duration of approximately 7 days (+/- 2
+days).
 
 \paragraph{Fani - Category 4 [59.2 m/s]}
-Cyclone Fani made landfall on May 3rd in Odisha. In the most severely affected area, only 48\% of the electricity consumption was restored after 30 days [\href{https://www.ndtv.com/india-news/month-after-cyclone-fani-48-puri-residents-still-without-electricity-2046607}{source}]. Other sources confirm that the majority of power was restored in other areas already 11 days after the disaster [\href{https://science.thewire.in/society/urban/puri-district-left-without-electricity-eleven-days-after-cyclone-fani/}{source}]. Based on this information, we can estimate the number of disruption days anywhere between 11 days and 40 days (25 +- 15days), depending on impact location.
+
+Cyclone Fani made landfall on May 3rd in Odisha. In the most severely affected
+area, only 48\% of the electricity consumption was restored after 30 days
+[\href{https://www.ndtv.com/india-news/month-after-cyclone-fani-48-puri-residents-still-without-electricity-2046607}{source}].
+Other sources confirm that the majority of power was restored in other areas
+already 11 days after the disaster
+[\href{https://science.thewire.in/society/urban/puri-district-left-without-electricity-eleven-days-after-cyclone-fani/}{source}].
+Based on this information, we can estimate the number of disruption days
+anywhere between 11 days and 40 days (25 +- 15days), depending on impact
+location.
 
 \paragraph{Hudhud - Category 4 [60 m/s]}
-The tropical cyclone Hudhud made landfall on October 12th with power disruptions of at least 6 days before any recovery [\href{https://www.newindianexpress.com/states/andhra-pradesh/2014/Oct/13/no-power-for-another-five-days-670925.html}{source}] and up to 25 days for more rural areas [\href{https://www.deccanchronicle.com/141025/nation-current-affairs/article/cyclone-hudhud-pushes-andhra-pradesh-no-power-cut-darkness}{source}]. Therefore, we can estimate the disruption days around 20 days (+/- 5 days).
+
+The tropical cyclone Hudhud made landfall on October 12th with power disruptions
+of at least 6 days before any recovery
+[\href{https://www.newindianexpress.com/states/andhra-pradesh/2014/Oct/13/no-power-for-another-five-days-670925.html}{source}]
+and up to 25 days for more rural areas
+[\href{https://www.deccanchronicle.com/141025/nation-current-affairs/article/cyclone-hudhud-pushes-andhra-pradesh-no-power-cut-darkness}{source}].
+Therefore, we can estimate the disruption days around 20 days (+/- 5 days).
 
 \paragraph{Tauktae - Category 4 [61 m/s]}
-The cyclone made landfall on 16th of May 2021. On the 26th of May, the New Indian Express reported that power was yet to be restored in some parts of the affected area but the majority of power (approx 95\%) was restored [\href{https://www.newindianexpress.com/nation/2021/May/26/cyclone-tauktae-power-supply-yet-to-be-restored-in-gujarats-450-villages-2307915.html}{source}]. Therefore, we can assume a disruption duration of approximately  11 days (+/- 2 days).
+
+The cyclone made landfall on 16th of May 2021. On the 26th of May, the New
+Indian Express reported that power was yet to be restored in some parts of the
+affected area but the majority of power (approx 95\%) was restored
+[\href{https://www.newindianexpress.com/nation/2021/May/26/cyclone-tauktae-power-supply-yet-to-be-restored-in-gujarats-450-villages-2307915.html}{source}].
+Therefore, we can assume a disruption duration of approximately 11 days (+/- 2
+days).
 
 \paragraph{Mocha - Category 5 [75 m/s]}
-Following the category 5 tropical cyclone Mocha on 14th of May, it took governments more than one month to restore infrastructure and other damaged assets including power networks [\href{https://www.moswrr.gov.mm/storage/publication/64dc488a99b7c-1692158090.pdf}{source}]. After this one month period, still some electricity networks were being repaired in more rural areas as of June 27th 2023 [\href{https://www.moswrr.gov.mm/storage/publication/64dc488a99b7c-1692158090.pdf}{source}]. Therefore, we can assume a disruption duration of approximately 40 days (+/- 10 days).
+
+Following the category 5 tropical cyclone Mocha on 14th of May, it took
+governments more than one month to restore infrastructure and other damaged
+assets including power networks
+[\href{https://www.moswrr.gov.mm/storage/publication/64dc488a99b7c-1692158090.pdf}{source}].
+After this one month period, still some electricity networks were being repaired
+in more rural areas as of June 27th 2023
+[\href{https://www.moswrr.gov.mm/storage/publication/64dc488a99b7c-1692158090.pdf}{source}].
+Therefore, we can assume a disruption duration of approximately 40 days (+/- 10
+days).
 
 \subsubsection{Translating Case Study Results into Damage Curves}
-By fitting a model to the results of the case study, we can estimate a damage curve. Given the large uncertainty associated to these estimates due to limitations and biases discussed in section \ref{sec-lim-bias}, we also construct uncertainty bounds around these estimates and provide robustness checks against them.
 
-We follow the same general structure as Emanuel (2011) and use a sigmoid style function, but we add additional parameters to increase its flexibility,
+By fitting a model to the results of the case study, we can estimate a damage
+curve. Given the large uncertainty associated to these estimates due to
+limitations and biases discussed in section \ref{sec-lim-bias}, we also
+construct uncertainty bounds around these estimates and provide robustness
+checks against them.
+
+We follow the same general structure as Emanuel (2011) and use a sigmoid style
+function, but we add additional parameters to increase its flexibility,
 
 \begin{equation}
     \label{eq-damage-disruptions}
-    f_d = \beta_1 \frac{1}{1 + e^{-\beta_2 * (V - \beta_3)}}
+    f_d = \beta_1 \frac{1}{1 + e^{-\beta_2*(V-\beta_3)}}
 \end{equation}
 
-where the parameters $\beta_1$, $\beta_2$, and $\beta_3$ are fitted using a mean squared error loss function. The input parameter $V$ is the same wind speed as used in the Emanuel (2011) damage curves. To represent uncertainty bounds, we vary the input parameters using a uniform distribution based on the ranges provided in the case study. We sample a total of 1 000 such random combinations  and compute the area under the curve for each of these observations using the trapezoid rule. The curves associated to the 10th and 90th percentile of these areas under the curve will be used to test the sensitivity. Note that these percentiles are not associated to any type of probabilities. These curves, together with the curve fitted on the point estimates, are shown in figure \ref{fig:disruption-functions}. The fitted parameter values with uncertainty ranges are provided in table \ref{tab:param-estimates}.
+where the parameters $\beta_1$, $\beta_2$, and $\beta_3$ are fitted using a mean
+squared error loss function. The input parameter $V$ is the same wind speed as
+used in the Emanuel (2011) damage curves. To represent uncertainty bounds, we
+vary the input parameters using a uniform distribution based on the ranges
+provided in the case study. We sample a total of 1 000 such random combinations
+and compute the area under the curve for each of these observations using the
+trapezoid rule. The curves associated to the 10th and 90th percentile of these
+areas under the curve will be used to test the sensitivity. Note that these
+percentiles are not associated to any type of probabilities. These curves,
+together with the curve fitted on the point estimates, are shown in figure
+\ref{fig:disruption-functions}. The fitted parameter values with uncertainty
+ranges are provided in table \ref{tab:param-estimates}.
 
 \begin{table}[h]
     \centering
     \begin{tabular}{ccc}
-         \hline
-         Parameter & Point Estimate & 80\% CI  \\
-         \hline
-         $\beta_1$ & 61.95 & [44.45, 143.37]\\
-         $\beta_2$ & 0.1036 & [0.07798, 0.1359]\\
-         $\beta_3$ & 69.21 & [62.38, 87.04]\\
-         \hline
-         
+        \hline
+        Parameter & Point Estimate &      80\% CI      \\
+        \hline
+        $\beta_1$ &     61.95      &  [44.45, 143.37]  \\
+        $\beta_2$ &     0.1036     & [0.07798, 0.1359] \\
+        $\beta_3$ &     69.21      &  [62.38, 87.04]   \\
+        \hline
     \end{tabular}
     \caption{Parameter estimates for function \ref{eq-damage-disruptions}.}
     \label{tab:param-estimates}
@@ -475,379 +646,156 @@ where the parameters $\beta_1$, $\beta_2$, and $\beta_3$ are fitted using a mean
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=\linewidth]{downtime_curves.pdf}
-    \caption{Downtime curves of the model. (a) Floods: Hazus restoration times by depth above protection for plants and terminals (COM4) and mines (IND4); plants run below 1.22 m; dashed: submitted curve. (b) Cyclones: downtime by wind speed at the asset.}
+    \includegraphics[width=0.6\linewidth]{downtime_curves.pdf}
+    \caption{
+        Downtime curves of the model. (a) Floods: Hazus restoration times by
+        depth above protection for plants and terminals (COM4) and mines (IND4);
+        plants run below 1.22 m. (b) Cyclones: downtime by wind speed at the
+        asset.
+    }
     \label{fig:disruption-functions}
-\revtodo[Figure]{The 10th/90th-percentile curves of the submitted figure are not shown; add them if the sensitivity analysis stays.}
 \end{figure}
 
-\subsubsection{Limitations and biases} \label{sec-lim-bias}
-The approach discussed above has strong limitations. First of all, the parameters are fitted on only a small number of manually collected data points. Second, most of the data was collected from news organizations and government reports, meaning that these data points suffer from reporting biases in which less extreme results may not be reported. Lastly, the wind speeds used as input of the calibration process is the wind speed at landfall and is not necessarily the same as the wind speed at the asset locations that are disrupted. The second point could lead to an upward biases in the estimated disruption days, whereas the third point could lead to a downward bias.
+\subsubsection{Limitations and biases}
+\label{sec-lim-bias}
 
+The approach discussed above has strong limitations. First of all, the
+parameters are fitted on only a small number of manually collected data points.
+Second, most of the data was collected from news organizations and government
+reports, meaning that these data points suffer from reporting biases in which
+less extreme results may not be reported. Lastly, the wind speeds used as input
+of the calibration process is the wind speed at landfall and is not necessarily
+the same as the wind speed at the asset locations that are disrupted. The second
+point could lead to an upward biases in the estimated disruption days, whereas
+the third point could lead to a downward bias.
 
 % ======================================================================== S4 CALIBRATION
-\section{Calibration and validation}\label{si-calibration}
+\section{Calibration and validation}
+\label{si-calibration}
 
-The checks use \calRuns{} Monte Carlo runs of \calRunYears{} years (present climate, 25-year protection) for the supply
-chain, and \calHazardYears{} simulated years in 25-year blocks for the hazards. Bands are the 5--95\% range over runs
-or blocks. The plant stock targets are fitted to observed stocks; the other comparisons are checks.
+The checks use \calRuns{} Monte Carlo runs of \calRunYears{} years (present
+climate, 25-year protection) for the supply chain, and \calHazardYears{}
+simulated years in 25-year blocks for the hazards. Bands are the 5--95\% range
+over runs or blocks. The plant stock targets are fitted to observed stocks; the
+other comparisons are checks.
 
 \subsection{Coal through the year}
-Plant coal burn follows the Ministry of Coal consumption profile, which is a model input. In September, plants burn
-\calBurnSepModel{} of the annual mean (observed \calBurnSepObs). Mine output is a check: \calMinesMarModel{} of the
-annual mean in March (observed \calMinesMarObs) and \calMinesOctModel{} in October (observed \calMinesOctObs)
-(Fig.~\ref{fig:si-calib-coal}).
+
+Plant coal burn follows the Ministry of Coal consumption profile, which is a
+model input. In September, plants burn \calBurnSepModel{} of the annual mean
+(observed \calBurnSepObs). Mine output is a check: \calMinesMarModel{} of the
+annual mean in March (observed \calMinesMarObs) and \calMinesOctModel{} in
+October (observed \calMinesOctObs) (Fig. \ref{fig:si-calib-coal}).
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{calib_coal_months.pdf}
-\caption{Coal through the year, relative to the annual mean: (a) coal burnt by plants, (b) mine output. Lines:
-simulated years; dots: Ministry of Coal, FY2022-23 and FY2023-24.}
-\label{fig:si-calib-coal}
+    \centering
+    \includegraphics[width=\linewidth]{calib_coal_months.pdf}
+    \caption{
+        Coal through the year, relative to the annual mean: (a) coal burnt by
+        plants, (b) mine output. Lines: simulated years; dots: Ministry of Coal,
+        FY2022-23 and FY2023-24.
+    }
+    \label{fig:si-calib-coal}
 \end{figure}
 
 \subsection{Plant coal stocks}
-Plants order up to seasonal stock targets: one profile for pithead plants (42) and one for the others (108), times a
-persistent offset per plant drawn from the observed station offsets of its group. Observed stocks come from 55 CEA Daily
-Coal Stock Reports (July 2024--October 2026; 163--172 stations each), in days of requirement at the month's load factor.
-Stations differ persistently: the ratio to their group's monthly median has a 5th--95th percentile of 0.38--2.28. The
-targets are calibrated so that the simulated monthly median stock matches the observed one (mean error 0.6\%, maximum
-2.4\%). Simulated median stock: \calStockMay{} days in May and \calStockSep{} in September (5--95\%: \calStockSepLo--\calStockSepHi).
-In September, \calBelowSep\% of simulated plants hold less than 7 days, against 19\% observed. The model does not
-reproduce the national shortfalls of single years, such as autumn 2026 (Fig.~\ref{fig:si-calib-stocks}).
+
+Plants order up to seasonal stock targets: one profile for pithead plants (42)
+and one for the others (108), times a persistent offset per plant drawn from the
+observed station offsets of its group. Observed stocks come from 55 CEA Daily
+Coal Stock Reports (July 2024--October 2026; 163--172 stations each), in days of
+requirement at the month's load factor. Stations differ persistently: the ratio
+to their group's monthly median has a 5th--95th percentile of 0.38--2.28. The
+targets are calibrated so that the simulated monthly median stock matches the
+observed one (mean error 0.6\%, maximum 2.4\%). Simulated median stock:
+\calStockMay{} days in May and \calStockSep{} in September (5--95\%:
+\calStockSepLo--\calStockSepHi). In September, \calBelowSep\% of simulated
+plants hold less than 7 days, against 19\% observed. The model does not
+reproduce the national shortfalls of single years, such as autumn 2026 (Fig.
+\ref{fig:si-calib-stocks}).
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{calib_stocks.pdf}
-\caption{Plant coal stocks: (a) median stock in days of requirement, (b) share of plants below 7 days. Lines: simulated
-years; dots and bars: CEA reports, median and range over report dates.}
-\label{fig:si-calib-stocks}
+    \centering
+    \includegraphics[width=\linewidth]{calib_stocks.pdf}
+    \caption{
+        Plant coal stocks: (a) median stock in days of requirement, (b) share of
+        plants below 7 days. Lines: simulated years; dots and bars: CEA reports,
+        median and range over report dates.
+    }
+    \label{fig:si-calib-stocks}
 \end{figure}
 
 \subsection{Hazards}
-\calFloodMonsoonSim\% of simulated floods start in June--September, against \calFloodMonsoonObs\% of the
-\calEmdatEvents{} EM-DAT floods in India (\calEmdatFirst--\calEmdatLast; Fig.~\ref{fig:flood-events-si}). Storms of
-category 1 and above: \calStrongSim{} per year simulated and \calStrongObs{} observed (IBTrACS 1980--2025;
-Fig.~\ref{fig:si-calib-cyclones}). Cyclone rates match by construction.
+
+\calFloodMonsoonSim\% of simulated floods start in June--September, against
+\calFloodMonsoonObs\% of the \calEmdatEvents{} EM-DAT floods in India
+(\calEmdatFirst--\calEmdatLast; Fig. \ref{fig:flood-events-si}). Storms of
+category 1 and above: \calStrongSim{} per year simulated and \calStrongObs{}
+observed (IBTrACS 1980--2025; Fig. \ref{fig:si-calib-cyclones}). Cyclone rates
+match by construction.
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=0.7\linewidth]{calib_floods.pdf}
-\caption{Share of floods starting in each month: EM-DAT (India, \calEmdatFirst--\calEmdatLast) and simulated (median and
-5--95\% range over 25-year blocks).}
-\label{fig:flood-events-si}
+    \centering
+    \includegraphics[width=0.55\linewidth]{calib_floods.pdf}
+    \caption{
+        Share of floods starting in each month: EM-DAT (India,
+        \calEmdatFirst--\calEmdatLast) and simulated (median and 5--95\% range
+        over 25-year blocks).
+    }
+    \label{fig:flood-events-si}
 \end{figure}
 
 \begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{calib_cyclones.pdf}
-\caption{Cyclones: (a) annual rate by category, (b) storms of category 1 and above by month. IBTrACS 1980--2025 and
-simulated (median and 5--95\% range over 25-year blocks).}
-\label{fig:si-calib-cyclones}
+    \centering
+    \includegraphics[width=\linewidth]{calib_cyclones.pdf}
+    \caption{
+        Cyclones: (a) annual rate by category, (b) storms of category 1 and
+        above by month. IBTrACS 1980--2025 and simulated (median and 5--95\%
+        range over 25-year blocks).
+    }
+    \label{fig:si-calib-cyclones}
 \end{figure}
 
 \subsection{Split between capital damage and lost output}
-Documented flood losses split into damage (capital) and losses (lost output, including indirect effects). Business
-disruption makes up 64\% of electricity-sector losses in the Thai floods of 2011, 49\% in manufacturing and 56\% over
-all sectors (World Bank 2012). It makes up 60\% in the Kerala floods of 2018 (Government of Kerala 2018). In the model
-with links and medium protection, lost output is \decLostOutputSharePresentMedium\% of the mean loss in the present climate and \decLostOutputShareSspFiveMedium\% under SSP5-8.5
-(\decLostOutputSharePresentLow\% and \decLostOutputShareSspFiveLow\% with 5-year protection; Table~2 of the main text).
+
+Documented flood losses split into damage (capital) and losses (lost output,
+including indirect effects). Business disruption makes up 64\% of
+electricity-sector losses in the Thai floods of 2011, 49\% in manufacturing and
+56\% over all sectors (World Bank 2012). It makes up 60\% in the Kerala floods
+of 2018 (Government of Kerala 2018). In the model with links and medium
+protection, lost output is \decLostOutputSharePresentMedium\% of the mean loss
+in the present climate and \decLostOutputShareSspFiveMedium\% under SSP5-8.5
+(\decLostOutputSharePresentLow\% and \decLostOutputShareSspFiveLow\% with 5-year
+protection; Table 2 of the main text).
 
 \subsection{Cyclone downtime}
-Observed tracks of three storms were run through the model's wind field at the affected assets
-(Table~\ref{tab:si-cyclone-backtest}).
+
+Observed tracks of three storms were run through the model's wind field at the
+affected assets (Table \ref{tab:si-cyclone-backtest}).
 
 \begin{table}[h]
-\caption{Cyclone downtime: model wind and downtime at assets hit by documented storms.}\label{tab:si-cyclone-backtest}
-\footnotesize
-\begin{tabular}{@{}llrrL{4.0cm}@{}}
-\toprule
-Storm & Asset & Wind (m/s) & Model (days) & Documented \\
-\midrule
-\tablerows{cyclone_backtest}
-\botrule
-\end{tabular}
+    \caption{
+        Cyclone downtime: model wind and downtime at assets hit by documented
+        storms.
+    }\label{tab:si-cyclone-backtest}
+    \footnotesize
+    \begin{tabular}{@{}llrrL{4.0cm}@{}}
+        \toprule Storm                                 & Asset & Wind (m/s) & Model (days) & Documented \\
+        \midrule \tablerows{cyclone_backtest} \botrule
+    \end{tabular}
 \end{table}
 
-\subsection{Case studies: Hudhud (2014) and Fani (2019)}\label{si-cases}
-Each storm's IBTrACS track (Hudhud 2014279N11096, Fani 2019116N02090) is one event in the present-climate base case
-(5-year protection), on its landfall day; no other hazards occur. Ports close for at least 4 days from 17.5 m/s and
-rail routes through the basins the storm enters close for 3 days. Rain floods and storm surge are not included. Each of
-\csSeeds{} runs is paired with a run without the storm on the same seed. Losses are in USD at 2023--24 prices; reported
-values are converted at the year's exchange rate.
+\subsection{Capital damage at NTPC Simhadri}
+\label{si-simhadri}
 
-\textbf{Hudhud} (landfall 12 October 2014, Visakhapatnam): \csHudhudHit{} supply-chain assets see winds of at least
-17.5 m/s and \csHudhudDamaged{} are damaged. Model loss: capital damage USD \csHudhudCapital{} m, lost output at the assets
-hit USD \csHudhudDirect{} m, and supply-chain loss USD \csHudhudSupplyChain{} m (90\%: \csHudhudSupplyChainLo--\csHudhudSupplyChainHi).
-Against reported values (Table~\ref{tab:si-hudhud}), the model overstates capital damage at NTPC Simhadri about
-9-fold and its downtime 2-fold. Simhadri is one 500 MW unit in the network, whereas the station has 2,000 MW. Vizag
-Thermal (1,040 MW) is in the network but first supplied the grid in January 2016. A variant with cyclone damage scaled
-by 0.03 to match Simhadri leaves all conclusions unchanged (Table~\ref{tab:si-conclusions}).
-
-\textbf{Fani} (landfall 3 May 2019, Puri): \csFaniHit{} supply-chain assets see at least 17.5 m/s and \csFaniDamaged{} are
-damaged. Model loss: capital USD \csFaniCapital{} m, lost output at the assets hit USD \csFaniDirect{} m, and supply chain
-USD \csFaniSupplyChain{} m (90\%: \csFaniSupplyChainLo{} to \csFaniSupplyChainHi). The reported power-sector damage (USD 1.16 bn)
-is all transmission and distribution, which is not modelled; no damage to generation was reported
-(Table~\ref{tab:si-fani}).
-
-\begin{table}[h]
-\caption{Hudhud (2014): reported and modelled impacts. Sources: Lok Sabha unstarred question 3148 (11 December 2014);
-PTI (30 October 2014).}\label{tab:si-hudhud}
-\footnotesize
-\begin{tabular}{@{}L{4.6cm}lrr@{}}
-\toprule
-Item & Unit & Reported & Model \\
-\midrule
-\tablerows{case_hudhud}
-\botrule
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
-\caption{Fani (2019): reported and modelled impacts. Source: Government of Odisha, World Bank, ADB and UN, Cyclone Fani
-Damage, Loss and Needs Assessment (2019).}\label{tab:si-fani}
-\footnotesize
-\begin{tabular}{@{}L{4.6cm}lrr@{}}
-\toprule
-Item & Unit & Reported & Model \\
-\midrule
-\tablerows{case_fani}
-\botrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.55\linewidth]{case_map_hudhud.pdf}
-\caption{Hudhud (2014): observed track and model wind at the assets of the supply chain.}
-\label{fig:si-case-map}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{case_mechanics_hudhud.pdf}
-\caption{Hudhud (2014): (a) capital damage and (b) downtime by wind at the asset, with the assets hit; (c) output of
-three assets, mean of \csSeeds{} paired runs.}
-\label{fig:si-case-mechanics}
-\end{figure}
-
-% ======================================================================== S5 ROBUSTNESS
-\section{Robustness}\label{si-robustness}
-
-\subsection{Design}
-The robustness checks test the conclusions of the main text rather than the size of the losses. Each check changes one
-assumption of the base case (a \emph{variant}). Every variant is run with 10,000 Monte Carlo runs and with paired
-\emph{twins} on 2,000 of the same seeds: the variant without supply-chain links, with 100-year flood protection (with and
-without links), with 100 assets protected by highest exposure and by highest network degree, and with twice the observed coal stocks. Paired runs
-share the hazard events and all other random draws, so each comparison is made run by run.
-
-Each conclusion is tested with one statistic (Table~\ref{tab:si-conclusion-defs}). A conclusion \emph{holds} if the 90\%
-paired bootstrap interval (500 resamples) lies on the side of the threshold that supports it, \emph{fails} if it lies on
-the other side, and is \emph{inconclusive} otherwise.
-
-\begin{table}[h]
-\caption{Conclusions and the statistics that test them. C4 and C5 compare 100 protected assets.}\label{tab:si-conclusion-defs}
-\footnotesize
-\begin{tabular}{@{}lL{5.4cm}L{5.4cm}l@{}}
-\toprule
- & Conclusion & Statistic & Holds if \\
-\midrule
-C1 & Supply chains are a material part of the loss & Supply-chain share of the mean loss & $>10\%$ \\
-C2 & Their share is larger in the tail & Share in the worst 5\% of runs minus share over all runs (pp) & $>0$ \\
-C3 & Their share rises with protection & Share at 100-year minus share at 5-year protection (pp) & $>0$ \\
-C4 & Network-informed protection beats exposure-based protection & \ES, exposure minus degree ranking (pp of value) & $>0$ \\
-C5 & Coal stocks are no substitute for targeted protection & \ES, twice the stocks minus degree ranking (pp of value) & $>0$ \\
-\botrule
-\end{tabular}
-\end{table}
-
-\subsection{Conclusions under each variant}
-Table~\ref{tab:si-conclusions} reports the statistic and verdict of each conclusion under \concVariants{} variants.
-C1 holds in \concMaterialHolds{} of \concMaterialTested{} variants, C2 in \concTailHolds{} of \concTailTested,
-C3 in \concProtectionHolds{} of \concProtectionTested, C4 in \concAdaptationHolds{} of \concAdaptationTested,
-and C5 in \concStocksHolds{} of \concStocksTested.
-
-C2 fails with flexible supply-chain behaviour, with an open coal market and with a fifth of the observed coal stocks.
-C3 fails in 10 variants: no new suppliers; new suppliers within 300 km; all lost offtake sold elsewhere; the rigid and
-the as-submitted bundles; twice the observed stocks; the constant CEA norm; observed seasons without differences between
-plants; no rail transit time; rewiring over coarse distance bands. C4 fails when the flood depth at an asset
-is the mean within 1 km instead of the maximum within 0.01$^\circ$ (both climates) and is inconclusive with the depth
-at the asset's own pixel. C5 fails with the 1 km mean depth in the present climate.
-
-\begin{landscape}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{longtable}{@{}L{2.8cm}L{7.0cm}rrrrrrr@{}}
-\caption{Conclusions under each robustness variant: statistic (Table~\ref{tab:si-conclusion-defs}) and verdict
-(\checkmark{} holds, $\times$ fails, ? inconclusive, -- not tested). Mean and \ES{} are the loss of the variant in \% of
-value. Base case 10,000 runs, variants 2,000 runs.}\label{tab:si-conclusions}\\
-\toprule
-Group & Variant & C1 (\%) & C2 (pp) & C3 (pp) & C4 & C5 & Mean & \ES \\
-\midrule
-\endfirsthead
-\toprule
-Group & Variant & C1 (\%) & C2 (pp) & C3 (pp) & C4 & C5 & Mean & \ES \\
-\midrule
-\endhead
-\botrule
-\endfoot
-\tablerows{tableS_conclusions}
-\end{longtable}
-\end{landscape}
-
-\subsection{Losses and supply-chain share under each variant}
-Table~\ref{tab:si-behaviour} reports the loss and the supply-chain share of each variant (10,000 runs). The share ranges
-from 14\% (flexible behaviour; open coal market) to 65\% (a fifth of the observed coal stocks). The upper-bound variant,
-which combines rigid behaviour, a fifth of the stocks, no spare capacity and step recovery, gives 52\%. The last column is
-the share attributed by the model's own labels (upstream and downstream disruption) rather than by the counterfactual.
-
-\begin{landscape}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{2.8cm}L{7.4cm}rrrcrr@{}}
-\caption{Loss and supply-chain share under each variant (SSP5-8.5, 5-year protection unless stated; 10,000 runs).
-Supply-chain loss in percentage points of value.}\label{tab:si-behaviour}\\
-\toprule
-Group & Variant & Mean loss & SC loss & SC share & 90\% CI & Worst 5\% & Labels \\
-\midrule
-\endfirsthead
-\toprule
-Group & Variant & Mean loss & SC loss & SC share & 90\% CI & Worst 5\% & Labels \\
-\midrule
-\endhead
-\botrule
-\endfoot
-\tablerows{tableS_behaviour}
-\end{longtable}
-\end{landscape}
-
-\subsection{Sensitivity of the loss level}
-Table~\ref{tab:si-sensitivity} reports variants that change the loss level without testing a conclusion directly.
-Capping flood downtime at 180 or 90 days lowers the SSP5-8.5 mean loss by 30\% and 37\%. The cyclone--flood coupling
-prior and the Knutson et al.\ (2020) percentiles change the mean loss by at most 2\%.
-
-\begin{table}[h]
-\caption{Sensitivity of the mean loss and \ES{} (\% of value; 10,000 runs).}\label{tab:si-sensitivity}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{1.8cm}L{1.7cm}L{2.0cm}rrrrrr@{}}
-\toprule
-Parameter & Variant & Scenario & \multicolumn{3}{c}{Mean loss} & \multicolumn{3}{c}{\ES} \\
-\cmidrule(lr){4-6}\cmidrule(l){7-9}
- & & & Base & Variant & Change & Base & Variant & Change \\
-\midrule
-\tablerows{tableS_sensitivity}
-\botrule
-\end{tabular}
-\end{table}
-
-Replacement values set the capital damage, which is the same with and without links. Scaling them changes the total
-loss but not the supply-chain loss (Table~\ref{tab:si-replacement}).
-
-\begin{table}[h]
-\caption{Replacement values as a multiple of the benchmark values (SSP5-8.5, 5-year protection, 10,000 runs).}
-\label{tab:si-replacement}
-\footnotesize
-\begin{tabular}{@{}rrrrrr@{}}
-\toprule
-Factor & Mean loss & Capital damage share & SC loss & SC share & SC share, worst 5\% \\
-\midrule
-\tablerows{tableS_replacement_value}
-\botrule
-\end{tabular}
-\end{table}
-
-\subsection{Alternative networks}
-The supply-chain links are partly reconstructed. Four ensembles of 100 alternative networks each keep the assets fixed
-and change the links: (i) rewiring that preserves every asset's in- and out-degree, the coal grade of each link and its
-distance band; (ii) the same with coarse distance bands; (iii) 25\% of the links removed at random; (iv) 25\% more links,
-drawn along the observed distribution of link lengths. Run $k$ uses network $k \bmod 100$ of the ensemble, so each network
-is used in 100 of the 10,000 runs.
-
-The supply-chain share is 26--27\% on every ensemble against 28\% on the observed network (Table~\ref{tab:si-network},
-Fig.~\ref{fig:si-network}). The ranking of the protection strategies is the same on every ensemble
-(Table~\ref{tab:si-network-adaptation}).
-
-\begin{sidewaystable}
-\caption{Alternative networks: link statistics and supply-chain share (SSP5-8.5, 5-year protection, 10,000 runs). The
-range across networks includes Monte Carlo noise (100 runs per network).}\label{tab:si-network}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{2.6cm}rrrrrlrr@{}}
-\toprule
-Network & \makecell{Links shared\\with observed} & \makecell{Median\\length (km)} & \makecell{Links\\$<$25 km} &
-\makecell{Max.\\out-degree} & \makecell{Mean\\loss} & \makecell{SC share\\{[90\% CI]}} & \makecell{SC share,\\worst 5\%} &
-\makecell{SC share across\\networks (5--95\%)} \\
-\midrule
-\tablerows{tableS_network}
-\botrule
-\end{tabular}
-\end{sidewaystable}
-
-\begin{sidewaystable}
-\caption{Protection of 100 assets on the alternative networks: mean loss and \ES{} (\% of value, losses positive) per
-strategy, and the share of the networks on which degree-based protection beats exposure-based protection (mean loss;
-mean of the worst 10\% of runs per network).}\label{tab:si-network-adaptation}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}L{3.2cm}rrrrrrrrrr@{}}
-\toprule
-Network & \multicolumn{2}{c}{None} & \multicolumn{2}{c}{Random} & \multicolumn{2}{c}{Exposure} & \multicolumn{2}{c}{Degree}
- & \multicolumn{2}{c}{Degree beats exposure} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
- & Mean & \ES & Mean & \ES & Mean & \ES & Mean & \ES & Mean & Worst 10\% \\
-\midrule
-\tablerows{tableS_network_adaptation}
-\botrule
-\end{tabular}
-\end{sidewaystable}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{network_robustness_paper.pdf}
-\caption{Alternative networks. (a) Supply-chain share per network of each ensemble. (b) Loss with 100 assets protected by
-each strategy.}\label{fig:si-network}
-\end{figure}
-
-\subsection{Assets protected by each strategy}
-Table~\ref{tab:si-adaptation} gives the loss by strategy and number of assets protected (Fig.~4 of the main text).
-
-\begin{table}[h]
-    \caption{Portfolio loss by adaptation strategy and number of assets protected (SSP5-8.5, 5-year protection; \% of value, losses negative; 10,000 runs per row).}
-    \label{tab:si-adaptation}
-    \scriptsize\setlength{\tabcolsep}{1.6pt}
-    \begin{tabular*}{\textwidth}{@{\extracolsep\fill}>{\raggedright\arraybackslash}p{1.75cm}cccccccc}
-    \toprule
-    \textbf{Strategy}\footnotemark[1] & \textbf{Assets}\footnotemark[2] & \textbf{Mean} & \textbf{Median} & \textbf{Q5} & \textbf{Q1} & \textbf{ES1} & \textbf{Q5 CI} & \textbf{Q1 CI} \\
-    \midrule
-    \tablerows{table3_adaptation}
-    \botrule
-    \end{tabular*}
-    \footnotetext[1]{Random: flood-exposed assets drawn at random in every run. Highest exposure: assets ranked by their 1,000-year flood depth (river or coastal). Highest degree: assets ranked by their number of supply-chain links.}
-    \footnotetext[2]{A protected asset has full flood and cyclone protection. Only assets with a positive 1,000-year flood depth are eligible; from 200 assets on, all eligible assets are protected under every strategy. The network has 445 assets. Q5 and Q1: 5th and 1st percentiles of the runs; ES1: mean of the worst 1\% of runs; CI: 90\% bootstrap interval.}
-\end{table}
-
-Protection costs are outside the scope of the study. Table~\ref{tab:si-adapted} shows which assets each strategy protects
-(100 assets, SSP5-8.5) and the loss avoided per USD of replacement value protected, a proxy for cost-effectiveness if
-protection costs scale with asset value. Protection by degree avoids 6.0 percentage points of loss, against 5.4
-(exposure) and 4.8 (random). Per USD of replacement value protected, exposure-based protection avoids the most loss
-(29\%, against 16--17\% for the other strategies).
-
-\begin{sidewaystable}
-\caption{Assets protected by each strategy (100 assets, SSP5-8.5, 5-year protection; averages over runs for the random
-strategy). Flood depth: 1,000-year flood, SSP5-8.5. Loss avoided in percentage points of value; per USD: loss avoided
-(USD) per USD of replacement value protected, in \%.}\label{tab:si-adapted}
-\scriptsize
-\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}L{3.2cm}rrrrrrrrrrr@{}}
-\toprule
-Strategy & Plants & Mines & Terminals & \makecell{Mean plant\\size (MW)} & \makecell{Replacement\\value (bn USD)} &
-\makecell{Flood\\depth (m)} & Degree & \makecell{Coal India\\assets} & \makecell{NTPC\\assets} & \makecell{Loss\\avoided} &
-\makecell{Per USD\\(\%)} \\
-\midrule
-\tablerows{tableS_adapted_profile}
-\botrule
-\end{tabular}
-\end{sidewaystable}
+The cyclone damage curve (Emanuel, 2011) is not fitted to observed damage to
+power plants. As a check, the track of cyclone Hudhud (2014) is replayed through
+the model's wind field in the present-climate base case. Against the repair cost
+reported for NTPC Simhadri (INR 34 crore; Lok Sabha unstarred question 3148, 11
+December 2014), the model overstates capital damage about
+\csSimhadriDamageRatio-fold. Simhadri is one 500 MW unit in the network, whereas
+the station has 2,000 MW. A variant with cyclone damage scaled by 0.03 to match
+Simhadri leaves all conclusions unchanged (Supplementary Information 2).
 
 \bibliography{references}
 

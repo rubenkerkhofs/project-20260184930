@@ -17,7 +17,7 @@ Mines losing a client & Nothing sold elsewhere & \checkmark 40 & \checkmark 2 & 
 Recovery of flooded mines & Linear from impact & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 1.98 & \checkmark 7.45 & 9.59 & 14.39 \\
  & No output until restored & \checkmark 27 & \checkmark 1 & \checkmark 0 & \checkmark 1.41 & \checkmark 7.55 & 10.15 & 15.04 \\
 \midrule
-Downtime & Submitted downtime curve (365 days from 1.05 m) & \checkmark 26 & ? -0 & \checkmark 0 & \checkmark 1.24 & \checkmark 6.22 & 9.27 & 13.66 \\
+Downtime & Linear downtime curve (365 days from 1.05 m) & \checkmark 26 & ? -0 & \checkmark 0 & \checkmark 1.24 & \checkmark 6.22 & 9.27 & 13.66 \\
  & Plants stop at any depth (no 1.22 m threshold) & \checkmark 27 & ? 0 & \checkmark 1 & \checkmark 2.64 & \checkmark 8.76 & 12.12 & 17.22 \\
  & Terminals and mines stop at any depth (base 0.3 m) & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 1.44 & \checkmark 7.21 & 10.01 & 14.76 \\
  & Hazus restoration times from 0.3 m (no access outage) at terminals and mines & \checkmark 35 & ? 0 & \checkmark 1 & \checkmark 0.89 & \checkmark 7.87 & 11.52 & 16.48 \\
@@ -31,13 +31,13 @@ Recovery of plants and terminals & Linear from impact & \checkmark 23 & \checkma
 \midrule
 Bundles & Rigid: contracts, separate grades, no new suppliers or sales & \checkmark 42 & \checkmark 2 & $\times$ -1 & \checkmark 2.65 & \checkmark 10.74 & 12.35 & 18.66 \\
  & Flexible: all coal, new suppliers after 3 days, all sold & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 0.52 & \checkmark 5.78 & 8.29 & 12.09 \\
- & As submitted: fixed rules, equal weights, no seasons & \checkmark 17 & \checkmark 1 & $\times$ -0 & \checkmark 1.38 & \checkmark 5.51 & 7.04 & 10.59 \\
+ & Fixed rules, equal weights, no seasons & \checkmark 17 & \checkmark 1 & $\times$ -0 & \checkmark 1.38 & \checkmark 5.51 & 7.04 & 10.59 \\
 \midrule
 Seasons & No seasons & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.56 & \checkmark 7.48 & 9.92 & 14.69 \\
  & Seasonal demand, no monsoon cap on mines & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.71 & \checkmark 7.77 & 10.01 & 14.90 \\
 \midrule
 Input weights & Open market: other buyers outside the network & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 0.96 & \checkmark 6.41 & 8.31 & 12.14 \\
- & Equal weights, as submitted (no seasons) & \checkmark 20 & ? 0 & \checkmark 2 & \checkmark 1.47 & \checkmark 7.06 & 8.99 & 13.28 \\
+ & Equal weights (no seasons) & \checkmark 20 & ? 0 & \checkmark 2 & \checkmark 1.47 & \checkmark 7.06 & 8.99 & 13.28 \\
 \midrule
 Mines' stocks & Tight monsoon: dispatch capped at production & \checkmark 30 & ? 0 & \checkmark 2 & \checkmark 1.58 & \checkmark 7.13 & 10.27 & 15.08 \\
  & No pithead stocks (mines produce to order) & \checkmark 37 & ? -1 & \checkmark 3 & \checkmark 1.11 & \checkmark 6.07 & 11.23 & 16.12 \\
