@@ -42,8 +42,14 @@ class Parameters:
     tc_percentile: str = "50"  # Knutson et al. (2020) percentile: 5/10, 25, 50, 75, 90/95
     adaptation: str = "None"  # None | highest_degree | most_important_suppliers |
     #                           most_important_clients | highest_exposure | random |
-    #                           own_loss | systemic_loss (trained rankings, section 41) | asset:<asset_id>
+    #                           own_loss | systemic_loss (trained rankings, section 41) | asset:<asset_id> |
+    #                           expected_exposure | exposure_value | exposure_value_dependence (screens, section 43)
     number_to_adapt: int = 0  # assets with a positive 1000-year flood depth that are protected
+    # Screens (section 43): weight of supply-chain dependence in exposure_value_dependence, and a budget in
+    # USD bn of replacement value (> 0: protection costs proportional to value; assets ranked by score per USD
+    # and added while they fit the budget; number_to_adapt is then ignored)
+    dependence_weight: float = 1.0
+    protection_budget_bn: float = 0.0
     experiment_name: str = "base"
     iteration: int = 0
 
@@ -144,7 +150,7 @@ class Parameters:
     supply_chain_only: bool = True
     # Alternative networks (prisk.network; referee 2.1): observed | rewired / rewired_coarse (degree-,
     # grade- and distance-band-preserving swaps) | drop / add (`network_fraction` of the links
-    # removed / added).
+    # removed / added) | hub (hypothetical: supply concentrated in hubs drawn regardless of size; section 43).
     # Each run uses draw `seed % network_draws` of the ensemble; the assets do not change.
     network_variant: str = "observed"
     network_fraction: float = 0.25
@@ -722,10 +728,53 @@ def valuation(kind: str, capacity: float, params: Parameters) -> Tuple[float, fl
 
 
 RANKED_STRATEGIES = ("own_loss", "systemic_loss")
+SCREEN_STRATEGIES = ("expected_exposure", "exposure_value", "exposure_value_dependence")
+
+
+def supply_chain_dependence(supply_chain: pd.DataFrame, value: pd.Series) -> pd.Series:
+    """Value of the partners that rely on each asset (section 43): for a supplier, the value of its clients
+    times the share of their coal it delivers; for a client, the value of its suppliers times the share of
+    their output it takes. Weights are the physical coal flows (``tonnes``), or equal shares without them."""
+    lk = supply_chain[["client", "supplier"]].copy()
+    lk["tonnes"] = supply_chain["tonnes"].to_numpy() if "tonnes" in supply_chain else 1.0
+    lk = lk[lk.tonnes > 0]
+    into = lk.groupby("client").tonnes.transform("sum")
+    out = lk.groupby("supplier").tonnes.transform("sum")
+    downstream = pd.Series(lk.client.map(value).fillna(0).to_numpy() * (lk.tonnes / into).to_numpy(),
+                           index=lk.supplier.to_numpy()).groupby(level=0).sum()
+    upstream = pd.Series(lk.supplier.map(value).fillna(0).to_numpy() * (lk.tonnes / out).to_numpy(),
+                         index=lk.client.to_numpy()).groupby(level=0).sum()
+    return downstream.add(upstream, fill_value=0).reindex(value.index).fillna(0)
+
+
+def screen_scores(flood_exposure: pd.DataFrame, supply_chain: pd.DataFrame, assets: pd.DataFrame,
+                  params: "Parameters") -> pd.Series:
+    """Protection screens from hazard, asset and network data (section 43), per asset_id. Expected exposure:
+    expected flood depth above the current protection (river and coastal, rate-weighted over the return-period
+    bins). exposure_value: times replacement value. exposure_value_dependence: times value plus
+    ``dependence_weight`` x supply-chain dependence. With a value budget, the score is divided by value (benefit
+    per USD of protection cost)."""
+    from prisk.utils import return_period_bin_rates
+
+    x = flood_exposure.drop_duplicates("asset_id").set_index("asset_id")
+    rates = return_period_bin_rates(RETURN_PERIODS)
+    exposure = sum(r * np.maximum(0, x[t] - x["flood_protection"]) for t, r in rates.items())
+    exposure = exposure + sum(r * np.maximum(0, x[f"coastal_{t}"] - x["coastal_protection"])
+                              for t, r in rates.items() if f"coastal_{t}" in x)
+    value = assets.drop_duplicates("asset_id").set_index("asset_id")["replacement_value"].reindex(x.index).fillna(0)
+    if params.adaptation == "expected_exposure":
+        score = exposure
+    elif params.adaptation == "exposure_value":
+        score = exposure * value
+    else:
+        score = exposure * (value + params.dependence_weight * supply_chain_dependence(supply_chain, value))
+    if params.protection_budget_bn > 0:
+        score = score / value.where(value > 0)
+    return score.fillna(0)
 
 
 def apply_adaptation(flood_exposure: pd.DataFrame, supply_chain: pd.DataFrame,
-                     params: Parameters) -> pd.DataFrame:
+                     params: Parameters, assets: pd.DataFrame = None) -> pd.DataFrame:
     """Give full flood and cyclone protection to ``number_to_adapt`` assets with a
     positive 1000-year flood depth, selected by the ``adaptation`` strategy
     (notebook cell 14). Assets exposed only to cyclones are not eligible: their
@@ -747,6 +796,14 @@ def apply_adaptation(flood_exposure: pd.DataFrame, supply_chain: pd.DataFrame,
         flood_exposure.loc[rows, "tc_half"] = 1e7
 
     def adapt_in_order(candidates):
+        if params.protection_budget_bn > 0:  # cost proportional to value: add assets while they fit the budget
+            value = assets.drop_duplicates("asset_id").set_index("asset_id")["replacement_value"]
+            used, budget = 0.0, params.protection_budget_bn * 1e9
+            for asset_id in candidates:
+                if asset_id in eligible and used + value.get(asset_id, 0.0) <= budget:
+                    protect(asset_id)
+                    used += value.get(asset_id, 0.0)
+            return
         adapted = 0
         for asset_id in candidates:
             if adapted >= number:
@@ -767,10 +824,17 @@ def apply_adaptation(flood_exposure: pd.DataFrame, supply_chain: pd.DataFrame,
         order = flood_exposure.assign(_exposure=exposure_1000).sort_values(
             by="_exposure", ascending=False, kind="stable")["asset_id"]
         adapt_in_order(list(order))
+    elif adaptation == "random" and params.protection_budget_bn > 0:
+        adapt_in_order(list(np.random.permutation(sorted(eligible))))
     elif adaptation == "random":
         candidates = flood_exposure.loc[flooded, "asset_id"].values
         for asset_id in np.random.choice(candidates, size=min(number, len(candidates)), replace=False):
             protect(asset_id)
+    elif adaptation in SCREEN_STRATEGIES:
+        if assets is None:
+            raise ValueError(f"adaptation {adaptation!r} needs the asset table")
+        score = screen_scores(flood_exposure, supply_chain, assets, params)
+        adapt_in_order(list(score.sort_values(ascending=False, kind="stable").index))
     elif adaptation in RANKED_STRATEGIES:
         # rankings trained on the base model (section 41): own_loss = the asset's expected own loss without
         # supply-chain links; systemic_loss = the reduction of the portfolio loss when only this asset is
@@ -796,7 +860,7 @@ def build_network(params: Parameters):
 
     np.random.seed(params.seed)
     assets, firms, ownership, supply_chain, flood_exposure = load_tables(params)
-    flood_exposure = apply_adaptation(flood_exposure, supply_chain, params)
+    flood_exposure = apply_adaptation(flood_exposure, supply_chain, params, assets)
     thresholds = {"power": params.power_functionality_threshold, "mine": params.mine_functionality_threshold,
                   "terminal": params.terminal_functionality_threshold}
     access = {"power": 0.0, "mine": params.mine_access_outage_max_days,

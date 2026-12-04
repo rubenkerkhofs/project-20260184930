@@ -16,6 +16,7 @@
 #   flood_protection  return period (years) whose present-day flood depth is the protection standard
 #   time_horizon      simulation horizon in years
 #   adaptation        None | highest_degree | most_important_suppliers | most_important_clients | highest_exposure | random
+#                     | own_loss | systemic_loss | expected_exposure | exposure_value | exposure_value_dependence
 #   number_to_adapt   number of flood-exposed assets (positive 1000-year depth) that receive full
 #                     flood and cyclone protection under `adaptation`
 #
@@ -239,6 +240,74 @@ experiments:
   ssp585_25_inventory_low_protection_systemic_loss_150:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 150}
   ssp585_25_inventory_low_protection_systemic_loss_200:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 200}
   ssp585_25_inventory_low_protection_systemic_loss_250:         {climate_scenario: ssp585, adaptation: systemic_loss, number_to_adapt: 250}
+
+  # --- Protection screens at 25-year protection (section 43; Fig. 2c, Supplementary Sections R5-R6) ---------
+  # random | number of links | expected exposure | exposure x value | exposure x (value + dependence)
+  present_25_inventory_medium_protection_random_25: {flood_protection: 25, adaptation: random, number_to_adapt: 25}
+  present_25_inventory_medium_protection_random_50: {flood_protection: 25, adaptation: random, number_to_adapt: 50}
+  present_25_inventory_medium_protection_random_100: {flood_protection: 25, adaptation: random, number_to_adapt: 100}
+  present_25_inventory_medium_protection_highest_degree_25: {flood_protection: 25, adaptation: highest_degree, number_to_adapt: 25}
+  present_25_inventory_medium_protection_highest_degree_50: {flood_protection: 25, adaptation: highest_degree, number_to_adapt: 50}
+  present_25_inventory_medium_protection_highest_degree_100: {flood_protection: 25, adaptation: highest_degree, number_to_adapt: 100}
+  present_25_inventory_medium_protection_expected_exposure_25: {flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 25}
+  present_25_inventory_medium_protection_expected_exposure_50: {flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 50}
+  present_25_inventory_medium_protection_expected_exposure_100: {flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 100}
+  present_25_inventory_medium_protection_exposure_value_25: {flood_protection: 25, adaptation: exposure_value, number_to_adapt: 25}
+  present_25_inventory_medium_protection_exposure_value_50: {flood_protection: 25, adaptation: exposure_value, number_to_adapt: 50}
+  present_25_inventory_medium_protection_exposure_value_100: {flood_protection: 25, adaptation: exposure_value, number_to_adapt: 100}
+  present_25_inventory_medium_protection_exposure_value_dependence_25: {flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 25}
+  present_25_inventory_medium_protection_exposure_value_dependence_50: {flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 50}
+  present_25_inventory_medium_protection_exposure_value_dependence_100: {flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 100}
+  ssp585_25_inventory_medium_protection_random_25: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, number_to_adapt: 25}
+  ssp585_25_inventory_medium_protection_random_50: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, number_to_adapt: 50}
+  ssp585_25_inventory_medium_protection_random_100: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, number_to_adapt: 100}
+  ssp585_25_inventory_medium_protection_highest_degree_25: {climate_scenario: ssp585, flood_protection: 25, adaptation: highest_degree, number_to_adapt: 25}
+  ssp585_25_inventory_medium_protection_highest_degree_50: {climate_scenario: ssp585, flood_protection: 25, adaptation: highest_degree, number_to_adapt: 50}
+  ssp585_25_inventory_medium_protection_highest_degree_100: {climate_scenario: ssp585, flood_protection: 25, adaptation: highest_degree, number_to_adapt: 100}
+  ssp585_25_inventory_medium_protection_expected_exposure_25: {climate_scenario: ssp585, flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 25}
+  ssp585_25_inventory_medium_protection_expected_exposure_50: {climate_scenario: ssp585, flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 50}
+  ssp585_25_inventory_medium_protection_expected_exposure_100: {climate_scenario: ssp585, flood_protection: 25, adaptation: expected_exposure, number_to_adapt: 100}
+  ssp585_25_inventory_medium_protection_exposure_value_25: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, number_to_adapt: 25}
+  ssp585_25_inventory_medium_protection_exposure_value_50: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, number_to_adapt: 50}
+  ssp585_25_inventory_medium_protection_exposure_value_100: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, number_to_adapt: 100}
+  ssp585_25_inventory_medium_protection_exposure_value_dependence_25: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 25}
+  ssp585_25_inventory_medium_protection_exposure_value_dependence_50: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 50}
+  ssp585_25_inventory_medium_protection_exposure_value_dependence_100: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, number_to_adapt: 100}
+  # protection costs proportional to replacement value: budgets of USD 5, 10 and 20 bn
+  present_25_inventory_medium_protection_budget_5_random: {flood_protection: 25, adaptation: random, protection_budget_bn: 5}
+  present_25_inventory_medium_protection_budget_5_exposure_value: {flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 5}
+  present_25_inventory_medium_protection_budget_5_exposure_value_dependence: {flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 5}
+  present_25_inventory_medium_protection_budget_10_random: {flood_protection: 25, adaptation: random, protection_budget_bn: 10}
+  present_25_inventory_medium_protection_budget_10_exposure_value: {flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 10}
+  present_25_inventory_medium_protection_budget_10_exposure_value_dependence: {flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 10}
+  present_25_inventory_medium_protection_budget_20_random: {flood_protection: 25, adaptation: random, protection_budget_bn: 20}
+  present_25_inventory_medium_protection_budget_20_exposure_value: {flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 20}
+  present_25_inventory_medium_protection_budget_20_exposure_value_dependence: {flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 20}
+  ssp585_25_inventory_medium_protection_budget_5_random: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, protection_budget_bn: 5}
+  ssp585_25_inventory_medium_protection_budget_5_exposure_value: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 5}
+  ssp585_25_inventory_medium_protection_budget_5_exposure_value_dependence: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 5}
+  ssp585_25_inventory_medium_protection_budget_10_random: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, protection_budget_bn: 10}
+  ssp585_25_inventory_medium_protection_budget_10_exposure_value: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 10}
+  ssp585_25_inventory_medium_protection_budget_10_exposure_value_dependence: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 10}
+  ssp585_25_inventory_medium_protection_budget_20_random: {climate_scenario: ssp585, flood_protection: 25, adaptation: random, protection_budget_bn: 20}
+  ssp585_25_inventory_medium_protection_budget_20_exposure_value: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value, protection_budget_bn: 20}
+  ssp585_25_inventory_medium_protection_budget_20_exposure_value_dependence: {climate_scenario: ssp585, flood_protection: 25, adaptation: exposure_value_dependence, protection_budget_bn: 20}
+  # hypothetical supply chains (SSP5-8.5): rigid contracts, hubs (network_variant hub), both
+  ssp585_medium_protection_rigid: {climate_scenario: ssp585, flood_protection: 25, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0}
+  ssp585_medium_protection_rigid_exposure_value_25: {climate_scenario: ssp585, flood_protection: 25, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value, number_to_adapt: 25}
+  ssp585_medium_protection_rigid_exposure_value_50: {climate_scenario: ssp585, flood_protection: 25, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value, number_to_adapt: 50}
+  ssp585_medium_protection_rigid_exposure_value_dependence_25: {climate_scenario: ssp585, flood_protection: 25, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value_dependence, number_to_adapt: 25}
+  ssp585_medium_protection_rigid_exposure_value_dependence_50: {climate_scenario: ssp585, flood_protection: 25, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value_dependence, number_to_adapt: 50}
+  ssp585_medium_protection_hub: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub}
+  ssp585_medium_protection_hub_exposure_value_25: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, adaptation: exposure_value, number_to_adapt: 25}
+  ssp585_medium_protection_hub_exposure_value_50: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, adaptation: exposure_value, number_to_adapt: 50}
+  ssp585_medium_protection_hub_exposure_value_dependence_25: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, adaptation: exposure_value_dependence, number_to_adapt: 25}
+  ssp585_medium_protection_hub_exposure_value_dependence_50: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, adaptation: exposure_value_dependence, number_to_adapt: 50}
+  ssp585_medium_protection_hub_rigid: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0}
+  ssp585_medium_protection_hub_rigid_exposure_value_25: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value, number_to_adapt: 25}
+  ssp585_medium_protection_hub_rigid_exposure_value_50: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value, number_to_adapt: 50}
+  ssp585_medium_protection_hub_rigid_exposure_value_dependence_25: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value_dependence, number_to_adapt: 25}
+  ssp585_medium_protection_hub_rigid_exposure_value_dependence_50: {climate_scenario: ssp585, flood_protection: 25, network_variant: hub, rerouting: none, input_substitution: grade, backup_radius_km: 0, surplus_outlet: 0.0, adaptation: exposure_value_dependence, number_to_adapt: 50}
 
   # --- Table 4: inventory levels x protection level, SSP5-8.5 -----------------
   # (the 25-day rows are ssp585_25_inventory_*_protection above)
@@ -481,7 +550,7 @@ experiments:
 #   C1 supply chains are a material part of the loss      variant vs its counterfactual without links
 #   C2 their share is larger in the tail than on average  variant vs its counterfactual
 #   C3 supply-chain losses persist under high protection  twins high, high_isolated
-#   C4 network-informed protection beats exposure-based   twins degree_100, exposure_100
+#   C4 asset-level risk beats number of links as ranking  twins degree_100, own_loss_100 (redefined 2026-12-01)
 #   C5 coal stocks give limited protection                twin stock_50 (vs degree_100)
 # The base case uses the experiments of the main grid (10,000 seeds).
 conclusion_checks:

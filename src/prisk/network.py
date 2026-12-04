@@ -24,6 +24,11 @@ Variants (``Parameters.network_variant``):
   reconstruction): a plant gets a new supplier of a grade it already buys, drawn so that the
   new links follow the observed distribution of link distances.
 
+* ``hub`` (hypothetical, section 43; not a reconstruction): supply concentrated in hubs. Per coal grade,
+  ``HUB_SHARE`` of the suppliers, drawn at random regardless of size, become hubs; every other supplier keeps
+  only its observed link to its largest client, and every plant gets, for each grade it buys, a link to the
+  nearest hub of that grade with a rail route. Most plants then get most of their coal from one hub.
+
 Each run draws one network of the ensemble: draw ``seed % network_draws``. Experiments with
 the same seeds (e.g. the adaptation strategies) therefore run on the same networks and the
 same hazard events, and per-network results are the runs with the same draw.
@@ -37,12 +42,13 @@ import pandas as pd
 
 from prisk import paths
 
-VARIANTS = ("observed", "rewired", "rewired_coarse", "drop", "add")
+VARIANTS = ("observed", "rewired", "rewired_coarse", "drop", "add", "hub")
 # distance bands (km) of the rewiring and of the distance profile of added links
 DISTANCE_BANDS = np.array([0, 25, 50, 100, 200, 400, 700, 1000, np.inf])
 COARSE_BANDS = np.array([0, 25, 400, np.inf])
 SWAPS_PER_LINK = 50  # swap attempts per link
-_VARIANT_CODE = {"rewired": 1, "drop": 2, "add": 3, "rewired_coarse": 4}
+_VARIANT_CODE = {"rewired": 1, "drop": 2, "add": 3, "rewired_coarse": 4, "hub": 5}
+HUB_SHARE = 0.05  # share of the suppliers of each grade that become hubs (variant hub)
 
 
 @lru_cache(maxsize=None)
@@ -147,6 +153,35 @@ def add(links: pd.DataFrame, assets: pd.DataFrame, fraction: float, rng: np.rand
     return pd.concat([links, new[links.columns]], ignore_index=True)
 
 
+def hub(links: pd.DataFrame, assets: pd.DataFrame, rng: np.random.Generator, share: float = HUB_SHARE,
+        pairs: frozenset = None) -> pd.DataFrame:
+    """Hypothetical hub-and-spoke network (see the module docstring)."""
+    from prisk.experiment import Parameters, physical_output
+
+    pairs = known_pairs() if pairs is None else pairs
+    index, d = _distances(assets)
+    portfolio = assets.drop_duplicates("asset_id").reset_index(drop=True)
+    flow = pd.Series(physical_output(portfolio, Parameters()).to_numpy(), index=portfolio["asset_id"].to_numpy())
+    grade = links.drop_duplicates("supplier").set_index("supplier")["product"]
+    hubs = {}
+    for g, suppliers in grade.groupby(grade):
+        k = max(1, int(round(share * len(suppliers))))
+        hubs[g] = list(rng.permutation(sorted(suppliers.index))[:k])
+    is_hub = {s for h in hubs.values() for s in h}
+    keep = links[~links["supplier"].isin(is_hub)].copy()
+    keep["_need"] = keep["client"].map(flow)
+    keep = keep.sort_values("_need", ascending=False, kind="stable").drop_duplicates("supplier").drop(columns="_need")
+    recipe = links["recipe"].iloc[0] if "recipe" in links else np.nan
+    new = []
+    for c, grades in links.groupby("client")["product"].unique().items():
+        for g in grades:
+            options = sorted(hubs[g], key=lambda s: d[index[c], index[s]])
+            options = [s for s in options if (c, s) in pairs] or options
+            new.append({"client": c, "supplier": options[0], "recipe": recipe, "product": g})
+    out = pd.concat([keep[links.columns], pd.DataFrame(new)[links.columns]], ignore_index=True)
+    return out.drop_duplicates(["client", "supplier"]).reset_index(drop=True)
+
+
 def perturb(links: pd.DataFrame, assets: pd.DataFrame, variant: str, fraction: float, draw: int) -> pd.DataFrame:
     """Draw ``draw`` of the ensemble of ``variant`` (links: client, supplier, recipe, product;
     assets: the portfolio, with asset_id, latitude and longitude)."""
@@ -162,6 +197,8 @@ def perturb(links: pd.DataFrame, assets: pd.DataFrame, variant: str, fraction: f
         return rewire(links, assets, rng, bands=COARSE_BANDS)
     if variant == "drop":
         return drop(links, fraction, rng)
+    if variant == "hub":
+        return hub(links, assets, rng)
     return add(links, assets, fraction, rng)
 
 

@@ -21,6 +21,7 @@
 \input{../results/tables/calibration.tex}
 \input{../results/tables/case_studies.tex}
 \input{../results/tables/coverage.tex}
+\input{../results/tables/adaptation_numbers.tex}
 
 % ---------------------------------------------------------------- revision TODO labels
 \newif\ifshowtodos\showtodostrue
@@ -92,8 +93,8 @@ absolute size of the losses. Each check changes one assumption of the base case
 (a variant). Every variant is run with 10,000 Monte Carlo runs and with paired
 twins on 2,000 of the same seeds: the variant without supply-chain links, with
 100-year flood protection (with and without links), with 100 assets protected by
-highest exposure and by highest network degree, and with twice the observed coal
-stocks. Paired runs share the hazard events and all other random draws, so each
+highest exposure, by highest network degree and by the expected own loss of each
+asset (Section R5), and with twice the observed coal stocks. Paired runs share the hazard events and all other random draws, so each
 comparison is made run by run.
 
 Each conclusion is tested with one statistic (Table
@@ -122,7 +123,7 @@ traced to the assumption that variant changes (Section \ref{si-verdicts}).
         \midrule C1 & Supply chains are a material part of the loss               & Supply-chain share of the mean loss                           & $> 10\%$ \\
         C2          & Their share is larger in the tail                           & Share in the worst 5\% of runs minus share over all runs (pp) & $> 0$    \\
         C3          & Their share rises with protection                           & Share at 100-year minus share at 5-year protection (pp)       & $> 0$    \\
-        C4          & Network-informed protection beats exposure-based protection & \ES, exposure minus degree ranking (pp of value)              & $> 0$    \\
+        C4          & Protection ranked by asset-level risk beats protection ranked by number of links & \ES, degree minus own-loss ranking (pp of value) & $> 0$    \\
         C5          & Coal stocks are no substitute for targeted protection       & \ES, twice the stocks minus degree ranking (pp of value)      & $> 0$    \\
         \botrule
     \end{tabular}
@@ -324,9 +325,8 @@ stocks. C3 fails in 10 variants: no new suppliers, new suppliers within 300 km,
 all lost offtake sold elsewhere, the rigid and the fixed-rules bundles, twice the
 observed stocks, the constant CEA norm, observed seasons without differences
 between plants, no rail transit time, rewiring over coarse distance bands. C4
-fails when the flood depth at an asset is the mean within 1 km instead of the
-maximum within 0.01$^ \circ$ (both climates) and is inconclusive with the depth
-at the asset's own pixel. C5 fails with the 1 km mean depth in the present
+is inconclusive with the depth at the asset's own pixel, where both rankings
+protect the same assets. C5 fails with the 1 km mean depth in the present
 climate.
 
 
@@ -345,6 +345,12 @@ The supply-chain share is 26--27\% on every ensemble against 28\% on the
 observed network (Table \ref{tab:si-network}, Fig. \ref{fig:si-network}). The
 ranking of the protection strategies is the same on every ensemble (Table
 \ref{tab:si-network-adaptation}).
+Supply-chain dependence (Section R6) follows asset value on every network. Over
+the flood-exposed assets, the Spearman correlation between the two is
+0.46--0.69 across the 400 networks (0.61 on the observed network), and adding
+dependence to the exposure $\times$ value ranking changes 4--10 of the first 25
+to 50 assets protected (7--8 on the observed network; SSP5-8.5, 25-year
+protection).
 
 \begin{sidewaystable}
     \caption{
@@ -431,10 +437,76 @@ links. Scaling them changes the total loss but not the supply-chain loss (Table
     \end{tabular}
 \end{table}
 
-\section{Assets protected by each strategy}
+\section{Protection strategies}
+\label{si-strategies}
+
+The main text compares protection strategies at 25-year flood protection
+(Fig.~2c). A protected asset gets full flood and cyclone protection; only assets
+with a positive 1,000-year river or coastal flood depth are eligible (167 in the
+present climate, 194 under SSP5-8.5). Random protection draws the assets anew
+in every run. The other strategies rank the eligible assets:
+\begin{itemize}
+    \item most links: the number of supply-chain links of the asset;
+    \item exposure: the expected flood depth above the current protection,
+          $E_a = \sum_T \lambda_T \max(0, d_{a,T} - p_a)$, where $d_{a,T}$ is the
+          river or coastal flood depth of return period $T$, $p_a$ the
+          protected depth and $\lambda_T$ the annual rate of the return-period
+          bin, summed over river and coastal floods;
+    \item exposure $\times$ value: $E_a V_a$, with $V_a$ the replacement value;
+    \item exposure $\times$ (value + dependence): $E_a (V_a + D_a)$, with
+          supply-chain dependence
+          $D_a = \sum_{c} V_c \, q_{ac}/\sum_{s} q_{sc} + \sum_{s} V_s \, q_{sa}/\sum_{c} q_{sc}$,
+          the value of the clients $c$ weighted by the share of their coal that
+          $a$ delivers, plus the value of the suppliers $s$ weighted by the share
+          of their output that $a$ takes ($q$: annual coal flows in tonnes).
+\end{itemize}
+The rankings by expected own loss and by portfolio loss avoided including
+spillovers are trained on the base model at 5-year protection (100 training
+seeds disjoint from the evaluation seeds) and are evaluated at 5-year protection
+(Table \ref{tab:si-adaptation}). Table \ref{tab:si-strategies} gives the loss by
+strategy at 25-year protection. The strategies rank in the same order in both
+climates; protection removes a smaller share of the loss in the present climate.
+
+\begin{table}[h]
+    \caption{
+        Portfolio loss by protection strategy and number of assets protected
+        (25-year protection; mean and mean of the worst 1\% of runs, \% of value,
+        losses positive; 10,000 runs per row).
+    }\label{tab:si-strategies}
+    \footnotesize
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule & & \multicolumn{2}{c}{Present} & \multicolumn{2}{c}{SSP5-8.5} \\
+        Strategy & Assets & Mean & \ES & Mean & \ES \\
+        \midrule \tablerows{tableR5_strategies} \botrule
+    \end{tabular}
+\end{table}
+
+In the main text, every asset costs the same to protect. If protection costs
+scale with replacement value, a budget buys protection for assets worth up to
+that budget. The strategies then rank assets by their score per USD of value
+(exposure $\times$ value becomes $E_a$, and exposure $\times$ (value +
+dependence) becomes $E_a (1 + D_a/V_a)$) and protect them in that order while
+they fit the budget (Table \ref{tab:si-budget}). Supply-chain dependence then no
+longer follows asset size, and it improves the targeting for the smallest
+budget.
+
+\begin{table}[h]
+    \caption{
+        Protection with costs proportional to replacement value (25-year
+        protection): mean loss avoided (percentage points of value), mean of the
+        worst 1\% of runs after protection (\% of value) and number of assets
+        protected, by budget (USD bn of replacement value; 10,000 runs per row).
+    }\label{tab:si-budget}
+    \footnotesize
+    \begin{tabular}{@{}llrrrrrr@{}}
+        \toprule & & \multicolumn{3}{c}{Present} & \multicolumn{3}{c}{SSP5-8.5} \\
+        Budget & Strategy & Avoided & \ES & Assets & Avoided & \ES & Assets \\
+        \midrule \tablerows{tableR5_budget} \botrule
+    \end{tabular}
+\end{table}
 
 Table \ref{tab:si-adaptation} gives the loss by strategy and number of assets
-protected (Fig. 4 of the main text).
+protected at 5-year protection, the setting of the submitted manuscript.
 
 \begin{table}[h]
     \caption{
@@ -451,7 +523,11 @@ protected (Fig. 4 of the main text).
     \footnotetext[1]{Random: flood-exposed assets drawn at random in every run.
         Highest exposure: assets ranked by their 1,000-year flood depth (river
         or coastal). Highest degree: assets ranked by their number of
-        supply-chain links.}
+        supply-chain links. Highest expected own loss: the asset's expected loss
+        in runs without supply-chain links. Highest loss avoided: the reduction
+        of the portfolio loss when only that asset is protected, spillovers
+        included. Both are trained on 100 seeds disjoint from the evaluation
+        seeds.}
     \footnotetext[2]{A protected asset has full flood and cyclone protection.
         Only assets with a positive 1,000-year flood depth are eligible; from
         200 assets on, all eligible assets are protected under every strategy.
@@ -459,7 +535,7 @@ protected (Fig. 4 of the main text).
         runs; ES1: mean of the worst 1\% of runs; CI: 90\% bootstrap interval.}
 \end{table}
 
-Protection costs are outside the scope of the study. Table \ref{tab:si-adapted}
+Table \ref{tab:si-adapted}
 shows which assets each strategy protects (100 assets, SSP5-8.5) and the loss
 avoided per USD of replacement value protected, a proxy for cost-effectiveness
 if protection costs scale with asset value. Protection by degree avoids 6.0
@@ -481,5 +557,44 @@ replacement value protected, exposure-based protection avoids the most loss
         \midrule \tablerows{tableS_adapted_profile} \botrule
     \end{tabular}
 \end{sidewaystable}
+
+\section{Hypothetical supply chains}
+\label{si-hypothetical}
+
+Two hypothetical changes to the base case test when supply-chain information
+improves the choice of assets to protect (SSP5-8.5, 25-year protection). They
+are not reconstructions of India's network. Rigid contracts: suppliers deliver
+at most their contracted share and orders are not rerouted, every coal grade is
+a separate input, plants find no new suppliers and suppliers no new buyers (the
+rigid behaviour of Section R2). Hubs: per coal grade, 5\% of the suppliers,
+drawn at random regardless of their size, become hubs; every other supplier
+keeps only its link to its largest client, and every plant gets, for each grade
+it buys, a link to the nearest hub of that grade with a rail route. Each run
+uses one of 100 such hub networks. In the median hub network, the median plant
+obtains \paHubTopSupplierShare\% of its coal from one supplier
+(\paTopSupplierShare\% on the observed network), the largest hub serves
+\paHubMaxClients{} plants (\paObsMaxClients), and the correlation between asset
+value and supply-chain dependence falls from \paRho{} to \paHubRho.
+Table \ref{tab:si-hypothetical} compares exposure $\times$ value with exposure
+$\times$ (value + dependence) on the observed network and on the three
+hypothetical supply chains.
+
+\begin{table}[h]
+    \caption{
+        Gain from supply-chain information on hypothetical supply chains
+        (SSP5-8.5, 25-year protection): loss without protection (mean and mean
+        of the worst 1\% of runs, \% of value), mean loss avoided (percentage
+        points) and mean of the worst 1\% of runs after protection, with
+        exposure $\times$ value (V) and exposure $\times$ (value + dependence)
+        (V+D), and the change from V to V+D (\%); 10,000 runs per row.
+    }\label{tab:si-hypothetical}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrrrrrrr@{}}
+        \toprule & \multicolumn{2}{c}{No protection} & & \multicolumn{3}{c}{Loss avoided} & \multicolumn{3}{c}{\ES{} after protection} \\
+        Supply chain & Mean & \ES & Assets & V & V+D & Change & V & V+D & Change \\
+        \midrule \tablerows{tableR6_hypothetical} \botrule
+    \end{tabular}
+\end{table}
 
 \end{document}

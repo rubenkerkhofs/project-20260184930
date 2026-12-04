@@ -13,8 +13,9 @@ C2  Supply chains weigh more in the tail: share in the worst TAIL of runs minus 
     runs > 0.
 C3  Supply-chain losses persist under better protection: share at 100-year protection minus the
     share at 5-year protection > 0 (the share rises as direct damage is protected away).
-C4  Network-informed protection beats exposure-based protection in the tail: worst-1% loss with
-    100 assets protected by exposure minus by network degree > 0.
+C4  Protection targeted by asset-level risk beats protection by number of links in the tail: worst-1% loss
+    with 100 assets protected by network degree minus by the own-loss ranking > 0 (redefined 2026-12-01; before:
+    network-informed beats exposure-based protection, which the revised paper no longer claims).
 C5  Coal stocks are no substitute for targeted protection: worst-1% loss with twice the coal stocks minus
     with 100 assets protected by degree > 0.
 C6  Protecting the assets with the highest expected own loss beats exposure-based protection in the tail:
@@ -46,7 +47,7 @@ CONCLUSIONS = {
     "C1": "Supply chains are a material part of the loss",
     "C2": "Their share is larger in the tail",
     "C3": "Their share rises with protection",
-    "C4": "Network-informed beats exposure-based protection (worst 1%)",
+    "C4": "Asset-level risk beats number of links as a protection ranking (worst 1%)",
     "C5": "Coal stocks are no substitute for targeted protection (worst 1%)",
     "C6": "Ranking by expected own loss beats exposure-based protection (worst 1%)",
     "C7": "Spillovers improve the choice of assets to protect (worst 1%)",
@@ -55,7 +56,7 @@ CELL = {  # what the number in a cell of the conclusions matrix is
     "C1": "supply-chain share of the loss",
     "C2": "share in the worst 5% minus share over all runs",
     "C3": "share at 100-year minus at 5-year protection",
-    "C4": "worst-1% loss, exposure minus degree (100 assets)",
+    "C4": "worst-1% loss, degree minus own-loss ranking (100 assets)",
     "C5": "worst-1% loss, twice the stocks minus degree (100 assets)",
     "C6": "worst-1% loss, exposure minus own-loss ranking (100 assets)",
     "C7": "worst-1% loss, own-loss minus systemic ranking (100 assets)",
@@ -104,8 +105,8 @@ def _statistics(runs: dict) -> dict:
     if "high" in runs and "high_isolated" in runs:
         h = runs["high"]
         out["C3"] = (h - runs["high_isolated"]).mean() / h.mean() - out["C1"]
-    if "degree_100" in runs and "exposure_100" in runs:
-        out["C4"] = _es(runs["degree_100"], ES_LEVEL) - _es(runs["exposure_100"], ES_LEVEL)
+    if "degree_100" in runs and "own_loss_100" in runs:
+        out["C4"] = _es(runs["own_loss_100"], ES_LEVEL) - _es(runs["degree_100"], ES_LEVEL)
     if "degree_100" in runs and "stock_50" in runs:
         out["C5"] = _es(runs["degree_100"], ES_LEVEL) - _es(runs["stock_50"], ES_LEVEL)
     if "own_loss_100" in runs and "exposure_100" in runs:

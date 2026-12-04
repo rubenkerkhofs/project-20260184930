@@ -356,7 +356,7 @@ def tex_tail_composition(t: pd.DataFrame) -> str:
 
 def tex_adaptation(t: pd.DataFrame) -> str:
     lines = []
-    for st in PAPER_STRATEGIES:
+    for st in PAPER_STRATEGIES + ["own_loss", "systemic_loss"]:  # trained rankings: SI and main text (2026-12-01)
         block = t[t.strategy == st]
         for i, (_, r) in enumerate(block.iterrows()):
             first = rf"\multirow{{{len(block)}}}{{=}}{{{STRATEGY_LABEL[st]}}}" if i == 0 else ""  # = : wraps in a p column

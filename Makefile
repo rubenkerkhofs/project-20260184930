@@ -38,9 +38,11 @@ simulate:        ## run all Monte Carlo experiments in config/experiments.yaml
 
 tables:          ## tables of the paper from the results (results/tables/, incl. numbers.tex for the slides)
 	$(PYTHON) -m analysis.tables
+	$(PYTHON) -m analysis.adaptation
 
 figures:         ## figures of the paper and slides (results/figures/, slides/figures/)
 	$(PYTHON) -m analysis.figures
+	$(PYTHON) -m analysis.paper_figures
 
 calibration:     ## model output against observed data (results/calibration/, results/tables/calibration.tex)
 	$(PYTHON) -m analysis.calibration

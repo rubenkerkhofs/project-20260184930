@@ -77,7 +77,7 @@
 \subsection{Assets and coverage}
 
 The network contains 445 assets: 150 coal power plants, 274 coal mines and 21
-coal terminals (Fig. \ref{fig:si-network-map}). Locations, capacities and owners
+coal terminals (Fig. 1a of the main text). Locations, capacities and owners
 come from the Global Energy Monitor trackers (Global Coal Plant Tracker, Global
 Coal Mine Tracker, Global Coal Terminals Tracker; CC BY 4.0). Of the 847 assets
 in the compiled data, only the 445 assets with at least one supply-chain link
@@ -477,8 +477,6 @@ $p = 0.17$, 95\% interval $-0.024$ to $0.129$); $\beta_0 = 9.89$; $R^2 = 0.04$
 \subsection{Deriving realistic disruption days for tropical cyclone storms}
 \label{ap-disruption}
 
-\revtodo[R2.3]{Mocha (Myanmar) and Sitrang (Bangladesh source) are not Indian
-    events: keep with a justification or drop and refit.}
 The damage curves by Emanuel (2011) are used to translate tropical cyclone wind
 speeds into asset damages; however, these cannot be used to translate these wind
 speeds into power disruptions. To the best of our knowledge, no such curves have
@@ -513,6 +511,14 @@ was reduced to a category 2 or 3 tropical cyclone. Therefore, it is included as
 a category 2/3 in the below case studies. Besides a direct estimate of the
 number of disruption days based on new articles, we also include a range which
 is subsequently used to construct the uncertainty bounds.
+
+Two case studies are not Indian events. Sitrang made landfall in Bangladesh and
+Mocha in Myanmar. We keep both because they formed in the Bay of Bengal, the
+basin of most cyclones that reach India's east coast, and because Mocha is the
+only category 5 landfall among the recent cyclones of the region, so that
+without it the curve would have no observation at the highest category. Their
+restoration times come from the power systems of neighbouring countries and may
+differ from those in India.
 
 \paragraph{Nilam - Tropical Storm [23.61 m/s]}
 
@@ -676,8 +682,10 @@ the third point could lead to a downward bias.
 The checks use \calRuns{} Monte Carlo runs of \calRunYears{} years (present
 climate, 25-year protection) for the supply chain, and \calHazardYears{}
 simulated years in 25-year blocks for the hazards. Bands are the 5--95\% range
-over runs or blocks. The plant stock targets are fitted to observed stocks; the
-other comparisons are checks.
+over runs or blocks. Four inputs are fitted to data: plant coal burn
+(Ministry of Coal consumption), plant stock targets (CEA stocks), the seasonal
+flood rate (GloFAS discharge) and cyclone rates by category (IBTrACS). The
+other comparisons are out-of-sample checks.
 
 \subsection{Coal through the year}
 

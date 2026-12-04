@@ -1,80 +1,80 @@
-Base case & SSP5-8.5, low protection & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.79 & \checkmark 7.59 & 9.99 & 14.85 \\
- & Present climate & \checkmark 34 & \checkmark 6 & \checkmark 36 & \checkmark 0.19 & \checkmark 0.82 & 2.32 & 4.68 \\
+Base case & SSP5-8.5, low protection & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.14 & \checkmark 7.59 & 9.99 & 14.85 \\
+ & Present climate & \checkmark 34 & \checkmark 6 & \checkmark 36 & \checkmark 0.67 & \checkmark 0.82 & 2.32 & 4.68 \\
 \midrule
-Orders & Supply contracts, no rerouting & \checkmark 29 & \checkmark 1 & ? -0 & \checkmark 1.55 & \checkmark 7.51 & 10.02 & 14.92 \\
- & Equal split over undisrupted suppliers & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.64 & \checkmark 7.53 & 9.90 & 14.75 \\
+Orders & Supply contracts, no rerouting & \checkmark 29 & \checkmark 1 & ? -0 & \checkmark 4.33 & \checkmark 7.51 & 10.02 & 14.92 \\
+ & Equal split over undisrupted suppliers & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.18 & \checkmark 7.53 & 9.90 & 14.75 \\
 \midrule
-New suppliers & No new suppliers & \checkmark 29 & \checkmark 1 & $\times$ -2 & \checkmark 1.44 & \checkmark 8.37 & 10.04 & 14.95 \\
- & Within 300 km & \checkmark 30 & \checkmark 1 & $\times$ -1 & \checkmark 1.16 & \checkmark 7.64 & 10.29 & 15.31 \\
- & After 3 days instead of 14 & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.74 & \checkmark 7.37 & 9.99 & 14.81 \\
+New suppliers & No new suppliers & \checkmark 29 & \checkmark 1 & $\times$ -2 & \checkmark 4.76 & \checkmark 8.37 & 10.04 & 14.95 \\
+ & Within 300 km & \checkmark 30 & \checkmark 1 & $\times$ -1 & \checkmark 4.61 & \checkmark 7.64 & 10.29 & 15.31 \\
+ & After 3 days instead of 14 & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 3.90 & \checkmark 7.37 & 9.99 & 14.81 \\
 \midrule
-Coal grades & Every label a separate input & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 1.50 & \checkmark 7.14 & 10.09 & 15.03 \\
- & All coal substitutable (incl. imports) & \checkmark 25 & \checkmark 1 & \checkmark 2 & \checkmark 1.89 & \checkmark 7.43 & 9.58 & 14.37 \\
+Coal grades & Every label a separate input & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 4.09 & \checkmark 7.14 & 10.09 & 15.03 \\
+ & All coal substitutable (incl. imports) & \checkmark 25 & \checkmark 1 & \checkmark 2 & \checkmark 3.88 & \checkmark 7.43 & 9.58 & 14.37 \\
 \midrule
-Mines losing a client & Nothing sold elsewhere & \checkmark 40 & \checkmark 2 & \checkmark 2 & \checkmark 3.19 & \checkmark 9.45 & 11.85 & 18.07 \\
- & All lost offtake sold elsewhere & \checkmark 16 & ? -0 & $\times$ -1 & \checkmark 0.41 & \checkmark 5.91 & 8.53 & 12.42 \\
+Mines losing a client & Nothing sold elsewhere & \checkmark 40 & \checkmark 2 & \checkmark 2 & \checkmark 3.99 & \checkmark 9.45 & 11.85 & 18.07 \\
+ & All lost offtake sold elsewhere & \checkmark 16 & ? -0 & $\times$ -1 & \checkmark 4.33 & \checkmark 5.91 & 8.53 & 12.42 \\
 \midrule
-Recovery of flooded mines & Linear from impact & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 1.98 & \checkmark 7.45 & 9.59 & 14.39 \\
- & No output until restored & \checkmark 27 & \checkmark 1 & \checkmark 0 & \checkmark 1.41 & \checkmark 7.55 & 10.15 & 15.04 \\
+Recovery of flooded mines & Linear from impact & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 3.89 & \checkmark 7.45 & 9.59 & 14.39 \\
+ & No output until restored & \checkmark 27 & \checkmark 1 & \checkmark 0 & \checkmark 4.41 & \checkmark 7.55 & 10.15 & 15.04 \\
 \midrule
-Downtime & Linear downtime curve (365 days from 1.05 m) & \checkmark 26 & ? -0 & \checkmark 0 & \checkmark 1.24 & \checkmark 6.22 & 9.27 & 13.66 \\
- & Plants stop at any depth (no 1.22 m threshold) & \checkmark 27 & ? 0 & \checkmark 1 & \checkmark 2.64 & \checkmark 8.76 & 12.12 & 17.22 \\
- & Terminals and mines stop at any depth (base 0.3 m) & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 1.44 & \checkmark 7.21 & 10.01 & 14.76 \\
- & Hazus restoration times from 0.3 m (no access outage) at terminals and mines & \checkmark 35 & ? 0 & \checkmark 1 & \checkmark 0.89 & \checkmark 7.87 & 11.52 & 16.48 \\
- & Terminals and mines stop from 1.22 m, as plants (base 0.3 m) & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 1.72 & \checkmark 7.54 & 9.80 & 14.66 \\
- & Capped at 180 days & \checkmark 19 & ? 0 & \checkmark 3 & \checkmark 0.96 & \checkmark 4.50 & 6.93 & 10.62 \\
- & Capped at 90 days & \checkmark 17 & \checkmark 1 & \checkmark 3 & \checkmark 0.83 & \checkmark 3.81 & 6.20 & 9.67 \\
+Downtime & Linear downtime curve (365 days from 1.05 m) & \checkmark 26 & ? -0 & \checkmark 0 & \checkmark 4.30 & \checkmark 6.22 & 9.27 & 13.66 \\
+ & Plants stop at any depth (no 1.22 m threshold) & \checkmark 27 & ? 0 & \checkmark 1 & \checkmark 5.29 & \checkmark 8.76 & 12.12 & 17.22 \\
+ & Terminals and mines stop at any depth (base 0.3 m) & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 4.28 & \checkmark 7.21 & 10.01 & 14.76 \\
+ & Hazus restoration times from 0.3 m (no access outage) at terminals and mines & \checkmark 35 & ? 0 & \checkmark 1 & \checkmark 5.57 & \checkmark 7.87 & 11.52 & 16.48 \\
+ & Terminals and mines stop from 1.22 m, as plants (base 0.3 m) & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 4.08 & \checkmark 7.54 & 9.80 & 14.66 \\
+ & Capped at 180 days & \checkmark 19 & ? 0 & \checkmark 3 & \checkmark 3.06 & \checkmark 4.50 & 6.93 & 10.62 \\
+ & Capped at 90 days & \checkmark 17 & \checkmark 1 & \checkmark 3 & \checkmark 2.77 & \checkmark 3.81 & 6.20 & 9.67 \\
 \midrule
-Catch-up output & Catch-up output counts as a gain & \checkmark 25 & \checkmark 1 & \checkmark 0 & \checkmark 1.74 & \checkmark 7.28 & 9.58 & 14.35 \\
+Catch-up output & Catch-up output counts as a gain & \checkmark 25 & \checkmark 1 & \checkmark 0 & \checkmark 4.09 & \checkmark 7.28 & 9.58 & 14.35 \\
 \midrule
-Recovery of plants and terminals & Linear from impact & \checkmark 23 & \checkmark 1 & \checkmark 2 & \checkmark 1.08 & \checkmark 5.70 & 8.21 & 12.12 \\
+Recovery of plants and terminals & Linear from impact & \checkmark 23 & \checkmark 1 & \checkmark 2 & \checkmark 3.40 & \checkmark 5.70 & 8.21 & 12.12 \\
 \midrule
-Bundles & Rigid: contracts, separate grades, no new suppliers or sales & \checkmark 42 & \checkmark 2 & $\times$ -1 & \checkmark 2.65 & \checkmark 10.74 & 12.35 & 18.66 \\
- & Flexible: all coal, new suppliers after 3 days, all sold & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 0.52 & \checkmark 5.78 & 8.29 & 12.09 \\
- & Fixed rules, equal weights, no seasons & \checkmark 17 & \checkmark 1 & $\times$ -0 & \checkmark 1.38 & \checkmark 5.51 & 7.04 & 10.59 \\
+Bundles & Rigid: contracts, separate grades, no new suppliers or sales & \checkmark 42 & \checkmark 2 & $\times$ -1 & \checkmark 5.06 & \checkmark 10.74 & 12.35 & 18.66 \\
+ & Flexible: all coal, new suppliers after 3 days, all sold & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 3.96 & \checkmark 5.78 & 8.29 & 12.09 \\
+ & Fixed rules, equal weights, no seasons & \checkmark 17 & \checkmark 1 & $\times$ -0 & \checkmark 3.35 & \checkmark 5.51 & 7.04 & 10.59 \\
 \midrule
-Seasons & No seasons & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.56 & \checkmark 7.48 & 9.92 & 14.69 \\
- & Seasonal demand, no monsoon cap on mines & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.71 & \checkmark 7.77 & 10.01 & 14.90 \\
+Seasons & No seasons & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 4.17 & \checkmark 7.48 & 9.92 & 14.69 \\
+ & Seasonal demand, no monsoon cap on mines & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 4.18 & \checkmark 7.77 & 10.01 & 14.90 \\
 \midrule
-Input weights & Open market: other buyers outside the network & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 0.96 & \checkmark 6.41 & 8.31 & 12.14 \\
- & Equal weights (no seasons) & \checkmark 20 & ? 0 & \checkmark 2 & \checkmark 1.47 & \checkmark 7.06 & 8.99 & 13.28 \\
+Input weights & Open market: other buyers outside the network & \checkmark 14 & $\times$ -1 & \checkmark 1 & \checkmark 3.78 & \checkmark 6.41 & 8.31 & 12.14 \\
+ & Equal weights (no seasons) & \checkmark 20 & ? 0 & \checkmark 2 & \checkmark 3.81 & \checkmark 7.06 & 8.99 & 13.28 \\
 \midrule
-Mines' stocks & Tight monsoon: dispatch capped at production & \checkmark 30 & ? 0 & \checkmark 2 & \checkmark 1.58 & \checkmark 7.13 & 10.27 & 15.08 \\
- & No pithead stocks (mines produce to order) & \checkmark 37 & ? -1 & \checkmark 3 & \checkmark 1.11 & \checkmark 6.07 & 11.23 & 16.12 \\
+Mines' stocks & Tight monsoon: dispatch capped at production & \checkmark 30 & ? 0 & \checkmark 2 & \checkmark 4.15 & \checkmark 7.13 & 10.27 & 15.08 \\
+ & No pithead stocks (mines produce to order) & \checkmark 37 & ? -1 & \checkmark 3 & \checkmark 4.32 & \checkmark 6.07 & 11.23 & 16.12 \\
 \midrule
-Cyclone closures & No port closures under cyclone warnings & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.69 & \checkmark 7.54 & 9.88 & 14.72 \\
- & No rail closures after cyclones & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.68 & \checkmark 7.51 & 9.90 & 14.75 \\
+Cyclone closures & No port closures under cyclone warnings & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.15 & \checkmark 7.54 & 9.88 & 14.72 \\
+ & No rail closures after cyclones & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.18 & \checkmark 7.51 & 9.90 & 14.75 \\
 \midrule
-Coal stocks & A fifth of the observed stocks & \checkmark 65 & $\times$ -5 & \checkmark 7 & \checkmark 0.94 & -- & 20.40 & 25.04 \\
- & Twice the observed stocks & \checkmark 24 & \checkmark 1 & $\times$ -1 & \checkmark 2.04 & -- & 9.37 & 14.11 \\
- & Constant CEA norm (25 days at full load) & \checkmark 22 & \checkmark 2 & $\times$ -1 & \checkmark 2.15 & \checkmark 8.26 & 9.14 & 13.93 \\
- & Observed seasons, no differences between plants & \checkmark 23 & \checkmark 2 & $\times$ -2 & \checkmark 2.11 & \checkmark 8.42 & 9.26 & 14.08 \\
+Coal stocks & A fifth of the observed stocks & \checkmark 65 & $\times$ -5 & \checkmark 7 & \checkmark 3.69 & -- & 20.40 & 25.04 \\
+ & Twice the observed stocks & \checkmark 24 & \checkmark 1 & $\times$ -1 & \checkmark 4.38 & -- & 9.37 & 14.11 \\
+ & Constant CEA norm (25 days at full load) & \checkmark 22 & \checkmark 2 & $\times$ -1 & \checkmark 4.53 & \checkmark 8.26 & 9.14 & 13.93 \\
+ & Observed seasons, no differences between plants & \checkmark 23 & \checkmark 2 & $\times$ -2 & \checkmark 4.63 & \checkmark 8.42 & 9.26 & 14.08 \\
 \midrule
-Cyclones and floods & Coupling prior k = 0.5 & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.46 & \checkmark 7.33 & 9.94 & 14.72 \\
- & Coupling prior k = 10 & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.74 & \checkmark 7.61 & 9.90 & 14.86 \\
- & Knutson 5th/10th percentile & \checkmark 28 & \checkmark 2 & \checkmark 1 & \checkmark 1.96 & \checkmark 7.62 & 9.95 & 14.74 \\
- & Knutson 90th/95th percentile & \checkmark 28 & \checkmark 2 & \checkmark 0 & \checkmark 1.73 & \checkmark 7.58 & 10.27 & 14.91 \\
- & Cyclone damage x 0.03 (calibrated to Hudhud at Simhadri) & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.70 & \checkmark 7.50 & 9.72 & 14.53 \\
+Cyclones and floods & Coupling prior k = 0.5 & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.25 & \checkmark 7.33 & 9.94 & 14.72 \\
+ & Coupling prior k = 10 & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.22 & \checkmark 7.61 & 9.90 & 14.86 \\
+ & Knutson 5th/10th percentile & \checkmark 28 & \checkmark 2 & \checkmark 1 & \checkmark 3.96 & \checkmark 7.62 & 9.95 & 14.74 \\
+ & Knutson 90th/95th percentile & \checkmark 28 & \checkmark 2 & \checkmark 0 & \checkmark 4.09 & \checkmark 7.58 & 10.27 & 14.91 \\
+ & Cyclone damage x 0.03 (calibrated to Hudhud at Simhadri) & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 4.00 & \checkmark 7.50 & 9.72 & 14.53 \\
 \midrule
-Upper bound & Rigid, a fifth of the stocks, no spare capacity, step recovery & \checkmark 53 & ? -0 & \checkmark 3 & \checkmark 1.06 & \checkmark 7.12 & 15.46 & 21.95 \\
+Upper bound & Rigid, a fifth of the stocks, no spare capacity, step recovery & \checkmark 53 & ? -0 & \checkmark 3 & \checkmark 5.05 & \checkmark 7.12 & 15.46 & 21.95 \\
 \midrule
-Rail network & No rail closures & \checkmark 26 & \checkmark 2 & ? 0 & \checkmark 1.70 & \checkmark 7.55 & 9.69 & 14.51 \\
- & Lines protected to 25 years (base 50) & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 1.66 & \checkmark 7.51 & 9.92 & 14.76 \\
- & Lines protected to 100 years & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.66 & \checkmark 7.51 & 9.90 & 14.75 \\
- & 5-day closures (base 10) & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 1.66 & \checkmark 7.50 & 9.89 & 14.75 \\
- & 30-day closures (base 10) & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 1.63 & \checkmark 7.33 & 10.10 & 14.94 \\
+Rail network & No rail closures & \checkmark 26 & \checkmark 2 & ? 0 & \checkmark 4.11 & \checkmark 7.55 & 9.69 & 14.51 \\
+ & Lines protected to 25 years (base 50) & \checkmark 28 & \checkmark 1 & \checkmark 1 & \checkmark 4.18 & \checkmark 7.51 & 9.92 & 14.76 \\
+ & Lines protected to 100 years & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.20 & \checkmark 7.51 & 9.90 & 14.75 \\
+ & 5-day closures (base 10) & \checkmark 28 & \checkmark 1 & \checkmark 0 & \checkmark 4.19 & \checkmark 7.50 & 9.89 & 14.75 \\
+ & 30-day closures (base 10) & \checkmark 29 & \checkmark 1 & \checkmark 1 & \checkmark 4.22 & \checkmark 7.33 & 10.10 & 14.94 \\
 \midrule
-Coastal floods & No coastal floods (storm surge) & \checkmark 26 & \checkmark 1 & \checkmark 3 & \checkmark 2.10 & \checkmark 7.31 & 8.97 & 13.79 \\
+Coastal floods & No coastal floods (storm surge) & \checkmark 26 & \checkmark 1 & \checkmark 3 & \checkmark 3.45 & \checkmark 7.31 & 8.97 & 13.79 \\
  & Coastal segments of 100 km (base 200) & \checkmark 28 & \checkmark 1 & -- & -- & -- & 9.99 & 14.84 \\
 \midrule
-Rail network & No seasonal rail lag (congestion) & \checkmark 26 & \checkmark 1 & ? 0 & \checkmark 1.71 & \checkmark 7.57 & 9.71 & 14.51 \\
- & No transit time (as before) & \checkmark 25 & \checkmark 1 & $\times$ -0 & \checkmark 1.83 & \checkmark 7.74 & 9.58 & 14.33 \\
+Rail network & No seasonal rail lag (congestion) & \checkmark 26 & \checkmark 1 & ? 0 & \checkmark 4.12 & \checkmark 7.57 & 9.71 & 14.51 \\
+ & No transit time (as before) & \checkmark 25 & \checkmark 1 & $\times$ -0 & \checkmark 4.16 & \checkmark 7.74 & 9.58 & 14.33 \\
 \midrule
-Network topology & Rewired: same degrees, grades and distance bands & \checkmark 27 & \checkmark 1 & ? 0 & \checkmark 1.70 & \checkmark 7.65 & 9.85 & 14.62 \\
- & Rewired, coarse distance bands & \checkmark 26 & \checkmark 0 & $\times$ -1 & \checkmark 1.23 & \checkmark 7.35 & 9.71 & 14.29 \\
- & 25\% of the links removed & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 1.74 & \checkmark 7.57 & 9.83 & 14.73 \\
- & 25\% more links & \checkmark 26 & \checkmark 1 & \checkmark 0 & \checkmark 1.47 & \checkmark 7.33 & 9.67 & 14.39 \\
+Network topology & Rewired: same degrees, grades and distance bands & \checkmark 27 & \checkmark 1 & ? 0 & \checkmark 4.16 & \checkmark 7.65 & 9.85 & 14.62 \\
+ & Rewired, coarse distance bands & \checkmark 26 & \checkmark 0 & $\times$ -1 & \checkmark 4.34 & \checkmark 7.35 & 9.71 & 14.29 \\
+ & 25\% of the links removed & \checkmark 27 & \checkmark 1 & \checkmark 1 & \checkmark 4.01 & \checkmark 7.57 & 9.83 & 14.73 \\
+ & 25\% more links & \checkmark 26 & \checkmark 1 & \checkmark 0 & \checkmark 4.45 & \checkmark 7.33 & 9.67 & 14.39 \\
 \midrule
-Flood depth at the asset & Mean within 1 km (base: maximum within 1.1 km) & \checkmark 32 & \checkmark 1 & \checkmark 1 & $\times$ -1.31 & \checkmark 2.32 & 3.79 & 6.80 \\
- & Mean within 1 km, present climate & \checkmark 59 & \checkmark 7 & \checkmark 14 & $\times$ -0.21 & $\times$ -0.54 & 1.12 & 2.90 \\
+Flood depth at the asset & Mean within 1 km (base: maximum within 1.1 km) & \checkmark 32 & \checkmark 1 & \checkmark 1 & \checkmark 1.36 & \checkmark 2.32 & 3.79 & 6.80 \\
+ & Mean within 1 km, present climate & \checkmark 59 & \checkmark 7 & \checkmark 14 & \checkmark 0.25 & $\times$ -0.54 & 1.12 & 2.90 \\
  & The asset's own pixel & \checkmark 35 & ? 0 & \checkmark 1 & ? 0.00 & \checkmark 3.74 & 3.66 & 6.73 \\
